@@ -1,0 +1,122 @@
+import type { OxlintConfig } from 'vite-plus/lint'
+
+import { importBoundaries } from './import-boundaries.ts'
+import type { StrictConfig } from './types.ts'
+
+// Блок lint (Oxlint). dist/ здесь не исключён: Oxfmt и Oxlint сами пропускают всё, что перечислено в .gitignore.
+export const lint = {
+  // Правила категории correctness включены по умолчанию; добавлена suspicious — вероятные ошибки. Уровень warn у обеих
+  // категорий не мешает: options.denyWarnings превращает предупреждения в отказ.
+  categories: {
+    suspicious: 'warn',
+  },
+  options: {
+    // Предупреждения линтера блокируют vp check и коммит так же, как ошибки.
+    denyWarnings: true,
+    // Директива oxlint-disable, которая ничего не отключает (правило исправлено или переименовано), — ошибка, как
+    // linterOptions.reportUnusedDisableDirectives в ESLint 9 по умолчанию: иначе устаревшие исключения копятся.
+    reportUnusedDisableDirectives: 'error',
+    // Включены правила, которым нужна информация о типах (tsrs — порт компилятора TypeScript 7 на Rust, встроен в
+    // Vite+).
+    typeAware: true,
+    // vp lint и vp check заодно проверяют типы TypeScript; отдельный запуск tsc не нужен.
+    typeCheck: true,
+  },
+  // Правило слоёв atomic design (import-boundaries.ts).
+  overrides: importBoundaries,
+  // Список заменяет набор плагинов по умолчанию целиком, поэтому в нём перечислены все нужные плагины.
+  plugins: ['import', 'jsx-a11y', 'oxc', 'react', 'typescript', 'unicorn'],
+  // Стилистические правила дают один стиль кода во всём проекте. Сверх правил порядка и хуков включены: набор
+  // stylistic-type-checked typescript-eslint (правила no-empty-function и typescript/*), стиль компонентов и JSX из
+  // документации React (react/function-component-definition, react/jsx-*, react/self-closing-comp), явный тип
+  // результата функций (typescript/explicit-function-return-type) и общепринятые правила современного JS (остальные).
+  // Из набора typescript-eslint не включено prefer-optional-chain: в Oxlint оно в категории nursery (в разработке);
+  // no-confusing-non-null-assertion уже входит в suspicious. Правило typescript/consistent-type-imports не нужно:
+  // импорт типов через import type требует verbatimModuleSyntax.
+  rules: {
+    // Тело стрелочной функции из одного return пишется выражением: () => value.
+    'arrow-body-style': 'error',
+    // Строгое сравнение (=== и !==): нестрогое неявно приводит типы.
+    eqeqeq: 'error',
+    // Циклические импорты: модули с взаимной зависимостью ломают порядок инициализации и tree-shaking.
+    'import/no-cycle': 'error',
+    // Импорты из одного модуля объединяются в одну инструкцию.
+    'import/no-duplicates': 'error',
+    // Импорт без имени (из категории suspicious) допустим только для стилей: src/index.ts подключает styles.css.
+    'import/no-unassigned-import': ['warn', { allow: ['**/*.css'] }],
+    // Пустая функция без комментария — вероятно, недописанный код (набор typescript-eslint; в Oxlint правило общее для
+    // JS и TS).
+    'no-empty-function': 'error',
+    // Вычисляемый ключ из литерала ({ ['a']: 1 }) пишется обычным ключом.
+    'no-useless-computed-key': 'error',
+    // Переменные объявляются через const и let, а не var.
+    'no-var': 'error',
+    // Сокращённая запись свойств и методов объекта: { value } вместо { value: value }.
+    'object-shorthand': 'error',
+    // Колбэки — стрелочные функции, а не function-выражения.
+    'prefer-arrow-callback': 'error',
+    // Переменная, которой ничего не присваивается повторно, объявляется через const.
+    'prefer-const': 'error',
+    // Строки с подстановками — шаблонные литералы, а не конкатенация.
+    'prefer-template': 'error',
+    // Правила хуков React в Oxlint по умолчанию выключены; уровни — как в рекомендованном наборе
+    // eslint-plugin-react-hooks.
+    'react/exhaustive-deps': 'warn',
+    // Правила из категории suspicious дублируют react/exhaustive-deps и react/rules-of-hooks: каждое нарушение
+    // выводилось бы дважды. Оставлены правила, совместимые с eslint-plugin-react-hooks.
+    'react/exhaustive-effect-dependencies': 'off',
+    // Компонент с именем объявляется функцией (function Text() {}), как в документации React; безымянный (например,
+    // render истории) — стрелочной функцией.
+    'react/function-component-definition': [
+      'error',
+      { namedComponents: 'function-declaration', unnamedComponents: 'arrow-function' },
+    ],
+    // Дублирует react/rules-of-hooks (см. комментарий к react/exhaustive-effect-dependencies).
+    'react/hooks': 'off',
+    // Логический проп со значением true пишется без значения: <Input disabled />.
+    'react/jsx-boolean-value': 'error',
+    // Строковые пропсы и текст в JSX — без лишних фигурных скобок: title="Перевод", а не title={'Перевод'}.
+    'react/jsx-curly-brace-presence': 'error',
+    // Фрагменты — краткой записью <>…</>; Fragment пишется, только когда нужен key.
+    'react/jsx-fragments': 'error',
+    // Фрагмент с единственным дочерним элементом лишний.
+    'react/jsx-no-useless-fragment': 'error',
+    // Правило из категории suspicious требует React в области видимости JSX, но при jsx: 'react-jsx'
+    // (tsconfig.app.json) JSX компилируется без React, и правило срабатывало бы на каждом компоненте.
+    'react/react-in-jsx-scope': 'off',
+    // Хуки вызываются только на верхнем уровне компонента или хука (уровень — как у react/exhaustive-deps выше).
+    'react/rules-of-hooks': 'error',
+    // Элемент без дочерних элементов закрывается сам: <Text />, а не <Text></Text>.
+    'react/self-closing-comp': 'error',
+    // Ключи объектов сортируются по алфавиту в естественном порядке (a2 раньше a10) без учёта регистра.
+    'sort-keys': ['error', 'asc', { caseSensitive: false, natural: true }],
+    // Набор stylistic-type-checked typescript-eslint с настройками по умолчанию (см. комментарий над rules): T[] вместо
+    // Array<T>, interface вместо type для объектов, Record вместо индексной сигнатуры, as вместо <T>, obj.key вместо
+    // obj['key'], ?? вместо ||, find, for…of, includes, startsWith и т. п.
+    'typescript/adjacent-overload-signatures': 'error',
+    'typescript/array-type': 'error',
+    'typescript/ban-tslint-comment': 'error',
+    'typescript/class-literal-property-style': 'error',
+    'typescript/consistent-generic-constructors': 'error',
+    'typescript/consistent-indexed-object-style': 'error',
+    'typescript/consistent-type-assertions': 'error',
+    'typescript/consistent-type-definitions': 'error',
+    'typescript/dot-notation': 'error',
+    // Не из набора stylistic-type-checked: у функции явно указан тип результата (function Text(): ReactElement), чтобы
+    // изменение тела не меняло её тип незаметно. Колбэки, тип которых задан контекстом (play истории, аргумент
+    // useEffect), правило по умолчанию не проверяет.
+    'typescript/explicit-function-return-type': 'error',
+    // Набор stylistic-type-checked (продолжение).
+    'typescript/no-inferrable-types': 'error',
+    'typescript/non-nullable-type-assertion-style': 'error',
+    'typescript/prefer-find': 'error',
+    'typescript/prefer-for-of': 'error',
+    'typescript/prefer-function-type': 'error',
+    'typescript/prefer-includes': 'error',
+    'typescript/prefer-nullish-coalescing': 'error',
+    'typescript/prefer-regexp-exec': 'error',
+    'typescript/prefer-string-starts-ends-with': 'error',
+    // Встроенные модули Node.js импортируются с префиксом node: (node:path), как рекомендует документация Node.js.
+    'unicorn/prefer-node-protocol': 'error',
+  },
+} satisfies StrictConfig<OxlintConfig>

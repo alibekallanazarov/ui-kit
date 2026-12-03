@@ -1,0 +1,263 @@
+/* Tailwind CSS с префиксом tw: классы (tw:flex) и переменные темы не пересекаются с Tailwind потребителя. */
+@import 'tailwindcss' prefix(tw);
+
+/* Варианты tw:dark:* действуют внутри элемента с классом dark, как и тёмные значения цветов ниже, а не по */
+/* prefers-color-scheme (значение Tailwind по умолчанию). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Тема по переменным и стилям эффектов макета в Figma: здесь значения светлого режима (Light), тёмного (Dark) — в */
+/* блоке .dark ниже. С префиксом переменные называются --tw-blur-*, --tw-color-*, --tw-font-* и т. д. static выводит */
+/* в CSS все переменные блока, а не только используемые классами: цвета темы — публичные переменные для CSS */
+/* приложения (README.md), и без static у неиспользуемых было бы только тёмное значение из .dark. */
+@theme static {
+  /* Вращение Spinner (класс tw:animate-spin) — значение Tailwind по умолчанию (оборот за 1 с, linear, бесконечно) с */
+  /* ключевыми кадрами tw-spin: кадры по умолчанию называются spin и попадают в CSS без префикса и вне слоёв, где */
+  /* пересеклись бы с одноимёнными кадрами приложения. Имя начинается с tw-, как у кадров уведомлений Toast ниже. */
+  --animate-spin: tw-spin 1s linear infinite;
+  @keyframes tw-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  /* Размытие фона (стили эффектов blur и blur-backdrop, классы tw:backdrop-blur-*). Радиус фонового размытия в Figma */
+  /* вдвое больше значения CSS blur(): blur-backdrop с радиусом 12 — это 6px. Стиль blur задан переменной blur, в */
+  /* обоих режимах она равна 0. Имя --blur-blur полное: --blur без суффикса — устаревшее значение Tailwind по */
+  /* умолчанию для tw:backdrop-blur и tw:blur. */
+  --blur-backdrop: 6px;
+  --blur-blur: 0px;
+  /* Цвета — переменные цветов макета (страница Color Palette и цвета эффектов). Имя — имя переменной: группа */
+  /* опускается, если имя с неё начинается (surface/surface — surface, accent/accent-hover — accent-hover), иначе */
+  /* присоединяется через дефис (field/shadow — field-shadow, foreground/muted — foreground-muted). */
+  /* foreground-inverse и muted — цвета страниц документации макета (инвертированный и приглушённый текст), */
+  /* background — фон страницы из палитры (он же цвет зазора кольца фокуса). Переменная, которая в Figma ссылается на */
+  /* другую переменную темы, ссылается на неё и здесь, функцией --theme() (почему не var() — см. комментарий к теням */
+  /* ниже); ссылки на базовую палитру макета (eclipse, snow, zinc) записаны значениями. */
+  --color-accent: #0485f7;
+  --color-accent-foreground: #fcfcfc;
+  --color-accent-hover: #3592f9;
+  --color-accent-soft: #0485f726;
+  --color-accent-soft-foreground: #1d63ae;
+  --color-accent-soft-hover: #0485f733;
+  --color-backdrop: #00000080;
+  --color-background: #f5f5f5;
+  --color-background-inverse: #18181b;
+  --color-background-secondary: #ebebeb;
+  --color-background-tertiary: #e1e1e1;
+  --color-border: #dedee0;
+  --color-danger: #ff383c;
+  --color-danger-foreground: #fcfcfc;
+  --color-danger-hover: #ff5551;
+  --color-danger-soft: #ff383c26;
+  --color-danger-soft-foreground: #a43532;
+  --color-danger-soft-hover: #ff555133;
+  --color-default: #ebebec;
+  --color-default-foreground: #18181b;
+  --color-default-hover: #e1e1e2;
+  --color-default-soft: #ebebec80;
+  --color-default-soft-foreground: --theme(--color-default-foreground);
+  --color-field-background: #ffffff;
+  --color-field-background-focus: #ffffff;
+  --color-field-background-hover: #f9f9f9eb;
+  --color-field-border: #dedee000;
+  --color-field-border-hover: #c1c1c100;
+  --color-field-foreground: --theme(--color-foreground);
+  --color-field-placeholder: --theme(--color-foreground-muted);
+  --color-field-shadow: #0000000a;
+  --color-field-shadow-2: #0000000f;
+  --color-focus-ring: --theme(--color-accent);
+  --color-foreground: #18181b;
+  --color-foreground-inverse: #fcfcfc;
+  --color-foreground-link: --theme(--color-foreground);
+  --color-foreground-muted: #71717a;
+  --color-foreground-overlay: #18181b;
+  --color-foreground-segment: #18181b;
+  --color-muted: #52525b;
+  --color-overlay: #ffffff;
+  --color-overlay-shadow: #00000000;
+  --color-segment: #ffffff;
+  --color-separator: #e4e4e7;
+  --color-separator-secondary: #d7d7d7;
+  --color-separator-tertiary: #cdcdce;
+  --color-shadow-inner: #0000004d;
+  --color-success: #17c964;
+  --color-success-foreground: #18181b;
+  --color-success-hover: #21b55d;
+  --color-success-soft: #17c96426;
+  --color-success-soft-foreground: #2b7744;
+  --color-success-soft-hover: #17c96433;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #efeff0;
+  --color-surface-tertiary: #eaeaeb;
+  --color-surface-transparent: #ffffff00;
+  --color-warning: #f5a524;
+  --color-warning-foreground: #18181b;
+  --color-warning-hover: #dc952a;
+  --color-warning-soft: #f5a52426;
+  --color-warning-soft-foreground: #855f2c;
+  --color-warning-soft-hover: #dc952a33;
+  /* Кривые переходов библиотеки: у макета анимаций нет. ease-out-fluid — сдвиг индикатора вкладок Tabs (класс */
+  /* tw:ease-out-fluid) и анимации уведомлений Toast (ниже), ease-out-quad — появление и исчезновение окон Modal */
+  /* (класс tw:ease-out-quad), ease-smooth — появление и исчезновение списка Select и подсказки Tooltip (класс */
+  /* tw:ease-smooth; значение ключевого слова ease). */
+  --ease-out-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-smooth: ease;
+  /* Шрифт библиотеки — Inter; Preflight задаёт его для html, поэтому он действует на всю страницу. Файлы шрифта */
+  /* загружает приложение (@fontsource-variable/inter, см. README.md). Запасные шрифты — стек Tailwind по умолчанию. */
+  --font-sans:
+    'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial,
+    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  /* Внутренняя тень (стиль эффекта inner, класс tw:inset-shadow-inner); --theme() — см. комментарий к теням ниже. */
+  --inset-shadow-inner: inset 0 0 1px 0 --theme(--color-shadow-inner);
+  /* Радиусы макета (dimensions/radius/rounded-*): none, xs … 4xl и full совпадают с Tailwind по умолчанию */
+  /* (rounded-none, rounded-xs … rounded-4xl, rounded-full), поэтому здесь только недостающий 2_5xl (20px). */
+  --radius-2_5xl: 1.25rem;
+  /* Тени (стили эффектов shadow-*, классы tw:shadow-*). Слои идут в обратном порядке: в Figma верхний слой */
+  /* последний, в CSS — первый. Фоновое размытие из стилей shadow-field, shadow-overlay и shadow-surface — отдельный */
+  /* класс tw:backdrop-blur-blur. Не перенесены слои, которых не видно: выключенная внутренняя тень shadow-surface и */
+  /* внутренний блик shadow-field, заданный переменной depth (в обоих режимах 0). Цвета, привязанные в Figma к */
+  /* переменным, взяты из темы, остальные записаны значениями. Цвет темы берётся функцией --theme(): var(--color-…) */
+  /* Tailwind не переписывает с учётом префикса, и такая ссылка указывала бы на несуществующую переменную. */
+  --shadow-field:
+    0 2px 4px 0 --theme(--color-field-shadow), 0 1px 2px 0 --theme(--color-field-shadow-2),
+    0 0 1px 0 --theme(--color-field-shadow-2);
+  --shadow-overlay:
+    inset 0 0 1px 0 --theme(--color-overlay-shadow), 0 2px 8px 0 #0000000f, 0 -6px 12px 0 #00000008,
+    0 14px 28px 0 #00000014;
+  --shadow-surface:
+    0 2px 4px 0 --theme(--color-field-shadow), 0 1px 2px 0 --theme(--color-field-shadow-2),
+    0 0 1px 0 --theme(--color-field-shadow-2);
+  --shadow-switch: 0 0 1px 0 #0000004d, 0 2px 10px 0 #0000000f, 0 0 5px 0 #00000005;
+  --shadow-tab: 0 2px 8px 0 #0000000f;
+}
+
+/* Тёмная тема (режим Dark макета): действует внутри элемента с классом dark — на всей странице, если класс у <html>. */
+/* Здесь только цвета, у которых значение в тёмном режиме другое. Вне @theme Tailwind имена не переписывает, поэтому */
+/* они записаны с префиксом (--tw-color-*). Ссылки на другие цвета повторены: var() разрешается там, где объявлена */
+/* переменная, и ссылка из :root осталась бы со светлым значением. color-scheme переключает в тёмный вид полосы */
+/* прокрутки и встроенные элементы управления браузера. */
+@layer base {
+  .dark {
+    --tw-color-accent-soft: #0485f71f;
+    --tw-color-accent-soft-foreground: #61a8fc;
+    --tw-color-accent-soft-hover: #0485f729;
+    --tw-color-background: #060607;
+    --tw-color-background-inverse: #fcfcfc;
+    --tw-color-background-secondary: #0c0c0e;
+    --tw-color-background-tertiary: #131316;
+    --tw-color-border: #28282c;
+    --tw-color-danger: #db3b3e;
+    --tw-color-danger-hover: #e15451;
+    --tw-color-danger-soft: #db3b3e26;
+    --tw-color-danger-soft-foreground: #eb7872;
+    --tw-color-danger-soft-hover: #e1545133;
+    --tw-color-default: #27272a;
+    --tw-color-default-foreground: #fcfcfc;
+    --tw-color-default-hover: #2e2e31;
+    --tw-color-default-soft: #27272a80;
+    --tw-color-default-soft-foreground: var(--tw-color-default-foreground);
+    --tw-color-field-background: #18181b;
+    --tw-color-field-background-focus: #18181b;
+    --tw-color-field-background-hover: #1c1c1feb;
+    --tw-color-field-border: #28282c00;
+    --tw-color-field-border-hover: #46464600;
+    --tw-color-field-foreground: var(--tw-color-foreground);
+    --tw-color-field-placeholder: var(--tw-color-foreground-muted);
+    --tw-color-field-shadow: #ffffff00;
+    --tw-color-field-shadow-2: #ffffff00;
+    --tw-color-focus-ring: var(--tw-color-accent);
+    --tw-color-foreground: #fcfcfc;
+    --tw-color-foreground-inverse: #18181b;
+    --tw-color-foreground-link: var(--tw-color-foreground);
+    --tw-color-foreground-muted: #a1a1aa;
+    --tw-color-foreground-overlay: #fcfcfc;
+    --tw-color-foreground-segment: #fcfcfc;
+    --tw-color-muted: #a1a1aa;
+    --tw-color-overlay: #18181b;
+    --tw-color-overlay-shadow: #ffffff4d;
+    --tw-color-segment: #46464c;
+    --tw-color-separator: #1a1a1d;
+    --tw-color-separator-secondary: #353538;
+    --tw-color-separator-tertiary: #3c3c3f;
+    --tw-color-shadow-inner: #ffffff4d;
+    --tw-color-success-soft: #17c9641f;
+    --tw-color-success-soft-foreground: #74d88f;
+    --tw-color-success-soft-hover: #17c96429;
+    --tw-color-surface: #18181b;
+    --tw-color-surface-secondary: #232325;
+    --tw-color-surface-tertiary: #262728;
+    --tw-color-surface-transparent: #00000000;
+    --tw-color-warning: #f7b750;
+    --tw-color-warning-hover: #dea54c;
+    --tw-color-warning-soft: #f7b7501f;
+    --tw-color-warning-soft-foreground: #f9cb87;
+    --tw-color-warning-soft-hover: #dea54c29;
+    color-scheme: dark;
+  }
+}
+
+/* Появление и исчезновение уведомлений Toast — анимации View Transitions, как в документации React Aria: очередь */
+/* (Toast.queue.ts) меняет уведомления внутри document.startViewTransition, у каждого уведомления своё */
+/* view-transition-name, а классы tw-toast и tw-toast-bottom или tw-toast-top (край области) задаёт Toast. Время и */
+/* кривые (у макета анимаций нет): новое уведомление выезжает от края на свою высоту за 350 мс, закрытое исчезает за */
+/* 150 мс, уменьшаясь до 96% за 200 мс, соседние сдвигаются за 350 мс (ease-out-fluid). Закрытое уведомление не */
+/* уезжает за край: уведомления — столбец, а не стопка, и уезжающее посередине наезжало бы на соседей. :only-child — */
+/* уведомление только появляется или только исчезает. При уменьшении движения в системе очередь меняет уведомления */
+/* без перехода. Переход очереди помечен типом tw-toast, и правила ниже действуют только на него, не на переходы */
+/* приложения: страница (root) не снимается и остаётся живой, а слой перехода пропускает щелчки к ней — иначе на */
+/* время анимации страница застывала бы и теряла щелчки. */
+:root:active-view-transition-type(tw-toast) {
+  view-transition-name: none;
+}
+
+:root:active-view-transition-type(tw-toast)::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.tw-toast) {
+  animation-duration: 350ms;
+  animation-timing-function: var(--tw-ease-out-fluid);
+}
+
+::view-transition-new(.tw-toast-bottom):only-child {
+  animation: tw-toast-enter-bottom 350ms var(--tw-ease-out-fluid);
+}
+
+::view-transition-new(.tw-toast-top):only-child {
+  animation: tw-toast-enter-top 350ms var(--tw-ease-out-fluid);
+}
+
+::view-transition-old(.tw-toast):only-child {
+  animation:
+    tw-toast-fade-out 150ms var(--tw-ease-out-fluid) forwards,
+    tw-toast-scale-out 200ms var(--tw-ease-out-fluid) forwards;
+}
+
+@keyframes tw-toast-enter-bottom {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes tw-toast-enter-top {
+  from {
+    translate: 0 -100%;
+  }
+}
+
+@keyframes tw-toast-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes tw-toast-scale-out {
+  to {
+    scale: 0.96;
+  }
+}
+
+/* Классы, упомянутые только в тестах, историях и документации Storybook, в собранный CSS не попадают. В Storybook */
+/* это правило не действует (путь считается от .storybook/), там исключение повторено без MDX */
+/* (.storybook/preview.css). */
+@source not './**/*.{mdx,stories.tsx,test.ts,test.tsx}';

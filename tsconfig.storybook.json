@@ -1,0 +1,17 @@
+{
+  // Истории и превью Storybook: опции те же, что у кода библиотеки, но проект отдельный. Типы Storybook
+  // (@storybook/react-vite) транзитивно подключают типы Node.js, и в общем проекте process и прочие глобальные объекты
+  // Node стали бы видны компонентам.
+  "extends": "./tsconfig.app.json",
+  // Унаследованное исключение историй из tsconfig.app.json отменено, иначе этот проект их не видит.
+  "exclude": [],
+  // Код Storybook, выполняемый в браузере (интерфейс, превью, тема, контейнер страниц документации), и истории рядом с
+  // компонентами: src/<слой>/<Имя>/<Имя>.stories.tsx.
+  "include": [
+    ".storybook/manager.ts",
+    ".storybook/preview.ts",
+    ".storybook/theme.ts",
+    ".storybook/ThemedDocsContainer.tsx",
+    "src/**/*.stories.tsx"
+  ]
+}

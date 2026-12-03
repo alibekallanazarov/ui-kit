@@ -1,0 +1,18 @@
+diff --git a/dist/staged/bin.js b/dist/staged/bin.js
+index efc5a3d0a397bcfa383d68d563733363ba1a7d1a..c5d13cc53f3e5dcbff199f24a41bc8f6253e73d0 100644
+--- a/dist/staged/bin.js
++++ b/dist/staged/bin.js
+@@ -298,10 +298,11 @@ function combineSignals(signals) {
+ }
+ async function readStream(stream) {
+ 	let output = "";
++	const decoder = new TextDecoder();
+ 	try {
+-		for await (const chunk of stream) output += chunk.toString();
++		for await (const chunk of stream) output += typeof chunk === "string" ? chunk : decoder.decode(chunk, { stream: true });
+ 	} catch {}
+-	return output;
++	return output + decoder.decode();
+ }
+ var ExecProcess = class {
+ 	_process;

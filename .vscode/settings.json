@@ -1,0 +1,30 @@
+{
+  // Блоки по языкам нужны: пользовательские настройки [language] в VS Code приоритетнее общего editor.defaultFormatter.
+  "[javascript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+  "[javascriptreact]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+  "[typescript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+  "[typescriptreact]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+  // Автоисправления Oxlint применяются при явном сохранении.
+  "editor.codeActionsOnSave": {
+    "source.fixAll.oxc": "explicit"
+  },
+  // Форматирование — через Oxfmt (расширение Oxc), чтобы vp check и редактор давали одинаковый результат.
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  // Файл форматируется при каждом сохранении.
+  "editor.formatOnSave": true,
+  // Oxfmt не умеет форматировать фрагмент, поэтому файл форматируется целиком.
+  "editor.formatOnSaveMode": "file",
+  // CSS открывается в режиме Tailwind CSS (расширение Tailwind CSS IntelliSense): встроенный валидатор CSS не знает
+  // синтаксис Tailwind v4 (@import … prefix(tw), @source, @theme) и сообщает о ложных ошибках. Git-хуки из .vite-hooks
+  // без расширений привязаны к языку Shell Script для корректной подсветки синтаксиса.
+  "files.associations": {
+    "*.css": "tailwindcss",
+    "commit-msg": "shellscript",
+    "pre-commit": "shellscript"
+  },
+  // Единственный источник настроек линтера и форматтера — корневой vite.config.ts.
+  "oxc.disableNestedConfig": true,
+  "oxc.fmt.disableNestedConfig": true,
+  // Подсказки классов Tailwind внутри cn(), как sortTailwindcss.functions в tooling/fmt.ts сортирует их там.
+  "tailwindCSS.classFunctions": ["cn"]
+}

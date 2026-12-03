@@ -1,0 +1,49 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks'
+import { cn } from 'cn'
+
+<Meta summary="Радиусы скругления: шкала из 11 значений от None до Full и их классы Tailwind (tw:rounded-none … tw:rounded-full). Значения — шкала Tailwind по умолчанию и добавленный 2_5xl (20px)." />
+
+{/* Повторяет макет Radius на странице Foundations в Figma. Классы Tailwind из MDX попадают только в CSS Storybook */}
+{/* (.storybook/preview.css). Текст внутри JSX, перенесённый на отдельную строку, MDX оборачивает в <p>, поэтому */}
+{/* абзацы вступления — Markdown, а подписи передаются пропсами. */}
+
+{/* Образец радиуса: квадрат 160px со скруглением radius (полная строка класса, чтобы Tailwind её нашёл) и подпись */}
+{/* name — имя радиуса из макета. */}
+
+export function RadiusSample({ name, radius }) {
+  return (
+    <li className="tw:flex tw:w-40 tw:flex-col tw:gap-2">
+      <div className={cn('tw:h-40 tw:border tw:border-border tw:bg-surface', radius)} />
+      <p className="tw:text-base/6 tw:font-medium tw:tracking-[-0.005em] tw:text-muted">{name}</p>
+    </li>
+  )
+}
+
+<Unstyled>
+  <div className="tw:flex tw:flex-col tw:gap-20 tw:font-sans tw:text-foreground">
+    <section className="tw:flex tw:flex-col tw:gap-12">
+      <h1 className="tw:text-[2.5rem] tw:leading-none tw:font-bold tw:tracking-[-0.01em] tw:sm:text-[3.5rem]">Радиус</h1>
+      <div className="tw:flex tw:flex-col tw:gap-6 tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Радиусы скругления взяты из стандартной шкалы Tailwind. От них зависит характер интерфейса: с прямыми углами он выглядит строже, со скруглёнными — мягче. Компоненты берут радиусы только из этой шкалы, поэтому интерфейс получается цельным.
+
+Шкала дополнена одним промежуточным значением, 2_5xl (20px), между 2xl и 3xl. Обычно достаточно выбрать радиус по размеру элемента: чем крупнее элемент, тем больше радиус.
+
+      </div>
+    </section>
+    <ul className="tw:flex tw:flex-wrap tw:gap-7" role="list">
+      <RadiusSample name="None" radius="tw:rounded-none" />
+      <RadiusSample name="xs" radius="tw:rounded-xs" />
+      <RadiusSample name="sm" radius="tw:rounded-sm" />
+      <RadiusSample name="md" radius="tw:rounded-md" />
+      <RadiusSample name="lg" radius="tw:rounded-lg" />
+      <RadiusSample name="xl" radius="tw:rounded-xl" />
+      <RadiusSample name="2xl" radius="tw:rounded-2xl" />
+      <RadiusSample name="2_5xl" radius="tw:rounded-2.5xl" />
+      <RadiusSample name="3xl" radius="tw:rounded-3xl" />
+      <RadiusSample name="4xl" radius="tw:rounded-4xl" />
+      <RadiusSample name="Full" radius="tw:rounded-full" />
+    </ul>
+
+  </div>
+</Unstyled>

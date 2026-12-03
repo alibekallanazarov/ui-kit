@@ -1,0 +1,32 @@
+# https://editorconfig.org/
+# Настройки действуют на весь репозиторий и не наследуют правила из родительских каталогов. Oxfmt (vp check, vp fmt)
+# читает из этого файла end_of_line, indent_size, indent_style, insert_final_newline и max_line_length, поэтому в блоке
+# fmt (tooling/fmt.ts) эти значения не дублируются. Oxfmt читает отсюда и quote_type, но это свойство не входит в
+# спецификацию EditorConfig, поэтому кавычки заданы в блоке fmt (singleQuote).
+root = true
+
+[*]
+# Текст сохраняется в UTF-8 для одинакового отображения на разных системах.
+charset = utf-8
+# Переводы строк — LF, как в .gitattributes, независимо от ОС.
+end_of_line = lf
+# Два пробела на уровень отступа.
+indent_size = 2
+# Пробелы вместо табуляции.
+indent_style = space
+# Файлы завершаются переводом строки, чтобы избежать лишних изменений в diff.
+insert_final_newline = true
+# Рабочая ширина строк; она же ширина печати (printWidth) для Oxfmt.
+max_line_length = 120
+# Пробелы в конце строк удаляются, чтобы они не попадали в diff.
+trim_trailing_whitespace = true
+
+[*.md]
+# Длина строк Markdown не ограничена; Oxfmt их не переносит: proseWrap по умолчанию равен 'preserve'.
+max_line_length = off
+# Два пробела в конце строки Markdown означают перенос строки, поэтому они не удаляются; Oxfmt их тоже сохраняет.
+trim_trailing_whitespace = false
+
+[COMMIT_EDITMSG]
+# Совпадает с лимитом 100 символов на строку в @commitlint/config-conventional (заголовок, тело и футер).
+max_line_length = 100

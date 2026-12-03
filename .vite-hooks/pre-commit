@@ -1,0 +1,2 @@
+# Для staged-файлов запускаются команды из блока staged в vite.config.ts (vp check --fix).
+vp staged

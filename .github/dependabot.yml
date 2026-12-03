@@ -1,0 +1,8 @@
+# Еженедельные pull request с новыми версиями действий в .github/workflows: Dependabot обновляет и SHA, и тег в
+# комментарии рядом.
+updates:
+  - directory: /
+    package-ecosystem: github-actions
+    schedule:
+      interval: weekly
+version: 2

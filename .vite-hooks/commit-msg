@@ -1,0 +1,3 @@
+# Сообщение коммита проверяется по правилам commitlint; $1 — путь к файлу с сообщением от Git. Диспетчер хуков
+# (.vite-hooks/_/h) добавляет node_modules/.bin в PATH, поэтому commitlint, как и vp в pre-commit, вызывается напрямую.
+commitlint --edit "$1"

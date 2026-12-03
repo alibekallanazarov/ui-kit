@@ -1,0 +1,169 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks'
+
+import { Button } from '../atoms/Button/index.ts'
+import { Heading } from '../atoms/Heading/index.ts'
+import { Input } from '../atoms/Input/index.ts'
+import { Link } from '../atoms/Link/index.ts'
+import { Text } from '../atoms/Text/index.ts'
+
+{/* Компоненты импортируются из своих папок, а не из src/index.ts: он импортирует src/styles.css, и Storybook */}
+{/* подключил бы после .storybook/preview.css вторую копию стилей — собранную без классов MDX. Её утилиты */}
+{/* (tw:border, tw:text-foreground) перекрыли бы классы tw:dark:* страниц MDX той же специфичности, и образцы */}
+{/* ColorPalette в тёмной теме теряли бы тёмные значения после посещения этой страницы. */}
+
+<Meta summary="Типографика: шрифт Inter и 18 текстовых стилей (заголовки, текст, ссылки, поля ввода, кнопки) — размеры, интервалы и где какой использовать. Заголовки — компонент Heading, текст — Text, ссылки — Link, вводимый текст — Input, кнопки — Button." />
+
+{/* Повторяет макет Typography на странице Foundations в Figma. Классы Tailwind из MDX попадают только в CSS */}
+{/* Storybook (.storybook/preview.css). Текст внутри JSX, перенесённый на отдельную строку, MDX оборачивает в <p>, */}
+{/* поэтому абзацы вступления — Markdown, а остальной текст передаётся пропсами. */}
+
+{/* Строка стиля: слева параметры из макета (font, details), справа образец (sample) и описание. Образцы заголовков, */}
+{/* текста, ссылок, поля ввода и кнопок — компоненты Button, Heading, Input, Link и Text, поэтому их классы здесь не */}
+{/* повторяются. Образцы заголовков — h2: каждый озаглавливает строку стиля под заголовком страницы h1, размер */}
+{/* задаёт size. Кнопка и ссылка не растягиваются на ширину колонки (tw:self-start). У поля нет видимой подписи, имя */}
+{/* ему задаёт aria-label. Стиль Text field base у Input действует только на узких экранах (на широких — Text field */}
+{/* sm), поэтому его образец задан классами. */}
+
+export function TypeStyle({ description, details, font, sample }) {
+  return (
+    <li className="tw:flex tw:flex-wrap tw:justify-between tw:gap-x-6 tw:gap-y-4">
+      <div className="tw:text-sm/5 tw:whitespace-nowrap">
+        <p className="tw:font-semibold">Inter</p>
+        <p className="tw:font-semibold">{font}</p>
+        {details.map((detail) => (
+          <p key={detail}>{detail}</p>
+        ))}
+      </div>
+      <div className="tw:flex tw:w-102.5 tw:max-w-full tw:flex-col tw:gap-4">
+        {sample}
+        <p className="tw:text-sm/5 tw:tracking-[-0.005em] tw:text-muted">{description}</p>
+      </div>
+    </li>
+  )
+}
+
+<Unstyled>
+  <div className="tw:flex tw:flex-col tw:gap-20 tw:font-sans tw:text-foreground">
+    <section className="tw:flex tw:flex-col tw:gap-12">
+      <h1 className="tw:text-[2.5rem] tw:leading-none tw:font-bold tw:tracking-[-0.01em] tw:sm:text-[3.5rem]">Типографика</h1>
+      <div className="tw:flex tw:flex-col tw:gap-6 tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Типографика построена на стандартной шкале Tailwind. Она не украшает интерфейс, а помогает читать: текст воспринимается легко, иерархия видна сразу.
+
+Размеры и интервалы уже заданы шкалой, поэтому обычно достаточно выбрать стиль по роли текста. Заголовки задаёт компонент Heading, остальной текст — компонент Text.
+
+      </div>
+    </section>
+    <ul className="tw:flex tw:max-w-200 tw:flex-col tw:gap-14" role="list">
+      <TypeStyle
+        description="Главный заголовок экрана, всегда единственный. Основной текст под ним — Body base."
+        details={['Line height 40px']}
+        font="Semi Bold 36px"
+        sample={<Heading as="h2" size={1}>Heading 1</Heading>}
+      />
+      <TypeStyle
+        description="Заголовки основных разделов экрана. Если разделов немного, можно обойтись без этого уровня. Основной текст — Body base."
+        details={['Line height 36px']}
+        font="Semi Bold 30px"
+        sample={<Heading size={2}>Heading 2</Heading>}
+      />
+      <TypeStyle
+        description="Заголовки подразделов внутри раздела. Основной текст — Body base или Body sm."
+        details={['Line height 32px']}
+        font="Semi bold 24px"
+        sample={<Heading as="h2" size={3}>Heading 3</Heading>}
+      />
+      <TypeStyle
+        description="Заголовки карточек и отдельных блоков контента. Основной текст — Body base или Body sm."
+        details={['Line height 28px']}
+        font="Semi bold 20px"
+        sample={<Heading as="h2" size={4}>Heading 4</Heading>}
+      />
+      <TypeStyle
+        description="Заголовки внутри плотных блоков: панелей, списков, форм. Основной текст — Body sm или Body base."
+        details={['Line height 28px']}
+        font="Semi bold 18px"
+        sample={<Heading as="h2" size={5}>Heading 5</Heading>}
+      />
+      <TypeStyle
+        description="Самый мелкий заголовок: подписи групп внутри плотных блоков. Основной текст — Body sm или Body base."
+        details={['Line height 24px']}
+        font="Semi bold 16px"
+        sample={<Heading as="h2" size={6}>Heading 6</Heading>}
+      />
+      <TypeStyle
+        description="Основной стиль абзацев: длинные тексты, описания, подробности."
+        details={['Line height 28px', 'Paragraph spacing 8px']}
+        font="Regular 16px"
+        sample={<Text>Body base</Text>}
+      />
+      <TypeStyle
+        description="То же, что Body base, но средним начертанием. Для подписей, коротких блоков и того, что нужно слегка выделить."
+        details={['Line height 28px', 'Paragraph spacing 8px']}
+        font="Medium 16px"
+        sample={<Text weight="medium">Body base medium</Text>}
+      />
+      <TypeStyle
+        description="Второстепенный текст: подписи, метаданные, пояснения."
+        details={['Line height 24px', 'Paragraph spacing 8px']}
+        font="Regular 14px"
+        sample={<Text size="sm">Body sm</Text>}
+      />
+      <TypeStyle
+        description="То же, что Body sm, но средним начертанием. Для подписей внутри строки и индикаторов статуса."
+        details={['Line height 24px', 'Paragraph spacing 8px']}
+        font="Medium 14px"
+        sample={<Text size="sm" weight="medium">Body sm medium</Text>}
+      />
+      <TypeStyle
+        description="Сноски, мелкий шрифт, подсказки и сообщения об ошибках под полями ввода. Для основного текста не подходит: при 12px он читается хуже."
+        details={['Line height 20px']}
+        font="Regular 12px"
+        sample={<Text size="xs">Body xs</Text>}
+      />
+      <TypeStyle
+        description="То же, что Body xs, но средним начертанием. Для таблиц и плотных блоков, где мало места."
+        details={['Line height 20px']}
+        font="Medium 12px"
+        sample={<Text size="xs" weight="medium">Body xs medium</Text>}
+      />
+      <TypeStyle
+        description="Ссылки в тексте, меню и списках."
+        details={['Line height 24px', 'Underlined']}
+        font="Medium 16px"
+        sample={<Link className="tw:self-start" href="#" size="base">Link base</Link>}
+      />
+      <TypeStyle
+        description="Ссылки в мелком тексте: подписях, сносках, второстепенных действиях."
+        details={['Line height 20px', 'Underlined']}
+        font="Medium 14px"
+        sample={<Link className="tw:self-start" href="#">Link sm</Link>}
+      />
+      <TypeStyle
+        description="Текст, который пользователь вводит в поля Input и TextField на экранах шириной меньше 640px: при тексте мельче 16px iOS Safari увеличивает страницу, когда поле получает фокус."
+        details={['Line height 24px']}
+        font="Regular 16px"
+        sample={<p className="tw:text-base tw:font-normal">Text field base</p>}
+      />
+      <TypeStyle
+        description="Текст, который пользователь вводит в поля Input и TextField на экранах шириной от 640px."
+        details={['Line height 20px']}
+        font="Regular 14px"
+        sample={<Input aria-label="Образец стиля Text field sm" defaultValue="Text field sm" />}
+      />
+      <TypeStyle
+        description="Текст больших кнопок (размер lg)."
+        details={['Line height 24px']}
+        font="Medium 16px"
+        sample={<Button className="tw:self-start" size="lg">Button base</Button>}
+      />
+      <TypeStyle
+        description="Текст кнопок обычного и компактного размера (md и sm)."
+        details={['Line height 20px']}
+        font="Medium 14px"
+        sample={<Button className="tw:self-start">Button sm</Button>}
+      />
+    </ul>
+
+  </div>
+</Unstyled>

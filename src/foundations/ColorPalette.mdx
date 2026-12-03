@@ -1,0 +1,288 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks'
+import { cn } from 'cn'
+
+<Meta summary="Цвета темы: 56 цветов палитры макета со значениями для светлой и тёмной темы — Accent, Default, Success, Warning, Danger (основной цвет, наведение, текст на нём и мягкий вариант Soft; у Default Soft наведения нет), Foreground, Background, Surface, Form field, Separator и Other. Классы Tailwind — по имени цвета: tw:bg-accent, tw:text-accent-foreground, tw:border-border. Тёмная тема включается классом dark на корневом элементе." />
+
+{/* Повторяет макет Color Palette на странице Foundations в Figma. Классы Tailwind из MDX попадают только в CSS */}
+{/* Storybook (.storybook/preview.css). Текст внутри JSX, перенесённый на отдельную строку, MDX оборачивает в <p>, */}
+{/* поэтому абзацы — Markdown, а подписи передаются пропсами или стоят на одной строке с тегом. */}
+
+{/* В макете каждый образец показан дважды, Light и Dark, а здесь — в теме, выбранной на панели инструментов */}
+{/* Storybook (.storybook/ThemedDocsContainer.tsx): страница следует теме, как остальные, а светлые значения внутри */}
+{/* тёмной страницы библиотека не восстанавливает. Классы tw:dark:* повторяют отличия образцов Dark в макете. Цвет */}
+{/* подписи на образце подобран так, чтобы в обеих темах совпасть с макетом: например, на accent-soft-foreground */}
+{/* подпись в макете светлая в обеих темах, а это значение accent-foreground. Полупрозрачные цвета (Soft, Hover */}
+{/* полей ввода) в макете лежат на surface, поэтому образец — два слоя: снаружи surface, внутри цвет, рамка и */}
+{/* подпись. Обводки, которые в макете не привязаны к переменным, — чёрный и белый Tailwind с прозрачностью 12% */}
+{/* (tw:border-black/12). Образец, который сливается с фоном страницы, обведён и в тёмной теме — белым */}
+{/* (tw:dark:border-white/12): чёрная обводка на тёмном фоне не видна. Строки классов в пропсах foreground и hover и */}
+{/* в константах cardTitle и tile Oxfmt не сортирует, они упорядочены по алфавиту вручную. */}
+
+{/* Подписи на образцах — пары цветов палитры, как в макете, и у части из них контраст ниже порога WCAG AA, который */}
+{/* проверяет axe (color-contrast): например, accent-foreground на accent — 3,58:1. Это намеренно: образец */}
+{/* показывает цвет таким, какой он есть, а подпись другого цвета исказила бы пару. Тексты страницы вне образцов */}
+{/* проходят проверку. */}
+
+{/* Список образцов одного раздела: children (образцы Swatch) с раскладкой className. role="list" возвращает списку */}
+{/* роль, которую Safari снимает при list-style: none из Preflight. */}
+
+export function Swatches({ children, className }) {
+  return (
+    <ul className={className} role="list">
+      {children}
+    </ul>
+  )
+}
+
+{/* Образец цвета: плашка высотой 64px с подписью name — именем цвета из макета. Фон, рамку и цвет подписи задаёт */}
+{/* className (полные строки классов, чтобы Tailwind их нашёл). */}
+
+export function Swatch({ className, name }) {
+  return (
+    <li
+      className={cn(
+        'tw:flex tw:h-16 tw:items-center tw:rounded-xl tw:pr-5 tw:pl-4 tw:text-lg/[1.43] tw:font-medium tw:tracking-[-0.005em]',
+        className,
+      )}
+    >
+      {name}
+    </li>
+  )
+}
+
+{/* Плашка Hover или Foreground внутри карточки цвета. */}
+
+export const tile =
+  'tw:flex tw:font-medium tw:h-11.25 tw:items-center tw:px-4 tw:rounded-xl tw:text-sm/[1.43] tw:tracking-[-0.005em]'
+
+{/* Заголовок карточки цвета. */}
+
+export const cardTitle = 'tw:font-medium tw:text-base/[1.43] tw:tracking-[-0.005em]'
+
+{/* Карточки цвета с вариантами (Accent, Default, Success, Warning, Danger): шапка с именем name (цвета шапки задаёт */}
+{/* className), под ней карточки children. */}
+
+export function ThemeCards({ children, className, name }) {
+  return (
+    <div className="tw:flex tw:flex-col tw:gap-3">
+      <p
+        className={cn(
+          'tw:flex tw:h-16 tw:items-center tw:rounded-xl tw:pr-5 tw:pl-4 tw:text-lg/[1.43] tw:font-medium tw:tracking-[-0.005em]',
+          className,
+        )}
+      >
+        {name}
+      </p>
+      <div className="tw:flex tw:gap-3">{children}</div>
+    </div>
+  )
+}
+
+{/* Карточка непрозрачного цвета: фон и цвет текста задаёт className, плашки — hover и foreground. */}
+
+export function ColorCard({ className, foreground, hover, name }) {
+  return (
+    <div className={cn('tw:flex tw:flex-1 tw:flex-col tw:gap-2.5 tw:rounded-xl tw:p-4', className)}>
+      <p className={cardTitle}>{name}</p>
+      <p className={cn(tile, hover)}>Hover</p>
+      <p className={cn(tile, foreground)}>Foreground</p>
+    </div>
+  )
+}
+
+{/* Карточка мягкого варианта (Soft): полупрозрачные фон карточки (className) и плашки hover лежат на surface. */}
+{/* Карточки Default Soft на странице макета нет, но цвет есть в теме (default-soft, его используют Avatar и Chip): */}
+{/* без карточки он нигде не показан. Цвета наведения у него нет, и без hover плашки Hover нет. */}
+
+export function SoftCard({ className, foreground, hover, name }) {
+  return (
+    <div className="tw:flex-1 tw:rounded-xl tw:bg-surface">
+      <div className={cn('tw:flex tw:h-full tw:flex-col tw:gap-2.5 tw:rounded-xl tw:p-4', className)}>
+        <p className={cardTitle}>{name}</p>
+        {hover && (
+          <div className="tw:rounded-xl tw:bg-surface">
+            <p className={cn(tile, 'tw:border tw:border-black/12 tw:dark:border-white/12', hover)}>Hover</p>
+          </div>
+        )}
+        <p className={cn(tile, foreground)}>Foreground</p>
+      </div>
+    </div>
+  )
+}
+
+<Unstyled>
+  <div className="tw:flex tw:flex-col tw:gap-20 tw:font-sans tw:text-foreground">
+    <section className="tw:flex tw:flex-col tw:gap-12">
+      <h1 className="tw:text-[2.5rem] tw:leading-none tw:font-bold tw:tracking-[-0.01em] tw:sm:text-[3.5rem]">Цвета</h1>
+      <div className="tw:flex tw:flex-col tw:gap-6 tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Палитра состоит из цветов с назначением: каждый назван по своей роли в интерфейсе. Это собственные переменные темы, и у каждой два значения — для светлой и тёмной темы. Тёмная тема включается классом dark на корневом элементе страницы, и компоненты перекрашиваются сами. Образцы ниже показаны в теме, выбранной на панели инструментов: переключите её, чтобы увидеть значения другой темы.
+
+Обычно достаточно выбрать цвет по роли элемента: для главного действия — accent, для текста на нём — accent-foreground. Значения цветов в коде не записываются, иначе элемент не перекрасится в тёмной теме.
+
+      </div>
+    </section>
+    <section className="tw:flex tw:flex-col tw:gap-6">
+      <h2 className="tw:text-[2.5rem] tw:leading-none tw:font-semibold tw:tracking-[-0.005em]">Accent</h2>
+      <div className="tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Акцентный цвет — основной цвет продукта. Он привлекает внимание к главным действиям и важным местам интерфейса, поэтому расходуйте его бережно: когда акцента много, он перестаёт выделять главное. Для наведения есть Hover, для спокойного выделения — мягкий вариант Accent Soft со своим цветом текста.
+
+      </div>
+      <ThemeCards className="tw:bg-accent tw:text-accent-foreground" name="Accent">
+        <ColorCard className="tw:bg-accent tw:text-accent-foreground" foreground="tw:bg-accent-foreground tw:text-accent" hover="tw:bg-accent-hover" name="Accent" />
+        <SoftCard className="tw:bg-accent-soft tw:text-foreground" foreground="tw:bg-accent-soft-foreground tw:text-accent-foreground" hover="tw:bg-accent-soft-hover" name="Accent Soft" />
+      </ThemeCards>
+    </section>
+    <section className="tw:flex tw:flex-col tw:gap-6">
+      <h2 className="tw:text-[2.5rem] tw:leading-none tw:font-semibold tw:tracking-[-0.005em]">Default (neutrals)</h2>
+      <div className="tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Нейтральные цвета — основа интерфейса. Ими оформлено всё, что не нужно выделять.
+
+      </div>
+      <ThemeCards className="tw:bg-default tw:text-default-foreground" name="Default">
+        <ColorCard className="tw:bg-default tw:text-default-foreground" foreground="tw:bg-default-foreground tw:text-foreground-inverse" hover="tw:bg-default-hover tw:dark:border tw:dark:border-white/12" name="Default" />
+        <SoftCard className="tw:border tw:border-black/12 tw:bg-default-soft tw:text-foreground tw:dark:border-white/12" foreground="tw:bg-default-soft-foreground tw:text-foreground-inverse" name="Default Soft" />
+      </ThemeCards>
+    </section>
+    <section className="tw:flex tw:flex-col tw:gap-6">
+      <h2 className="tw:text-[2.5rem] tw:leading-none tw:font-semibold tw:tracking-[-0.005em]">Success</h2>
+      <div className="tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Цвета успеха сообщают, что операция прошла: перевод отправлен, данные сохранены. Ими оформляют уведомления, индикаторы статуса и поля, которые прошли проверку.
+
+      </div>
+      <ThemeCards className="tw:bg-success tw:text-success-foreground" name="Success">
+        <ColorCard className="tw:bg-success tw:text-success-foreground" foreground="tw:bg-success-foreground tw:text-success" hover="tw:bg-success-hover" name="Success" />
+        <SoftCard className="tw:bg-success-soft tw:text-foreground" foreground="tw:bg-success-soft-foreground tw:text-foreground-inverse" hover="tw:bg-success-soft-hover" name="Success Soft" />
+      </ThemeCards>
+    </section>
+    <section className="tw:flex tw:flex-col tw:gap-6">
+      <h2 className="tw:text-[2.5rem] tw:leading-none tw:font-semibold tw:tracking-[-0.005em]">Warning</h2>
+      <div className="tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Цвета предупреждения обращают внимание на риск: действие допустимо, но перед ним стоит остановиться и проверить данные. Ими оформляют сообщения и промежуточные состояния, например перевод, который ждёт подтверждения.
+
+      </div>
+      <ThemeCards className="tw:bg-warning tw:text-warning-foreground" name="Warning">
+        <ColorCard className="tw:bg-warning tw:text-warning-foreground" foreground="tw:bg-warning-foreground tw:text-warning" hover="tw:bg-warning-hover" name="Warning" />
+        <SoftCard className="tw:bg-warning-soft tw:text-foreground" foreground="tw:bg-warning-soft-foreground tw:text-foreground-inverse" hover="tw:bg-warning-soft-hover" name="Warning Soft" />
+      </ThemeCards>
+    </section>
+    <section className="tw:flex tw:flex-col tw:gap-6">
+      <h2 className="tw:text-[2.5rem] tw:leading-none tw:font-semibold tw:tracking-[-0.005em]">Danger</h2>
+      <div className="tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Цвета опасности обозначают ошибки и необратимые действия, например удаление карты или отмену платежа. Используйте их только для этого: тогда пользователь узнаёт опасность с первого взгляда.
+
+      </div>
+      <ThemeCards className="tw:bg-danger tw:text-danger-foreground" name="Danger">
+        <ColorCard className="tw:bg-danger tw:text-danger-foreground" foreground="tw:bg-danger-foreground tw:text-danger" hover="tw:bg-danger-hover" name="Danger" />
+        <SoftCard className="tw:bg-danger-soft tw:text-foreground" foreground="tw:bg-danger-soft-foreground tw:text-danger-foreground" hover="tw:bg-danger-soft-hover" name="Danger Soft" />
+      </ThemeCards>
+    </section>
+    <section className="tw:flex tw:flex-col tw:gap-6">
+      <h2 className="tw:text-[2.5rem] tw:leading-none tw:font-semibold tw:tracking-[-0.005em]">Foreground</h2>
+      <div className="tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Цвета текста и иконок: Foreground — основной текст, Muted — второстепенный, Segment — текст выбранного сегмента в переключателе, Overlay — текст во всплывающих окнах, Link — ссылки. Компоненты берут их только из темы, поэтому текст остаётся читаемым на любом фоне и в обеих темах.
+
+      </div>
+      <Swatches className="tw:grid tw:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] tw:gap-4">
+        <Swatch className="tw:bg-foreground tw:text-foreground-inverse tw:dark:border tw:dark:border-black/12" name="Foreground" />
+        <Swatch className="tw:bg-foreground-muted tw:text-foreground-inverse tw:dark:border tw:dark:border-black/12" name="Muted" />
+        <Swatch className="tw:bg-foreground-segment tw:text-foreground-inverse tw:dark:border tw:dark:border-black/12" name="Segment" />
+        <Swatch className="tw:bg-foreground-overlay tw:text-foreground-inverse tw:dark:border tw:dark:border-black/12" name="Overlay" />
+        <Swatch className="tw:bg-foreground-link tw:text-foreground-inverse tw:dark:border tw:dark:border-black/12" name="Link" />
+      </Swatches>
+    </section>
+    <section className="tw:flex tw:flex-col tw:gap-6">
+      <h2 className="tw:text-[2.5rem] tw:leading-none tw:font-semibold tw:tracking-[-0.005em]">Background</h2>
+      <div className="tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Цвета фона задают основу страницы и её общий контраст. Они остаются спокойными, чтобы не спорить с содержимым. Secondary и Tertiary — фон на ступень и на две темнее основного в светлой теме и светлее в тёмной, Inverse — противоположный фон для того, что должно выделяться на странице.
+
+      </div>
+      <Swatches className="tw:grid tw:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] tw:gap-4">
+        <Swatch className="tw:border tw:border-border tw:bg-background tw:text-foreground" name="Background" />
+        <Swatch className="tw:border tw:border-border tw:bg-background-secondary tw:text-foreground" name="Secondary" />
+        <Swatch className="tw:border tw:border-border tw:bg-background-tertiary tw:text-foreground" name="Tertiary" />
+        <Swatch className="tw:bg-background-inverse tw:text-foreground-inverse tw:dark:border tw:dark:border-black/12" name="Inverse" />
+      </Swatches>
+    </section>
+    <section className="tw:flex tw:flex-col tw:gap-6">
+      <h2 className="tw:text-[2.5rem] tw:leading-none tw:font-semibold tw:tracking-[-0.005em]">Surface</h2>
+      <div className="tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Поверхности лежат поверх фона: карточки, панели, модальные окна, выпадающие списки. Они отделяют содержимое от фона мягким контрастом и тенью, без резкой смены цвета. Transparent — прозрачная поверхность, сквозь которую виден фон.
+
+      </div>
+      <Swatches className="tw:grid tw:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] tw:gap-4">
+        <Swatch className="tw:border tw:border-border tw:bg-surface tw:text-foreground" name="Surface" />
+        <Swatch className="tw:border tw:border-border tw:bg-surface-secondary tw:text-foreground" name="Secondary" />
+        <Swatch className="tw:border tw:border-border tw:bg-surface-tertiary tw:text-foreground" name="Tertiary" />
+        <Swatch className="tw:border tw:border-black/12 tw:bg-surface-transparent tw:text-foreground tw:dark:border-white/12" name="Transparent" />
+      </Swatches>
+    </section>
+    <section className="tw:flex tw:flex-col tw:gap-6">
+      <h2 className="tw:text-[2.5rem] tw:leading-none tw:font-semibold tw:tracking-[-0.005em]">Form field</h2>
+      <div className="tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+У полей ввода и других элементов управления свои цвета: фон в обычном состоянии, при наведении и в фокусе, цвет подсказки и введённого текста, рамка. С ними поля выглядят одинаково во всём интерфейсе и отличаются от остальных элементов. Рамка поля прозрачна в обеих темах: в светлой поле отделяет от фона тень, в тёмной — заливка.
+
+      </div>
+      {/* Шахматный узор под прозрачными цветами рамки — картинка из макета (клетки 8px), переданная градиентом; его */}
+      {/* цвета не входят в палитру и записаны значениями. */}
+      <Swatches className="tw:grid tw:gap-4 tw:sm:grid-cols-4">
+        <li className="tw:flex tw:flex-col tw:gap-2.5 tw:rounded-xl tw:border tw:border-black/12 tw:bg-field-background tw:p-4 tw:text-foreground tw:sm:col-span-2 tw:dark:border-white/12">
+          <p className={cardTitle}>Bg</p>
+          <div className="tw:rounded-xl tw:bg-surface">
+            <p className={cn(tile, 'tw:border tw:border-black/12 tw:bg-field-background-hover tw:dark:border-border')}>Hover</p>
+          </div>
+          <p className={cn(tile, 'tw:border tw:border-border tw:bg-field-background-focus')}>Focus</p>
+        </li>
+        <li>
+          <ul className="tw:flex tw:h-full tw:flex-col tw:gap-4" role="list">
+            <Swatch className="tw:h-auto tw:min-h-16 tw:flex-1 tw:border tw:border-border tw:bg-field-placeholder tw:text-foreground-inverse tw:dark:border-0" name="Placeholder" />
+            <Swatch className="tw:h-auto tw:min-h-16 tw:flex-1 tw:bg-field-foreground tw:text-foreground-inverse tw:dark:border tw:dark:border-black/12" name="Foreground" />
+          </ul>
+        </li>
+        <li className="tw:rounded-xl tw:bg-[repeating-conic-gradient(#f2f2f2_0_25%,#ffffff_0_50%)] tw:bg-size-[1rem_1rem]">
+          <div className="tw:flex tw:h-full tw:flex-col tw:gap-2.5 tw:rounded-xl tw:border tw:border-black/12 tw:bg-field-border tw:p-4 tw:text-foreground tw:dark:text-foreground-inverse">
+            <p className={cardTitle}>Border</p>
+            <p className="tw:h-25 tw:rounded-xl tw:border tw:border-black/12 tw:bg-field-border-hover tw:px-4 tw:py-3 tw:text-sm/[1.43] tw:font-medium tw:tracking-[-0.005em] tw:dark:border-white/12">Hover</p>
+          </div>
+        </li>
+      </Swatches>
+    </section>
+    <section className="tw:flex tw:flex-col tw:gap-6">
+      <h2 className="tw:text-[2.5rem] tw:leading-none tw:font-semibold tw:tracking-[-0.005em]">Separator</h2>
+      <div className="tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Цвета разделителей — для линий между блоками, контуров и тонких границ. Они упорядочивают содержимое и ведут взгляд, поэтому должны оставаться неяркими. Tertiary заметнее остальных: им, например, подчёркнуты ссылки.
+
+      </div>
+      <Swatches className="tw:grid tw:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] tw:gap-4">
+        <Swatch className="tw:border tw:border-border tw:bg-separator tw:text-foreground" name="Separator" />
+        <Swatch className="tw:border tw:border-border tw:bg-separator-secondary tw:text-foreground" name="Secondary" />
+        <Swatch className="tw:border tw:border-border tw:bg-separator-tertiary tw:text-foreground" name="Tertiary" />
+      </Swatches>
+    </section>
+    <section className="tw:flex tw:flex-col tw:gap-6">
+      <h2 className="tw:text-[2.5rem] tw:leading-none tw:font-semibold tw:tracking-[-0.005em]">Other</h2>
+      <div className="tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Цвета отдельных элементов. Border — рамки карточек и плашек, Backdrop — затемнение страницы под модальным окном, Overlay — фон всплывающих окон и подсказок, Segment — фон выбранного сегмента в переключателе.
+
+      </div>
+      <Swatches className="tw:grid tw:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] tw:gap-4">
+        <Swatch className="tw:border tw:border-black/12 tw:bg-border tw:text-foreground tw:dark:border-white/12" name="Border" />
+        <Swatch className="tw:border tw:border-black/12 tw:bg-backdrop tw:text-foreground-inverse tw:dark:border-white/12 tw:dark:text-foreground" name="Backdrop" />
+        <Swatch className="tw:border tw:border-black/12 tw:bg-overlay tw:text-foreground tw:dark:border-white/12" name="Overlay" />
+        <Swatch className="tw:border tw:border-black/12 tw:bg-segment tw:text-foreground tw:dark:border-white/12" name="Segment" />
+      </Swatches>
+    </section>
+
+  </div>
+</Unstyled>

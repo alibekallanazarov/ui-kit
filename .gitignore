@@ -1,0 +1,16 @@
+# Логи пакетного менеджера и инструментов.
+*.log
+# Кеш инкрементальной проверки типов, который пишет tsc -b (редакторы и ручной запуск; vp check его не создаёт).
+*.tsbuildinfo
+# Служебные файлы Finder в macOS.
+.DS_Store
+# Отчёты и вложения Vitest 5.
+.vitest/
+# Отчёты о покрытии тестами.
+coverage
+# Результат сборки (vp pack).
+dist
+# Установленные зависимости.
+node_modules
+# Статическая сборка Storybook (pnpm run storybook:build).
+storybook-static

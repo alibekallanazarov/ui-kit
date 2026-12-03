@@ -1,0 +1,10 @@
+{
+  // VS Code предлагает установить эти расширения: EditorConfig, MDX (подсветка и проверка страниц MDX Storybook),
+  // Tailwind CSS IntelliSense и набор Vite+.
+  "recommendations": [
+    "bradlc.vscode-tailwindcss",
+    "EditorConfig.EditorConfig",
+    "unifiedjs.vscode-mdx",
+    "VoidZero.vite-plus-extension-pack"
+  ]
+}

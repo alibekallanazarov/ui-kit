@@ -1,0 +1,34 @@
+# Версии инструментов Vite+ закреплены в одном месте; при обновлении vite-plus обновлять все пять.
+catalog:
+  # Провайдеры Playwright (браузерный режим) и покрытия выходят синхронно с Vitest; версии совпадают с vitest ниже.
+  '@vitest/browser-playwright': 5.1.1
+  '@vitest/coverage-v8': 5.1.1
+  # Пакеты, которые зависят от vite, получают то же ядро Vite+, что vite-plus (поле vite в его dependencies; с vite-plus
+  # 1.7 у ядра своя нумерация версий).
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite-plus: 1.8.0
+  # Версия Vitest, встроенная в vite-plus (pnpm exec vp toolchain vitest); обновлять вместе с vite-plus.
+  vitest: 5.1.1
+overrides:
+  # Необязательный peer Storybook с устаревшим диапазоном ^0.1.15 || ^0.2.0 принимает любую версию: Storybook только
+  # читает vite-plus/versions, а этот экспорт есть и в vite-plus 1.x. Суффикс :peer меняет только диапазон peer, как
+  # советует документация Vite+ для pnpm 12.17 и новее (peerDependencyRules там устарел).
+  storybook>vite-plus:peer: '*'
+  # Любая версия vite и vitest в дереве зависимостей заменяется версией из catalog.
+  vite@*: 'catalog:'
+  vitest@*: 'catalog:'
+# Исправления зависимостей до выхода исправления upstream (pnpm patch); при обновлении пакета pnpm сообщит, если патч не
+# применяется.
+patchedDependencies:
+  # vp staged (встроенный tinyexec) декодирует вывод git из UTF-8 по кускам и портит кириллицу на их границах; из-за
+  # этого pre-commit хук добавлял в индекс посторонние файлы. Ошибка есть в vite-plus с 1.6.0 по 1.8.0.
+  vite-plus@1.8.0: patches/vite-plus@1.8.0.patch
+# Что разрешено и запрещено зависимостям сверх установки (pnpm approve): скрипты установки (build) и скиллы для агентов
+# (skills), которые pnpm ссылками кладёт в .claude/skills/ и сам ведёт там .gitignore.
+permissions:
+  # Скиллы TanStack Table v9 (getting-started, migrate-v8-to-v9, table-state) для историй Table.
+  '@tanstack/react-table':
+    skills: true
+  # Зависимость Storybook. Postinstall-скрипт только проверяет бинарник, а его ставит платформенный пакет.
+  esbuild:
+    build: false

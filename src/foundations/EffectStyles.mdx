@@ -1,0 +1,106 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks'
+import { cn } from 'cn'
+
+import blurBackground from './assets/blur-background.png'
+
+<Meta summary="Эффекты темы: 6 теней (Inner, Surface, Field, Switch, Tab, Overlay), 2 размытия (Blur, Backdrop), 2 кольца фокуса (Focus Ring, Focus Ring Shield) и их классы Tailwind (tw:inset-shadow-inner, tw:shadow-surface … tw:shadow-overlay, tw:backdrop-blur-blur, tw:backdrop-blur-backdrop). Кольца фокуса — утилиты ring с цветами темы: tw:ring-2 tw:ring-focus-ring, с зазором — ещё tw:ring-offset-2 tw:ring-offset-background." />
+
+{/* Повторяет макет Effect Styles на странице Foundations в Figma. Классы Tailwind из MDX попадают только в CSS */}
+{/* Storybook (.storybook/preview.css). Текст внутри JSX, перенесённый на отдельную строку, MDX оборачивает в <p>, */}
+{/* поэтому абзацы — Markdown, а подписи передаются пропсами. */}
+
+{/* Образец тени или кольца фокуса: поверхность высотой 160px со скруглением 2_5xl, к которой применён эффект effect */}
+{/* (полные строки классов, чтобы Tailwind их нашёл), и подпись name — имя эффекта из макета. Ширину образца кольца */}
+{/* фокуса задаёт className. Тень Surface использует Card, Field и Switch — поля ввода, флажки, радиокнопки и */}
+{/* переключатели, Tab — вкладки Tabs, Overlay — Modal, Select, Toast, Tooltip и перетаскиваемая строка Table. */}
+{/* Образцы задаются классами, а не компонентами: эффект показан на пустой поверхности, как в макете, а на элементе */}
+{/* управления тень к тому же слишком мала, чтобы её рассмотреть. Кольца фокуса — утилиты ring Tailwind с цветами */}
+{/* темы. */}
+
+export function EffectSample({ className, effect, name }) {
+  return (
+    <li className={cn('tw:flex tw:w-40 tw:flex-col tw:gap-2', className)}>
+      <div className={cn('tw:h-40 tw:rounded-2.5xl tw:bg-surface', effect)} />
+      <p className="tw:text-base/6 tw:font-medium tw:tracking-[-0.005em] tw:text-muted">{name}</p>
+    </li>
+  )
+}
+
+{/* Образец размытия: картинка с рамкой, поверх неё со сдвигом — затемнение backdrop с размытием фона blur. Картинка */}
+{/* скачана из макета; стиль blur-backdrop у неё повторяет макет. */}
+
+export function BlurSample({ blur, name }) {
+  return (
+    <li className="tw:flex tw:w-40 tw:flex-col tw:gap-3 tw:py-4">
+      <div className="tw:relative tw:h-34.5 tw:w-36">
+        <img
+          alt=""
+          className="tw:absolute tw:top-0 tw:left-0 tw:h-31 tw:w-32 tw:rounded-2xl tw:border tw:border-border tw:object-cover tw:backdrop-blur-backdrop"
+          src={blurBackground}
+        />
+        <div className={cn('tw:absolute tw:top-3.5 tw:left-4 tw:h-31 tw:w-32 tw:rounded-2xl tw:bg-backdrop', blur)} />
+      </div>
+      <p className="tw:text-base/6 tw:font-medium tw:tracking-[-0.005em] tw:text-muted">{name}</p>
+    </li>
+  )
+}
+
+<Unstyled>
+  <div className="tw:flex tw:flex-col tw:gap-20 tw:font-sans tw:text-foreground">
+    <section className="tw:flex tw:flex-col tw:gap-12">
+      <h1 className="tw:text-[2.5rem] tw:leading-none tw:font-bold tw:tracking-[-0.01em] tw:sm:text-[3.5rem]">Эффекты</h1>
+      <div className="tw:flex tw:flex-col tw:gap-6 tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Эффекты показывают, какой элемент лежит выше и где сейчас фокус, поэтому иерархию видно не только по цвету. Тени и размытие — собственные переменные темы: среди значений Tailwind по умолчанию подходящих нет.
+
+Элементы одного назначения используют один и тот же эффект темы (у полей варианта primary — тень Field, у всплывающих окон — Overlay), поэтому выглядят одинаково.
+
+      </div>
+    </section>
+    <section className="tw:flex tw:flex-col tw:gap-6">
+      <h2 className="tw:text-[2.5rem] tw:leading-none tw:font-semibold tw:tracking-[-0.005em]">Shadows</h2>
+      <div className="tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Тени показывают, на какой высоте над фоном лежит элемент, и отделяют поверхности, всплывающие окна и элементы управления от того, что под ними. Они намеренно слабые: обозначают слой, но не привлекают к себе внимания.
+
+      </div>
+      <ul className="tw:flex tw:flex-wrap tw:gap-7" role="list">
+        <EffectSample effect="tw:inset-shadow-inner" name="Inner" />
+        <EffectSample effect="tw:backdrop-blur-blur tw:shadow-surface" name="Surface" />
+        <EffectSample effect="tw:backdrop-blur-blur tw:shadow-field" name="Field" />
+        <EffectSample effect="tw:shadow-switch" name="Switch" />
+        <EffectSample effect="tw:shadow-tab" name="Tab" />
+        <EffectSample effect="tw:backdrop-blur-blur tw:shadow-overlay" name="Overlay" />
+      </ul>
+    </section>
+    <section className="tw:flex tw:flex-col tw:gap-6">
+      <h2 className="tw:text-[2.5rem] tw:leading-none tw:font-semibold tw:tracking-[-0.005em]">Blur</h2>
+      <div className="tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Размытие нужно редко: под всплывающими окнами и затемнением, чтобы отделить их от содержимого страницы. Backdrop размывает то, что лежит под затемнением. Blur в теме равен нулю, поэтому фон под ним остаётся чётким.
+
+      </div>
+      <ul className="tw:flex tw:flex-wrap tw:gap-7" role="list">
+        <BlurSample blur="tw:backdrop-blur-blur" name="Blur" />
+        <BlurSample blur="tw:backdrop-blur-backdrop" name="Backdrop" />
+      </ul>
+    </section>
+    <section className="tw:flex tw:flex-col tw:gap-6">
+      <h2 className="tw:text-[2.5rem] tw:leading-none tw:font-semibold tw:tracking-[-0.005em]">Focus Rings</h2>
+      <div className="tw:text-[1.375rem]/8 tw:tracking-[-0.005em]">
+
+Кольцо фокуса показывает, какой элемент сейчас в фокусе: по нему пользователь, который работает с клавиатурой, всегда видит, где находится. Focus Ring отделён от элемента зазором цвета фона, а Focus Ring Shield прилегает к нему вплотную.
+
+      </div>
+      <ul className="tw:flex tw:flex-wrap tw:gap-10 tw:pt-4" role="list">
+        <EffectSample
+          className="tw:w-60"
+          effect="tw:border tw:border-border tw:ring-2 tw:ring-focus-ring tw:ring-offset-2 tw:ring-offset-background"
+          name="Focus Ring"
+        />
+        <EffectSample className="tw:w-60" effect="tw:border tw:border-border tw:ring-2 tw:ring-focus-ring" name="Focus Ring Shield" />
+      </ul>
+    </section>
+
+  </div>
+</Unstyled>

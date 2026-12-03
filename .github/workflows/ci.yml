@@ -1,0 +1,65 @@
+# Проверка каждого pull request и коммита в main; из main статический Storybook публикуется на Vercel. Действия
+# закреплены по SHA коммита (рекомендация GitHub по безопасности), тег версии — в комментарии; их обновляет Dependabot
+# (.github/dependabot.yml).
+#
+# Новый запуск для той же ветки отменяет незавершённый, но только в pull request: публикация из main не прерывается, а
+# встаёт в очередь.
+concurrency:
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
+jobs:
+  ci:
+    # Окружение раннера, для которого Playwright ставит системные библиотеки Chromium.
+    runs-on: ubuntu-latest
+    # Шаги — последовательность действий.
+    steps:
+      # Исходный код коммита.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Токен не сохраняется в .git/config: последующим шагам доступ к репозиторию не нужен.
+          persist-credentials: false
+      # Node.js из .node-version, pnpm из packageManager, Vite+ и установка зависимостей (vp install; в CI pnpm не
+      # меняет pnpm-lock.yaml).
+      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        with:
+          # Кеш хранилища пакетов с ключом по pnpm-lock.yaml.
+          cache: true
+      # Chromium для историй-тестов (проект storybook) той версии, которую ждёт playwright из pnpm-lock.yaml, вместе с
+      # системными библиотеками.
+      - run: vp exec playwright install --with-deps chromium
+      # Форматирование, линтинг и проверка типов.
+      - run: vp run check
+      # Юнит-тесты и истории в обеих темах с порогом покрытия 100%.
+      - run: vp run test:coverage
+      # Сборка библиотеки и проверка пакета publint.
+      - run: vp run build
+      # Статический Storybook собирается и в pull request: ошибка сборки видна до слияния. Манифест в нём содержит
+      # абсолютные пути, здесь — каталог раннера (.claude/rules/tooling.md).
+      - run: vp run storybook:build
+      # Каталог storybook-static раскладывается по Build Output API Vercel: config.json с версией формата и статические
+      # файлы в static/. Публикация уже собранного каталога (--prebuilt) не запускает сборку на Vercel.
+      - env:
+          # Команда Vercel (Team ID), проект (Project ID) и токен доступа — секреты репозитория.
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        # Только после всех проверок и только из main: в pull request шаг с секретами не выполняется.
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        # Имя шага в журнале запуска.
+        name: Публикация Storybook на Vercel
+        # Версия Vercel CLI закреплена, как и остальные инструменты.
+        run: |
+          mkdir -p .vercel/output
+          mv storybook-static .vercel/output/static
+          echo '{"version":3}' > .vercel/output/config.json
+          vp dlx vercel@68.3.0 deploy --prebuilt --prod
+# Имя в списке проверок GitHub и события запуска.
+name: CI
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+# Токен GITHUB_TOKEN только читает репозиторий.
+permissions:
+  contents: read

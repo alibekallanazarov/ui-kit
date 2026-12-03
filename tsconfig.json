@@ -1,0 +1,19 @@
+{
+  // Корневой файл сам ничего не проверяет (files пуст), а ссылается на проекты: код библиотеки, конфигурацию
+  // инструментов и истории Storybook. Его читают редакторы и tsc -b; сборка (pack.tsconfig) направлена прямо на
+  // tsconfig.app.json.
+  "compilerOptions": {
+    // Повтор алиаса ~/ из tsconfig.app.json для манифеста компонентов Storybook: идя за импортом типа пропсов (extends
+    // InputProps из ~/atoms/…), генератор манифеста в Storybook 10.6.9 ищет tsconfig по папке файла, а не по самому
+    // файлу, находит этот файл и без paths не разрешает ~/. Проектам из references корневые настройки не передаются.
+    "paths": {
+      "~/*": ["./src/*"]
+    }
+  },
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.storybook.json" }
+  ]
+}
