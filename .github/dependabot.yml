@@ -1,7 +1,10 @@
 # Еженедельные pull request с новыми версиями действий в .github/workflows: Dependabot обновляет и SHA, и тег в
 # комментарии рядом.
 updates:
-  - directory: /
+  # Тип ci по Conventional Commits; двоеточие после префикса Dependabot добавляет сам.
+  - commit-message:
+      prefix: ci
+    directory: /
     package-ecosystem: github-actions
     schedule:
       interval: weekly
