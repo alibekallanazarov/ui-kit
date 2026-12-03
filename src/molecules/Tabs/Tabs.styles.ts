@@ -56,16 +56,17 @@ export const listStartMasks: Record<TabsOrientation, string> = {
   vertical: 'tw:mask-t-from-[calc(100%-4rem)]',
 }
 
-// Кнопки прокрутки — шеврон 16px в 4px от края плашки, как в макете. Один значок «вперёд» повёрнут: назад — на 180°, в
-// вертикальном списке — вверх и вниз; в направлении справа налево горизонтальные меняются местами.
+// Кнопки прокрутки — квадрат 24px у края плашки (минимальная область нажатия WCAG 2.5.8) с шевроном 16px по центру:
+// шеврон в 4px от края, как в макете. Один значок «вперёд» повёрнут: назад — на 180°, в вертикальном списке — вверх и
+// вниз; в направлении справа налево горизонтальные меняются местами.
 export const scrollNextButtons: Record<TabsOrientation, string> = {
-  horizontal: 'tw:inset-e-1 tw:top-1/2 tw:-translate-y-1/2 tw:rtl:rotate-180',
-  vertical: 'tw:bottom-1 tw:left-1/2 tw:-translate-x-1/2 tw:rotate-90',
+  horizontal: 'tw:inset-e-0 tw:top-1/2 tw:-translate-y-1/2 tw:rtl:rotate-180',
+  vertical: 'tw:bottom-0 tw:left-1/2 tw:-translate-x-1/2 tw:rotate-90',
 }
 
 export const scrollPrevButtons: Record<TabsOrientation, string> = {
-  horizontal: 'tw:inset-s-1 tw:top-1/2 tw:-translate-y-1/2 tw:rotate-180 tw:rtl:rotate-0',
-  vertical: 'tw:top-1 tw:left-1/2 tw:-translate-x-1/2 tw:-rotate-90',
+  horizontal: 'tw:inset-s-0 tw:top-1/2 tw:-translate-y-1/2 tw:rotate-180 tw:rtl:rotate-0',
+  vertical: 'tw:top-0 tw:left-1/2 tw:-translate-x-1/2 tw:-rotate-90',
 }
 
 // Разделитель (Separator макета: 1px, цвет field-foreground 6%, радиус 4px). В строке — вертикальная линия 20px

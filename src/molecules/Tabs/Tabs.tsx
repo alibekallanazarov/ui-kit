@@ -44,7 +44,7 @@ function TabListScrollButton({ className, onPress }: TabListScrollButtonProps): 
     <button
       aria-hidden="true"
       className={cn(
-        'tw:absolute tw:flex tw:size-4 tw:cursor-pointer tw:items-center tw:justify-center tw:text-foreground tw:transition-opacity tw:hover:opacity-70 tw:motion-reduce:transition-none',
+        'tw:absolute tw:flex tw:size-6 tw:cursor-pointer tw:items-center tw:justify-center tw:text-foreground tw:transition-opacity tw:hover:opacity-70 tw:motion-reduce:transition-none',
         className,
       )}
       onClick={onPress}

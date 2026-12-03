@@ -451,8 +451,12 @@ export const OverflowTest: Story = {
     const scrollButtons = (): HTMLButtonElement[] => [...canvasElement.querySelectorAll('button')]
     await waitFor(() => expect(scrollButtons()).toHaveLength(1))
 
-    // Щелчок по шеврону прокручивает список и не забирает фокус: шеврон у докрученного края пропадает.
+    // Шеврон лежит поверх крайней вкладки, поэтому его область нажатия — не меньше 24px (WCAG 2.5.8).
     const [next] = scrollButtons()
+    const { height, width } = next?.getBoundingClientRect() ?? { height: 0, width: 0 }
+    await expect(Math.min(height, width)).toBeGreaterThanOrEqual(24)
+
+    // Щелчок по шеврону прокручивает список и не забирает фокус: шеврон у докрученного края пропадает.
     if (next) await userEvent.click(next)
     await waitFor(() => expect(list.scrollLeft).toBeGreaterThan(0))
     await waitFor(() => expect(scrollButtons()).toHaveLength(2))
