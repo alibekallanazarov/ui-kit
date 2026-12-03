@@ -32,6 +32,7 @@ import {
   sortFn_basic,
   tableFeatures,
   useTable,
+  type SortDirection,
 } from '@tanstack/react-table'
 import { expect, screen, waitFor } from 'storybook/test'
 
@@ -55,6 +56,7 @@ import {
   TableHeader,
   TableRow,
 } from './Table.tsx'
+import type { TableColumnProps } from './Table.types.ts'
 
 // Иконки — Gravity UI: кнопок действий и пагинации 16px (размер задаёт Button), подвала — 20px, пустого состояния —
 // 20px (размер и приглушённый цвет задают TableFooter и TableEmpty), стрелки метки — 12px (Chip). Цвет — currentColor.
@@ -258,7 +260,10 @@ const columns = columnHelper.columns([
 ])
 
 // Направление сортировки TanStack Table ('asc' | 'desc' | false) в значение aria-sort для TableColumn.
-const sortDirections = { asc: 'ascending', desc: 'descending' } as const
+const sortDirections: Record<SortDirection, TableColumnProps['sortDirection']> = {
+  asc: 'ascending',
+  desc: 'descending',
+}
 
 // Строки страницы с пагинацией TanStack Table: «1–5 из 7 автоплатежей».
 const getPageRange = (pageIndex: number, pageSize: number, total: number): string =>

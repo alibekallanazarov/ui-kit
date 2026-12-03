@@ -1,8 +1,9 @@
-import type { AriaAttributes, DOMAttributes, HTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
+import type { HTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
 
-// Тип атрибутов React Aria (components.md) — через import(), а не import type: генератор манифеста Storybook 10.6.9
+// Типы атрибутов React Aria (components.md) — через import(), а не import type: генератор манифеста Storybook 10.6.9
 // разрешает импорты как модули JS, у @react-types/shared модуля нет (только типы), и разбор файла падает с «Cannot find
 // module» — компонент остался бы в манифесте без пропсов.
+type DOMAttributes = import('@react-types/shared').DOMAttributes
 type GlobalDOMAttributes<T> = import('@react-types/shared').GlobalDOMAttributes<T>
 
 // Двенадцать положений arrowPosition макета (стрелка — на стороне подсказки, обращённой к элементу). Стороны по
@@ -61,10 +62,10 @@ export interface TooltipTriggerProps {
    * Ровно два элемента: элемент, к которому относится подсказка (`Button`, `Link` или другой элемент, который получает
    * фокус и передаёт `ref` и атрибуты DOM-элементу), и `Tooltip`.
    */
-  // Тип элемента — тот, что принимает Focusable React Aria, с атрибутами ARIA: TooltipTrigger дополняет его
-  // aria-describedby. Проверяется только число детей: JSX-выражение имеет тип ReactElement<any, any>, и тип элемента
-  // TypeScript не сужает.
-  children: [trigger: ReactElement<AriaAttributes & DOMAttributes<HTMLElement>, string>, tooltip: ReactElement]
+  // Тип элемента — тот, что принимает Focusable React Aria (DOMAttributes из @react-types/shared, с атрибутами ARIA:
+  // TooltipTrigger дополняет его aria-describedby). Проверяется только число детей: JSX-выражение имеет тип
+  // ReactElement<any, any>, и тип элемента TypeScript не сужает.
+  children: [trigger: ReactElement<DOMAttributes, string>, tooltip: ReactElement]
   /** Задержка в миллисекундах, через которую подсказка исчезает после ухода указателя. */
   closeDelay?: number
   /** Открыта ли подсказка при первом рендере, без управления состоянием. */

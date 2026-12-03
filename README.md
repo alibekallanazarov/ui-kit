@@ -351,6 +351,7 @@ import {
   sortFn_basic,
   tableFeatures,
   useTable,
+  type SortDirection,
 } from '@tanstack/react-table'
 import {
   Table,
@@ -360,6 +361,7 @@ import {
   TableContent,
   TableHeader,
   TableRow,
+  type TableColumnProps,
 } from 'ui-kit'
 
 interface Payment {
@@ -378,7 +380,10 @@ const columns = columnHelper.columns([
   columnHelper.accessor('id', { header: 'Номер', sortFn: 'alphanumeric' }),
   columnHelper.accessor('amount', { header: 'Сумма', sortFn: 'basic' }),
 ])
-const sortDirections = { asc: 'ascending', desc: 'descending' } as const
+const sortDirections: Record<SortDirection, TableColumnProps['sortDirection']> = {
+  asc: 'ascending',
+  desc: 'descending',
+}
 
 export function Payments({ data }: { data: Payment[] }): ReactElement {
   // Сортировка только по одной колонке: aria-sort ставится одному заголовку (JSDoc onSort у TableColumn).
@@ -576,7 +581,7 @@ export function SignInScreen({
 Цвета библиотеки — цвета макета, и в двух критериях WCAG 2.2 уровня AA они не проходят:
 
 - 1.4.3 (контраст текста, норма 4,5:1): текст `accent-foreground` на `accent` (кнопка `primary`) — 3,58:1; белый текст на `danger` (кнопка `danger`) — 3,47:1 в светлой теме и 4,34:1 в тёмной; в светлой теме текст `danger` (сообщение об ошибке под полем) на фоне страницы `background` — 3,27:1, на `surface` — 3,56:1, `success-soft-foreground` на полупрозрачном `success-soft` (`Chip`) на фоне страницы — 4,46:1, приглушённый текст `foreground-muted` (подсказка под полем, подпись невыбранной вкладки) на `background` — 4,43:1, на `surface-secondary` — 4,2:1, на `default` — 4,05:1 (заголовки колонок `Table`, описание карточки `secondary`, плейсхолдер полей `secondary`).
-- 1.4.11 (контраст нетекстовых элементов, норма 3:1): граница полей, флажка и радиокнопки прозрачная (`field-border`), и край поля видно только по заливке: `field-background` на фоне страницы `background` — 1,09:1 в светлой теме (неотмеченный флажок — белый квадрат на `#f5f5f5`) и 1,14:1 в тёмной, заливка `default` полей `secondary` на `surface` — 1,19:1 в светлой теме и 1,18:1 в тёмной; ручка перетаскивания `TableDragHandle` (`foreground` 20%) на `surface` — 1,52:1 в светлой теме и 1,88:1 в тёмной.
+- 1.4.11 (контраст нетекстовых элементов, норма 3:1): граница полей, флажка и радиокнопки прозрачная (`field-border`), и край поля видно только по заливке: `field-background` на фоне страницы `background` — 1,09:1 в светлой теме (неотмеченный флажок — белый квадрат на `#f5f5f5`) и 1,14:1 в тёмной, заливка `default` полей `secondary` на `surface` — 1,19:1 в светлой теме и 1,18:1 в тёмной; дорожка выключенного `Switch` (`default`) на `background` — 1,09:1 в светлой теме и 1,35:1 в тёмной, белый бегунок на ней — 1,19:1 в светлой теме; ручка перетаскивания `TableDragHandle` (`foreground` 20%) на `surface` — 1,52:1 в светлой теме и 1,88:1 в тёмной.
 
 Если вашему продукту нужен уровень AA, переопределите переменные темы (`--tw-color-…`) в своих стилях вне каскадных слоёв, после `ui-kit/style.css`: светлые значения — на `:root`, тёмные — на `.dark` ниже него. Объявление вне слоёв сильнее слоёв библиотеки, поэтому без своего `.dark` значение с `:root` действовало бы и в тёмной теме.
 

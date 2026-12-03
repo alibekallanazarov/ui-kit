@@ -1,4 +1,4 @@
-import type { DOMAttributes, HTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
+import type { HTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
 
 import type { AvatarColor } from '~/atoms/Avatar/index.ts'
 import type { CloseButtonProps } from '~/atoms/CloseButton/index.ts'
@@ -7,6 +7,7 @@ import type { CloseButtonProps } from '~/atoms/CloseButton/index.ts'
 // разрешает импорты как модули JS, у @react-types/shared модуля нет (только типы), и разбор файла падает с «Cannot find
 // module» — компонент остался бы в манифесте без пропсов.
 type AriaLabelingProps = import('@react-types/shared').AriaLabelingProps
+type DOMAttributes = import('@react-types/shared').DOMAttributes
 type DOMProps = import('@react-types/shared').DOMProps
 type GlobalDOMAttributes<T> = import('@react-types/shared').GlobalDOMAttributes<T>
 
@@ -137,9 +138,9 @@ export interface ModalTriggerProps {
    * Ровно два элемента: кнопка, которая открывает окно (`Button` или другой элемент, который передаёт `ref` и атрибуты
    * DOM-элементу с ролью кнопки), и `Modal`.
    */
-  // Тип кнопки — тот, что принимает Pressable React Aria. Проверяется только число детей: JSX-выражение имеет тип
-  // ReactElement<any, any>, и тип элемента TypeScript не сужает.
-  children: [trigger: ReactElement<DOMAttributes<HTMLElement>, string>, modal: ReactElement]
+  // Тип кнопки — тот, что принимает Pressable React Aria (DOMAttributes из @react-types/shared). Проверяется только
+  // число детей: JSX-выражение имеет тип ReactElement<any, any>, и тип элемента TypeScript не сужает.
+  children: [trigger: ReactElement<DOMAttributes, string>, modal: ReactElement]
   /** Открыто ли окно при первом рендере, без управления состоянием. */
   defaultOpen?: boolean
   /** Вызывается при открытии и закрытии окна; получает новое состояние. */

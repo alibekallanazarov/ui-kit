@@ -81,7 +81,7 @@ describe('Avatar', () => {
     expect(screen.queryByText('МЮ')).toBeNull()
   })
 
-  it('картинку, загруженную до подписки на load (из кеша), показывает сразу', () => {
+  it('уже загруженную картинку (complete до события load) показывает сразу', () => {
     vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true)
     vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(160)
 
