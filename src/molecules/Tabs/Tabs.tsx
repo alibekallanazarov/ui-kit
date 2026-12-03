@@ -175,13 +175,19 @@ export function TabList({
   )
 
   // Прокрутка на 80% видимой части к концу (1) или к началу (-1); плавность задаёт класс scroll-smooth списка, и при
-  // просьбе системы уменьшить движение прокрутка мгновенная. В направлении справа налево конец списка слева.
+  // просьбе системы уменьшить движение прокрутка мгновенная. Цель ограничена краями списка вручную, а не браузером
+  // (scrollBy): плавная прокрутка в iOS Safari уводит список за край, и видна пустая плашка (WebKit bug 281568). В
+  // направлении справа налево конец списка слева, и scrollLeft отрицательный.
   const scrollList = (scroller: HTMLDivElement, direction: -1 | 1): void => {
     if (orientation === 'vertical') {
-      scroller.scrollBy({ top: direction * scroller.clientHeight * 0.8 })
+      const maxOffset = scroller.scrollHeight - scroller.clientHeight
+      const offset = scroller.scrollTop + direction * scroller.clientHeight * 0.8
+      scroller.scrollTo({ top: Math.min(Math.max(offset, 0), maxOffset) })
     } else {
       const sign = getComputedStyle(scroller).direction === 'rtl' ? -1 : 1
-      scroller.scrollBy({ left: sign * direction * scroller.clientWidth * 0.8 })
+      const maxOffset = scroller.scrollWidth - scroller.clientWidth
+      const offset = Math.abs(scroller.scrollLeft) + direction * scroller.clientWidth * 0.8
+      scroller.scrollTo({ left: sign * Math.min(Math.max(offset, 0), maxOffset) })
     }
   }
 

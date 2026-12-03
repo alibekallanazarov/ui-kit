@@ -166,11 +166,11 @@ describe('Tabs', () => {
     expect(screen.getByTestId('separator').classList.contains('tw:h-px')).toBe(true)
   })
 
-  it('шевроны прокручивают переполненный список на 80% ширины и исчезают у края', () => {
+  it('шевроны прокручивают переполненный список на 80% ширины, не дальше края, и исчезают у края', () => {
     renderTabs()
     const list = screen.getByRole('tablist')
-    const scrollBy = vi.fn()
-    list.scrollBy = scrollBy
+    const scrollTo = vi.fn()
+    list.scrollTo = scrollTo
     expect(document.querySelectorAll('button')).toHaveLength(0)
 
     setScroll(list, { clientWidth: 200, scrollLeft: 0, scrollWidth: 500 })
@@ -178,40 +178,46 @@ describe('Tabs', () => {
     const [next] = document.querySelectorAll('button')
     expect(document.querySelectorAll('button')).toHaveLength(1)
     next?.click()
-    expect(scrollBy).toHaveBeenLastCalledWith({ left: 160 })
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 160 })
+
+    setScroll(list, { scrollLeft: 250 })
+
+    expect(document.querySelectorAll('button')).toHaveLength(2)
+    document.querySelectorAll('button')[1]?.click()
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 300 })
 
     setScroll(list, { scrollLeft: 300 })
 
     const [previous] = document.querySelectorAll('button')
     expect(document.querySelectorAll('button')).toHaveLength(1)
     previous?.click()
-    expect(scrollBy).toHaveBeenLastCalledWith({ left: -160 })
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 140 })
   })
 
   it('в направлении справа налево шеврон «вперёд» прокручивает влево', () => {
     renderTabs()
     const list = screen.getByRole('tablist')
-    const scrollBy = vi.fn()
-    list.scrollBy = scrollBy
+    const scrollTo = vi.fn()
+    list.scrollTo = scrollTo
     list.style.direction = 'rtl'
 
     setScroll(list, { clientWidth: 200, scrollLeft: 0, scrollWidth: 500 })
     document.querySelector('button')?.click()
 
-    expect(scrollBy).toHaveBeenLastCalledWith({ left: -160 })
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: -160 })
   })
 
-  it('вертикальный список прокручивается по высоте', () => {
+  it('вертикальный список прокручивается по высоте, не дальше края', () => {
     renderTabs({ orientation: 'vertical' })
     const list = screen.getByRole('tablist')
-    const scrollBy = vi.fn()
-    list.scrollBy = scrollBy
+    const scrollTo = vi.fn()
+    list.scrollTo = scrollTo
 
     setScroll(list, { clientHeight: 100, scrollHeight: 300, scrollTop: 50 })
 
     expect(document.querySelectorAll('button')).toHaveLength(2)
     document.querySelector('button')?.click()
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: -80 })
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0 })
   })
 
   it('при размонтировании отписывается от размеров и прокрутки', () => {
