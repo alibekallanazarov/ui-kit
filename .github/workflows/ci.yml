@@ -52,7 +52,7 @@ jobs:
           mkdir -p .vercel/output
           mv storybook-static .vercel/output/static
           echo '{"version":3}' > .vercel/output/config.json
-          vp dlx vercel@68.3.0 deploy --prebuilt --prod
+          vp dlx vercel@68.0.0 deploy --prebuilt --prod
 # Имя в списке проверок GitHub и события запуска.
 name: CI
 on:
