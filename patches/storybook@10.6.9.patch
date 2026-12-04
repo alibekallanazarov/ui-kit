@@ -1,0 +1,52 @@
+diff --git a/dist/components/index.js b/dist/components/index.js
+index 062d840bbfb1c616de9dc54602789e48b62476db..cb239e594ecbfb230deefc4ef3d790dbba9cbab8 100644
+--- a/dist/components/index.js
++++ b/dist/components/index.js
+@@ -15562,7 +15562,9 @@ var StyledTabButton2 = styled59.button(
+     if (!scrollContainer || !container || typeof window > "u")
+       return;
+     let availableWidth = container.clientWidth - SCROLL_BUTTON_WIDTH * 2, scrollDistance = direction === "backward" ? -availableWidth : availableWidth;
+-    typeof scrollContainer.scrollBy == "function" ? scrollContainer.scrollBy({ left: scrollDistance, behavior: "smooth" }) : scrollContainer.scrollLeft += scrollDistance;
++    // Цель ограничена краями вручную (scrollTo, а не scrollBy): плавная scrollBy в iOS Safari уводит список за край (WebKit bug 281568).
++    let left = Math.min(Math.max(scrollContainer.scrollLeft + scrollDistance, 0), scrollContainer.scrollWidth - scrollContainer.clientWidth);
++    typeof scrollContainer.scrollTo == "function" ? scrollContainer.scrollTo({ left, behavior: "smooth" }) : scrollContainer.scrollLeft = left;
+   }, []), scrollBackward = useCallback12(() => scroll("backward"), [scroll]), scrollForward = useCallback12(() => scroll("forward"), [scroll]);
+   return React53.createElement(TabListContainer, { ...rest, ref: containerRef, "data-show-scroll-buttons": showScrollButtons }, showScrollButtons && React53.createElement(ScrollButtonContainer, { $showEndBorder: canScrollLeft }, React53.createElement(
+     ScrollButton,
+@@ -16113,7 +16115,9 @@ var Root = styled62.div({
+     if (!scrollContainer || !container || typeof window > "u")
+       return;
+     let availableWidth = container.clientWidth - SCROLL_BUTTON_WIDTH2 * 2, scrollDistance = direction === "backward" ? -availableWidth : availableWidth;
+-    typeof scrollContainer.scrollBy == "function" ? scrollContainer.scrollBy({ left: scrollDistance, behavior: "smooth" }) : scrollContainer.scrollLeft += scrollDistance;
++    // Цель ограничена краями вручную (scrollTo, а не scrollBy): плавная scrollBy в iOS Safari уводит список за край (WebKit bug 281568).
++    let left = Math.min(Math.max(scrollContainer.scrollLeft + scrollDistance, 0), scrollContainer.scrollWidth - scrollContainer.clientWidth);
++    typeof scrollContainer.scrollTo == "function" ? scrollContainer.scrollTo({ left, behavior: "smooth" }) : scrollContainer.scrollLeft = left;
+   }, []), scrollBackward = useCallback13(() => scroll("backward"), [scroll]), scrollForward = useCallback13(() => scroll("forward"), [scroll]);
+   return React56.createElement(Root, { ref: containerRef, className: `tablist ${showScrollButtons ? "tablist-has-scroll" : ""}` }, showScrollButtons && React56.createElement(ScrollButtonContainer2, { $showEndBorder: canScrollLeft }, React56.createElement(
+     ScrollButton2,
+diff --git a/dist/manager/globals-runtime.js b/dist/manager/globals-runtime.js
+index ea48dadfc2c554fcfea3b0e2e3bdaeb07b1dba62..11b9c7a1fc17cbbbbc59632f39424cf81b813a04 100644
+--- a/dist/manager/globals-runtime.js
++++ b/dist/manager/globals-runtime.js
+@@ -78193,7 +78193,9 @@ var StyledTabButton2 = styled.button(
+     if (!scrollContainer || !container || typeof window > "u")
+       return;
+     let availableWidth = container.clientWidth - SCROLL_BUTTON_WIDTH * 2, scrollDistance = direction === "backward" ? -availableWidth : availableWidth;
+-    typeof scrollContainer.scrollBy == "function" ? scrollContainer.scrollBy({ left: scrollDistance, behavior: "smooth" }) : scrollContainer.scrollLeft += scrollDistance;
++    // Цель ограничена краями вручную (scrollTo, а не scrollBy): плавная scrollBy в iOS Safari уводит список за край (WebKit bug 281568).
++    let left = Math.min(Math.max(scrollContainer.scrollLeft + scrollDistance, 0), scrollContainer.scrollWidth - scrollContainer.clientWidth);
++    typeof scrollContainer.scrollTo == "function" ? scrollContainer.scrollTo({ left, behavior: "smooth" }) : scrollContainer.scrollLeft = left;
+   }, []), scrollBackward = (0, import_react175.useCallback)(() => scroll("backward"), [scroll]), scrollForward = (0, import_react175.useCallback)(() => scroll("forward"), [scroll]);
+   return import_react175.default.createElement(TabListContainer, { ...rest, ref: containerRef, "data-show-scroll-buttons": showScrollButtons }, showScrollButtons && import_react175.default.createElement(ScrollButtonContainer, { $showEndBorder: canScrollLeft }, import_react175.default.createElement(
+     ScrollButton,
+@@ -78743,7 +78745,9 @@ var Root2 = styled.div({
+     if (!scrollContainer || !container || typeof window > "u")
+       return;
+     let availableWidth = container.clientWidth - SCROLL_BUTTON_WIDTH2 * 2, scrollDistance = direction === "backward" ? -availableWidth : availableWidth;
+-    typeof scrollContainer.scrollBy == "function" ? scrollContainer.scrollBy({ left: scrollDistance, behavior: "smooth" }) : scrollContainer.scrollLeft += scrollDistance;
++    // Цель ограничена краями вручную (scrollTo, а не scrollBy): плавная scrollBy в iOS Safari уводит список за край (WebKit bug 281568).
++    let left = Math.min(Math.max(scrollContainer.scrollLeft + scrollDistance, 0), scrollContainer.scrollWidth - scrollContainer.clientWidth);
++    typeof scrollContainer.scrollTo == "function" ? scrollContainer.scrollTo({ left, behavior: "smooth" }) : scrollContainer.scrollLeft = left;
+   }, []), scrollBackward = (0, import_react182.useCallback)(() => scroll("backward"), [scroll]), scrollForward = (0, import_react182.useCallback)(() => scroll("forward"), [scroll]);
+   return import_react182.default.createElement(Root2, { ref: containerRef, className: `tablist ${showScrollButtons ? "tablist-has-scroll" : ""}` }, showScrollButtons && import_react182.default.createElement(ScrollButtonContainer2, { $showEndBorder: canScrollLeft }, import_react182.default.createElement(
+     ScrollButton2,
