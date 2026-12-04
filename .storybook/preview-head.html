@@ -1,0 +1,40 @@
+<!--
+  Тема превью до первой отрисовки. Класс dark декоратор withThemeByClassName и ThemedDocsContainer ставят только после
+  загрузки скриптов, а Storybook перезагружает превью целиком, например при смене темы на странице autodocs: до этого
+  превью кадры показывало бы в светлой теме. Тема — как у initialGlobals в .storybook/preview.ts: параметр globals в
+  URL (theme:dark), иначе тема системы. URL — окна интерфейса Storybook (parent; у превью без него — своё окно): в URL
+  превью параметр не удаляется, когда тема возвращается к начальной, и остаётся прежним. Превью, встроенное страницей
+  другого источника, URL родителя прочитать не может (SecurityError) и берёт свой. Блок — чтобы переменные не попали в
+  глобальную область превью.
+-->
+<script>
+  {
+    let search = location.search
+    try {
+      search = parent.location.search
+    } catch {}
+    const theme = /(?:^|;)theme:(\w+)/.exec(new URLSearchParams(search).get('globals') ?? '')?.[1]
+    document.documentElement.classList.toggle(
+      'dark',
+      theme === undefined ? matchMedia('(prefers-color-scheme: dark)').matches : theme === 'dark',
+    )
+  }
+</script>
+<style>
+  /* Тёмная схема браузера: пока CSS превью не загружен, фон документа прозрачный, и без неё сквозь него был бы виден */
+  /* белый фон iframe Storybook. После загрузки CSS то же значение задаёт блок .dark в src/styles.css. */
+  html.dark {
+    color-scheme: dark;
+  }
+
+  /* Заглушки загрузки Storybook (переход к истории или странице документации, перезагрузка превью) — на фоне темы, */
+  /* а не на белом. Светлые блоки заглушки страницы документации в тёмной теме скрыты. */
+  .sb-preparing-docs,
+  .sb-preparing-story {
+    background-color: var(--tw-color-background);
+  }
+
+  .dark .sb-preparing-docs > * {
+    visibility: hidden;
+  }
+</style>

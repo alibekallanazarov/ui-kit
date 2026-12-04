@@ -47,7 +47,8 @@ const preview: Preview = {
   ],
   // Начальная тема превью — тема системы, как у интерфейса Storybook (.storybook/theme.ts): при открытии интерфейс,
   // истории и документация в одной теме. Параметр globals в URL её перекрывает. По ней же тесты историй идут в обеих
-  // темах: у второго экземпляра тестового браузера (tooling/test.ts) схема тёмная.
+  // темах: у второго экземпляра тестового браузера (tooling/test.ts) схема тёмная. То же правило повторяет
+  // .storybook/preview-head.html, чтобы класс dark стоял до первой отрисовки превью.
   initialGlobals: {
     theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
   },
