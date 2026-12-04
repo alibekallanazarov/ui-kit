@@ -7,6 +7,7 @@ import type { Decorator, Preview } from '@storybook/react-vite'
 import '@fontsource-variable/inter/wght.css'
 // Стили библиотеки, которые получают потребители (Tailwind с префиксом tw и Preflight), плюс классы страниц MDX.
 import './preview.css'
+import { DocsPageWithoutControls } from './DocsPageWithoutControls.tsx'
 import { ThemedDocsContainer } from './ThemedDocsContainer.tsx'
 
 // Подложка карточки Card по умолчанию (фон surface, радиус 24px, отступ 16px, тень shadow-surface) для историй
@@ -55,8 +56,15 @@ const preview: Preview = {
     a11y: {
       test: 'error',
     },
+    // Панель Controls показывает описание пропа (JSDoc) и значение по умолчанию: таблицы пропсов на страницах autodocs нет
+    // (см. ниже), и без этого читатель их нигде бы не увидел.
+    controls: {
+      expanded: true,
+    },
+    // container — тема страниц документации (см. выше); page — шаблон страниц autodocs без таблицы пропсов.
     docs: {
       container: ThemedDocsContainer,
+      page: DocsPageWithoutControls,
     },
   },
   // Страница документации генерируется для каждого компонента без отдельного файла MDX.

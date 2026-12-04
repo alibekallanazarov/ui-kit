@@ -5,9 +5,10 @@
   "extends": "./tsconfig.app.json",
   // Унаследованное исключение историй из tsconfig.app.json отменено, иначе этот проект их не видит.
   "exclude": [],
-  // Код Storybook, выполняемый в браузере (интерфейс, превью, тема, контейнер страниц документации), и истории рядом с
-  // компонентами: src/<слой>/<Имя>/<Имя>.stories.tsx.
+  // Код Storybook, выполняемый в браузере (интерфейс, превью, тема, контейнер и шаблон страниц документации), и истории
+  // рядом с компонентами: src/<слой>/<Имя>/<Имя>.stories.tsx.
   "include": [
+    ".storybook/DocsPageWithoutControls.tsx",
     ".storybook/manager.ts",
     ".storybook/preview.ts",
     ".storybook/theme.ts",
