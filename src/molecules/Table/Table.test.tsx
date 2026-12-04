@@ -240,7 +240,7 @@ describe('TableRow', () => {
 
     const row = screen.getByRole('row', { name: '#4586932' })
     expect(row.getAttribute('data-dragging')).toBe('true')
-    expect(hasClasses(row, ['tw:bg-surface!', 'tw:rounded-2xl', 'tw:shadow-overlay'])).toBe(true)
+    expect(hasClasses(row, ['tw:bg-surface', 'tw:rounded-2xl', 'tw:shadow-overlay'])).toBe(true)
   })
 
   it('без dragging строка без тени и data-dragging', () => {

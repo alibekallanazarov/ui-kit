@@ -230,16 +230,16 @@ export function TableRow({
   return (
     // group/row: наведение и блокировку строки рисуют её ячейки (фон tr не скругляется вместе с углами подложки).
     // Поднятая строка — белая подложка со скруглением 16px, как у угловых ячеек подложки, и тень overlay; ячейки при
-    // этом прозрачные, иначе их фон закрыл бы светлый внутренний край тени (в тёмной теме по нему строку и видно). Фон
-    // — !important: dnd-kit сбрасывает его у поднятого элемента в слое @layer dnd-kit, объявленном позже слоёв
-    // Tailwind, а важное объявление более раннего слоя побеждает. В режиме принудительных цветов теней нет, и строку
-    // обводит контур, как Card.
+    // этом прозрачные, иначе их фон закрыл бы светлый внутренний край тени (в тёмной теме по нему строку и видно).
+    // dnd-kit сбрасывает фон поднятого элемента в слое @layer dnd-kit, но вставляет свой стиль в начало head, поэтому
+    // слой объявлен раньше слоёв Tailwind и класс фона его перекрывает. В режиме принудительных цветов теней нет, и
+    // строку обводит контур, как Card.
     <tr
       aria-disabled={disabled || undefined}
       className={cn(
         'tw:group/row',
         disabled && 'tw:pointer-events-none',
-        dragging && 'tw:rounded-2xl tw:bg-surface! tw:shadow-overlay tw:forced-colors:outline',
+        dragging && 'tw:rounded-2xl tw:bg-surface tw:shadow-overlay tw:forced-colors:outline',
         className,
       )}
       data-dragging={dragging || undefined}
