@@ -103,11 +103,14 @@ export const DefaultTest: Story = {
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole('button', { name: 'Перевести 250 000 сум' })
 
-    // Кнопка открывает окно: его называет заголовок, фокус — внутри окна. Фокус React Aria переносит после рендера, а
-    // возвращает после перехода исчезновения, поэтому проверки фокуса ждут его.
+    // Кнопка открывает окно: его называет заголовок, кнопка ссылается на него, фокус — внутри окна. Фокус React Aria
+    // переносит после рендера, а возвращает после перехода исчезновения, поэтому проверки фокуса ждут его.
+    // aria-haspopup у кнопки нет: React Aria ставит его только меню и списку (modal.md).
     await userEvent.click(trigger)
     const dialog = await screen.findByRole('dialog', { name: 'Подтвердите перевод' })
     await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await expect(trigger).toHaveAttribute('aria-controls', dialog.id)
+    await expect(trigger).not.toHaveAttribute('aria-haspopup')
     await waitFor(() => expect(dialog).toHaveFocus())
 
     // Tab переходит по кнопкам окна: первая — кнопка закрытия.
