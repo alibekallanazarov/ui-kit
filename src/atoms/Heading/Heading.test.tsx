@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import { Heading } from './Heading.tsx'
 
 describe('Heading', () => {
-  it.each([1, 2, 3, 4, 5, 6] as const)('по умолчанию для size=%i рендерит h%i', (size) => {
+  it.each([1, 2, 3, 4, 5, 6] as const)('по умолчанию для size=%i рендерит заголовок того же уровня', (size) => {
     render(<Heading size={size}>Заголовок</Heading>)
 
     expect(screen.getByRole('heading', { level: size, name: 'Заголовок' })).toBeDefined()

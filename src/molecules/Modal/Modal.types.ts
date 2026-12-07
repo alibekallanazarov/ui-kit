@@ -69,8 +69,8 @@ export interface ModalIconProps extends Omit<
 
 export type ModalPlacement = 'auto' | 'bottom' | 'center' | 'top'
 
-// Атрибуты — те, что Dialog React Aria передаёт элементу section, а не все: остальные (в том числе role: роль
-// alertdialog — компонент AlertDialog, которого в библиотеке нет) он отбрасывает.
+// Атрибуты — те, что Dialog React Aria передаёт элементу section, а не все: остальные он отбрасывает. role он передал
+// бы (useDialog), но его нет: роль alertdialog — компонент AlertDialog, которого в библиотеке нет.
 export interface ModalProps
   extends
     AriaLabelingProps,

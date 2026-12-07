@@ -7,12 +7,12 @@ import type {
 } from './Modal.types.ts'
 
 // Подложка — компонент Backdrop макета: blur — цвет backdrop и размытие страницы (стиль эффекта blur-backdrop), opaque
-// — только цвет. На сенсорных устройствах размытие во время появления и исчезновения выключено: backdrop-filter на весь
-// экран тормозит графику телефонов средней мощности, и анимация пропускается.
+// — только цвет, transparent — без фона. На сенсорных устройствах размытие во время появления и исчезновения выключено:
+// backdrop-filter на весь экран тормозит графику телефонов средней мощности, и анимация пропускается.
 export const backdrops: Record<ModalBackdrop, string> = {
   blur: 'tw:bg-backdrop tw:backdrop-blur-backdrop tw:pointer-coarse:data-entering:backdrop-blur-none tw:pointer-coarse:data-exiting:backdrop-blur-none',
   opaque: 'tw:bg-backdrop',
-  transparent: 'tw:bg-transparent',
+  transparent: '',
 }
 
 // Сдвиг при появлении: окно у нижнего края выезжает на 4px снизу, у верхнего — сверху, по центру — без сдвига.
