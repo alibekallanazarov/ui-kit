@@ -14,8 +14,8 @@ import type { SwitchFieldProps } from './SwitchField.types.ts'
  * или панели: уведомления, лимиты, способы входа. Связывает части сам: подпись — с переключателем через `htmlFor`,
  * описание — через `aria-describedby`; `disabled` делает строку полупрозрачной целиком. Занимает ширину контейнера,
  * длинный текст переносится, переключатель остаётся у первой строки подписи. Принимает `className` (объединяется со
- * стилем корневого элемента `div` через `cn`), а `ref` и остальные атрибуты, кроме `readOnly`, `required`, `role` и
- * `type`, передаёт элементу `input` переключателя: `checked`, `defaultChecked`, `name`, `onChange`, `value`.
+ * стилем корневого элемента `div` через `cn`), а `ref` и остальные атрибуты, кроме `readOnly`, `required`, `role`,
+ * `size` и `type`, передаёт элементу `input` переключателя: `checked`, `defaultChecked`, `name`, `onChange`, `value`.
  *
  * - Описание объясняет последствия: «Пришлём SMS о каждом списании», а не повторяет подпись.
  * - Строки одного списка располагайте друг под другом в одном контейнере, чтобы переключатели стояли в столбец.
@@ -47,7 +47,7 @@ export function SwitchField({
       {/* полупрозрачной целиком; Switch — уже сам, поэтому непрозрачность задана тексту отдельно, а не корневому */}
       {/* элементу: иначе переключатель был бы прозрачнее текста (25%). Наведение на подпись даёт переключателю */}
       {/* :hover, поэтому текст заблокированной строки, как и сам переключатель, пропускает наведение и щелчок. */}
-      <div className="tw:flex tw:min-w-0 tw:flex-1 tw:flex-col tw:wrap-break-word tw:group-has-disabled/switch-field:pointer-events-none tw:group-has-disabled/switch-field:opacity-50">
+      <div className="tw:flex tw:min-w-0 tw:flex-1 tw:flex-col tw:wrap-anywhere tw:group-has-disabled/switch-field:pointer-events-none tw:group-has-disabled/switch-field:opacity-50">
         <Label className="tw:cursor-pointer" htmlFor={switchId}>
           {label}
         </Label>

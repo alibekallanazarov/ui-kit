@@ -139,7 +139,7 @@ export function Modal({
               у него нет) обнуляет стиль контура, который берёт утилита outline. */}
           <Dialog
             className={cn(
-              'tw:pointer-events-auto tw:relative tw:flex tw:w-full tw:flex-col tw:rounded-3xl tw:bg-overlay tw:p-6 tw:wrap-break-word tw:text-foreground-overlay tw:shadow-overlay tw:backdrop-blur-blur tw:outline-none tw:forced-colors:outline tw:forced-colors:outline-solid',
+              'tw:pointer-events-auto tw:relative tw:flex tw:w-full tw:flex-col tw:rounded-3xl tw:bg-overlay tw:p-6 tw:wrap-anywhere tw:text-foreground-overlay tw:shadow-overlay tw:backdrop-blur-blur tw:outline-none tw:forced-colors:outline tw:forced-colors:outline-solid',
               dialogSizes[size],
               dialogPlacements[placement],
               // Прокрутка внутри: окно не выше контейнера, прокручивается ModalBody; снаружи — окно не сжимается.

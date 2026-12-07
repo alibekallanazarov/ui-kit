@@ -213,7 +213,7 @@ export function SelectItem({
     // Нажатие слегка уменьшает вариант. Заблокированный — 50% и не реагирует на указатель.
     <ListBoxItem
       className={cn(
-        'tw:flex tw:min-h-9 tw:cursor-pointer tw:items-center tw:gap-3 tw:rounded-2.5xl tw:px-3 tw:py-1.5 tw:text-sm/6 tw:font-medium tw:wrap-break-word tw:text-default-foreground tw:transition tw:outline-none tw:data-disabled:pointer-events-none tw:data-disabled:opacity-50 tw:data-focus-visible:bg-default tw:data-focus-visible:ring-2 tw:data-focus-visible:ring-focus-ring tw:data-focus-visible:ring-offset-2 tw:data-focus-visible:ring-offset-background tw:data-focus-visible:outline-hidden tw:data-hovered:bg-default tw:data-pressed:scale-98 tw:motion-reduce:transition-none',
+        'tw:flex tw:min-h-9 tw:cursor-pointer tw:items-center tw:gap-3 tw:rounded-2.5xl tw:px-3 tw:py-1.5 tw:text-sm/6 tw:font-medium tw:wrap-anywhere tw:text-default-foreground tw:transition tw:outline-none tw:data-disabled:pointer-events-none tw:data-disabled:opacity-50 tw:data-focus-visible:bg-default tw:data-focus-visible:ring-2 tw:data-focus-visible:ring-focus-ring tw:data-focus-visible:ring-offset-2 tw:data-focus-visible:ring-offset-background tw:data-focus-visible:outline-hidden tw:data-hovered:bg-default tw:data-pressed:scale-98 tw:motion-reduce:transition-none',
         className,
       )}
       isDisabled={disabled}

@@ -48,7 +48,7 @@ export function Card({
     // и фоновой картинки, isolate — чтобы картинка с отрицательным z-index не ушла под фон карточки.
     <div
       className={cn(
-        'tw:relative tw:isolate tw:flex tw:rounded-3xl tw:wrap-break-word tw:text-foreground',
+        'tw:relative tw:isolate tw:flex tw:rounded-3xl tw:wrap-anywhere tw:text-foreground',
         layouts[layout],
         variants[variant],
         className,

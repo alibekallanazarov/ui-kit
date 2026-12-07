@@ -235,7 +235,7 @@ export function ToastContent({ className, ...props }: ToastContentProps): ReactE
     // Текст Body sm с интервалом 24px, как в макете; длинное слово переносится.
     <ToastContentPrimitive
       className={cn(
-        'tw:col-start-2 tw:row-start-1 tw:flex tw:min-w-0 tw:flex-col tw:text-sm/6 tw:wrap-break-word',
+        'tw:col-start-2 tw:row-start-1 tw:flex tw:min-w-0 tw:flex-col tw:text-sm/6 tw:wrap-anywhere',
         className,
       )}
       {...props}

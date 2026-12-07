@@ -86,7 +86,7 @@ export function Switch({ children, className, id, label, ref, size = 'md', ...pr
       </div>
       {Boolean(label) && (
         // Подпись переносит длинные слова и занимает остаток строки.
-        <Label className={cn('tw:min-w-0 tw:cursor-pointer tw:wrap-break-word', labels[size])} htmlFor={inputId}>
+        <Label className={cn('tw:min-w-0 tw:cursor-pointer tw:wrap-anywhere', labels[size])} htmlFor={inputId}>
           {label}
         </Label>
       )}

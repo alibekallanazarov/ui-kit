@@ -11,4 +11,4 @@ export const orientations: Record<CheckboxGroupOrientation, string> = {
 // Checkbox срабатывает от disabled у fieldset), поэтому непрозрачность задана тексту группы отдельно, а не fieldset:
 // иначе флажки были бы прозрачнее текста (25%). Вид задаёт состояние fieldset (:disabled), а не проп: fieldset
 // заблокирован и внутри заблокированного fieldset потребителя.
-export const textClassName = 'tw:wrap-break-word tw:group-disabled/checkbox-group:opacity-50'
+export const textClassName = 'tw:wrap-anywhere tw:group-disabled/checkbox-group:opacity-50'

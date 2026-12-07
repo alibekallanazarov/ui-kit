@@ -119,7 +119,7 @@ export function Radio({
       </div>
       {(Boolean(label) || Boolean(description) || hasErrorMessage) && (
         // Колонка текста занимает остаток строки и переносит длинные слова, как в макете.
-        <div className="tw:flex tw:min-w-0 tw:flex-1 tw:flex-col tw:wrap-break-word">
+        <div className="tw:flex tw:min-w-0 tw:flex-1 tw:flex-col tw:wrap-anywhere">
           {/* Звёздочки у подписи нет, как в макете: обязателен выбор в группе, а не эта радиокнопка, и звёздочку */}
           {/* ставит подпись RadioGroup. */}
           {Boolean(label) && (

@@ -124,7 +124,7 @@ export function Tooltip({
     <TooltipPrimitive
       arrowBoundaryOffset={9}
       className={cn(
-        'tw:max-w-xs tw:origin-(--trigger-anchor-point) tw:rounded-xl tw:px-2 tw:py-1 tw:text-xs/5 tw:wrap-break-word tw:shadow-overlay tw:backdrop-blur-blur tw:transition-[opacity,scale,translate] tw:duration-150 tw:ease-smooth tw:data-entering:scale-90 tw:data-entering:opacity-0 tw:data-exiting:pointer-events-none tw:data-exiting:scale-95 tw:data-exiting:opacity-0 tw:data-exiting:duration-100 tw:data-[placement=bottom]:data-entering:-translate-y-1 tw:data-[placement=left]:data-entering:translate-x-1 tw:data-[placement=right]:data-entering:-translate-x-1 tw:data-[placement=top]:data-entering:translate-y-1 tw:motion-reduce:transition-none tw:forced-colors:outline',
+        'tw:max-w-xs tw:origin-(--trigger-anchor-point) tw:rounded-xl tw:px-2 tw:py-1 tw:text-xs/5 tw:wrap-anywhere tw:shadow-overlay tw:backdrop-blur-blur tw:transition-[opacity,scale,translate] tw:duration-150 tw:ease-smooth tw:data-entering:scale-90 tw:data-entering:opacity-0 tw:data-exiting:pointer-events-none tw:data-exiting:scale-95 tw:data-exiting:opacity-0 tw:data-exiting:duration-100 tw:data-[placement=bottom]:data-entering:-translate-y-1 tw:data-[placement=left]:data-entering:translate-x-1 tw:data-[placement=right]:data-entering:-translate-x-1 tw:data-[placement=top]:data-entering:translate-y-1 tw:motion-reduce:transition-none tw:forced-colors:outline',
         inverse ? 'tw:bg-foreground-overlay tw:text-overlay' : 'tw:bg-overlay tw:text-foreground-overlay',
         className,
       )}
