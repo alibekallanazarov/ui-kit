@@ -692,7 +692,9 @@ const spending: CategorySpending[] = [
 export const EqualColumns: Story = {
   args: {
     children: (
-      <TableContent aria-label="Расходы по категориям за ноябрь">
+      // Минимальная ширина: при фиксированной раскладке колонки не расширяются под сумму с меткой, и на узком экране
+      // таблица прокручивается целиком; классы в историях не работают, поэтому — style.
+      <TableContent aria-label="Расходы по категориям за ноябрь" style={{ minWidth: 560 }}>
         <TableHeader>
           <TableColumn>Категория</TableColumn>
           <TableColumn align="end">Платежей</TableColumn>

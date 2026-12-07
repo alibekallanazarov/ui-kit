@@ -45,9 +45,11 @@ export const emptyVariants: Record<TableVariant, string> = {
 
 // Ширина колонок (свойство width макета). leading: текст не переносится, а у всех колонок шапки, кроме первой колонки с
 // данными, ширина 0 — они сжимаются до содержимого, и остаток ширины получает первая. equal: фиксированная раскладка
-// делит ширину между колонками с данными поровну (служебные колонки шириной заданы), длинный текст переносится.
+// делит ширину между колонками с данными поровну (служебные колонки шириной заданы), длинный текст переносится по
+// пробелам. Без wrap-break-word: содержимое частей лежит во flex-элементах, их минимальная ширина — самое длинное
+// слово, и break-word слово не разрывает.
 export const layouts: Record<TableLayout, string> = {
-  equal: 'tw:table-fixed tw:wrap-break-word',
+  equal: 'tw:table-fixed',
   leading: 'tw:whitespace-nowrap tw:[&>thead_th:not([data-control])~th:not([data-control])]:w-0',
 }
 
