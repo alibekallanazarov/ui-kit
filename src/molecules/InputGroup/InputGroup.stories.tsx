@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react'
 
-import { CreditCard, Eye } from '@gravity-ui/icons'
+import { CreditCard, Eye, EyeSlash } from '@gravity-ui/icons'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
 
@@ -13,8 +13,9 @@ import type { InputGroupProps } from './InputGroup.types.ts'
 // Иконки для историй — Gravity UI: префикс и суффикс задают иконке размер 16px, цвет — currentColor, то есть цвет
 // аффикса. aria-hidden: иконка в аффиксе декоративна, поле называет aria-label, кнопку — свой aria-label.
 
-// Поле пароля с кнопкой показа: состояние кнопки (aria-pressed) и тип поля меняются вместе. Имя кнопки постоянное, а
-// нажата ли она, скринридер узнаёт из aria-pressed.
+// Поле пароля с кнопкой показа: состояние кнопки (aria-pressed), тип поля и иконка меняются вместе. Иконка показывает
+// состояние для зрячих (перечёркнутый глаз — пароль виден, нажатие скроет его), имя кнопки постоянное, а нажата ли она,
+// скринридер узнаёт из aria-pressed.
 function PasswordInputGroup(props: InputGroupProps): ReactElement {
   const [visible, setVisible] = useState(false)
 
@@ -30,7 +31,7 @@ function PasswordInputGroup(props: InputGroupProps): ReactElement {
           size="sm"
           variant="ghost"
         >
-          <Eye aria-hidden="true" />
+          {visible ? <EyeSlash aria-hidden="true" /> : <Eye aria-hidden="true" />}
         </Button>
       </InputGroupSuffix>
     </InputGroup>
@@ -144,7 +145,8 @@ export const Separated: Story = {
 }
 
 /**
- * Пароль с кнопкой показа в суффиксе: кнопка — обычная `Button`, она получает фокус отдельно от поля и меняет его тип.
+ * Пароль с кнопкой показа в суффиксе: кнопка — обычная `Button`, она получает фокус отдельно от поля, меняет его тип и
+ * свою иконку.
  *
  * @summary Поле пароля с кнопкой показа (Button в InputGroupSuffix)
  */
