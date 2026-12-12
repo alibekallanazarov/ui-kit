@@ -4,6 +4,7 @@ updates:
   # Тип ci по Conventional Commits; двоеточие после префикса Dependabot добавляет сам.
   - commit-message:
       prefix: ci
+    # Корень репозитория: для github-actions Dependabot сам проверяет файлы в .github/workflows.
     directory: /
     package-ecosystem: github-actions
     schedule:

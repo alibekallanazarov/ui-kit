@@ -91,23 +91,23 @@ export function CardNumberField({ error }: { error?: string }): ReactElement {
 
 Vite+ установлен как зависимость проекта, поэтому команды запускаются через pnpm; любая другая команда Vite+ — `pnpm exec vp <command>`.
 
-| Команда                                 | Что делает                                                                                    |
-| --------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `pnpm install`                          | Установка зависимостей                                                                        |
-| `pnpm exec playwright install chromium` | Установка Chromium для тестов историй (один раз и после обновления `playwright`)              |
-| `pnpm run build`                        | Сборка библиотеки в `dist/`                                                                   |
-| `pnpm run check`                        | Проверка форматирования, линтинг и проверка типов без изменения файлов                        |
-| `pnpm run check:fix`                    | То же с форматированием и автоисправлением                                                    |
-| `pnpm run dev`                          | Пересборка при изменениях                                                                     |
-| `pnpm run fmt`                          | Форматирование кода                                                                           |
-| `pnpm run fmt:check`                    | Проверка форматирования                                                                       |
-| `pnpm run lint`                         | Линтинг и проверка типов                                                                      |
-| `pnpm run lint:fix`                     | Линтинг и проверка типов с автоисправлением                                                   |
-| `pnpm run storybook`                    | Storybook на `http://localhost:6006`                                                          |
-| `pnpm run storybook:build`              | Сборка статического Storybook в `storybook-static/`                                           |
-| `pnpm run test`                         | Тесты однократно: юнит-тесты в jsdom и истории Storybook в Chromium, в светлой и тёмной темах |
-| `pnpm run test:coverage`                | Тесты с отчётом о покрытии в `coverage/`                                                      |
-| `pnpm run test:watch`                   | Тесты в режиме наблюдения                                                                     |
+| Команда                     | Что делает                                                                                    |
+| --------------------------- | --------------------------------------------------------------------------------------------- |
+| `pnpm install`              | Установка зависимостей                                                                        |
+| `pnpm run browsers:install` | Установка Chromium для тестов историй (один раз и после обновления `playwright`)              |
+| `pnpm run build`            | Сборка библиотеки в `dist/`                                                                   |
+| `pnpm run check`            | Проверка форматирования, линтинг и проверка типов без изменения файлов                        |
+| `pnpm run check:fix`        | То же с форматированием и автоисправлением                                                    |
+| `pnpm run dev`              | Пересборка при изменениях                                                                     |
+| `pnpm run fmt`              | Форматирование кода                                                                           |
+| `pnpm run fmt:check`        | Проверка форматирования                                                                       |
+| `pnpm run lint`             | Линтинг и проверка типов                                                                      |
+| `pnpm run lint:fix`         | Линтинг и проверка типов с автоисправлением                                                   |
+| `pnpm run storybook`        | Storybook на `http://localhost:6006`                                                          |
+| `pnpm run storybook:build`  | Сборка статического Storybook в `storybook-static/`                                           |
+| `pnpm run test`             | Тесты однократно: юнит-тесты в jsdom и истории Storybook в Chromium, в светлой и тёмной темах |
+| `pnpm run test:coverage`    | Тесты с отчётом о покрытии в `coverage/`                                                      |
+| `pnpm run test:watch`       | Тесты в режиме наблюдения                                                                     |
 
 ## Структура
 
@@ -137,7 +137,7 @@ src/
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) на каждый pull request и push в `main` проверяет код, запускает тесты с покрытием и собирает библиотеку и Storybook; из `main` статический Storybook публикуется на Vercel. Для публикации задайте в секретах репозитория `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` и `VERCEL_TOKEN`; проект Vercel не подключайте к репозиторию через Git-интеграцию, иначе Vercel будет публиковать каждый push сам, в обход проверок. Версии GitHub Actions раз в неделю обновляет Dependabot (`.github/dependabot.yml`).
+GitHub Actions (`.github/workflows/ci.yml`) на каждый pull request и push в `main` проверяет сообщения коммитов и код, запускает тесты с покрытием и собирает библиотеку и Storybook; из `main` статический Storybook публикуется на Vercel. Для публикации задайте в секретах репозитория `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` и `VERCEL_TOKEN`; проект Vercel не подключайте к репозиторию через Git-интеграцию, иначе Vercel будет публиковать каждый push сам, в обход проверок. Версии GitHub Actions раз в неделю обновляет Dependabot (`.github/dependabot.yml`).
 
 ## Лицензия
 

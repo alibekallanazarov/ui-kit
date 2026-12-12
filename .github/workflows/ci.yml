@@ -16,6 +16,8 @@ jobs:
       # Исходный код коммита.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Вся история: commitlint читает коммиты pull request через git.
+          fetch-depth: 0
           # Токен не сохраняется в .git/config: последующим шагам доступ к репозиторию не нужен.
           persist-credentials: false
       # Node.js из .node-version, pnpm из packageManager, Vite+ и установка зависимостей (vp install; в CI pnpm не
@@ -24,9 +26,22 @@ jobs:
         with:
           # Кеш хранилища пакетов с ключом по pnpm-lock.yaml.
           cache: true
+      # Сообщения коммитов — по руководству commitlint «CI setup»: хук commit-msg обходится через git commit
+      # --no-verify. При push проверяется последний коммит, в pull request — все его коммиты. Коммиты Dependabot
+      # пропускаются: в их теле ссылки длиннее 100 символов (body-max-line-length). Merge-коммиты commitlint пропускает
+      # сам.
+      - if: github.event_name == 'push' && github.event.head_commit.author.name != 'dependabot[bot]'
+        run: vp exec commitlint --last --verbose
+      - env:
+          # Значения контекста передаются через переменные окружения, а не подставляются в команду (рекомендация GitHub
+          # по безопасности скриптов).
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+        run: vp exec commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
       # Chromium для историй-тестов (проект storybook) той версии, которую ждёт playwright из pnpm-lock.yaml, вместе с
-      # системными библиотеками.
-      - run: vp exec playwright install --with-deps chromium
+      # системными библиотеками (аргументы после имени скрипта vp run передаёт ему).
+      - run: vp run browsers:install --with-deps
       # Форматирование, линтинг и проверка типов.
       - run: vp run check
       # Юнит-тесты и истории в обеих темах с порогом покрытия 100%.

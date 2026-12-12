@@ -17,6 +17,7 @@
     "./style.css": "./dist/style.css"
   },
   "scripts": {
+    "browsers:install": "playwright install chromium",
     "build": "vp pack",
     "check": "vp check",
     "check:fix": "vp check --fix",
