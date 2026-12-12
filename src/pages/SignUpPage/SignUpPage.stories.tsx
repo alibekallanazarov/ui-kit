@@ -5,12 +5,17 @@ import gradient from '~/templates/AuthTemplate/assets/gradient.png'
 
 import { SignUpPage } from './SignUpPage.tsx'
 
-// Сервис регистрации для истории: отвечает через 300 мс, чтобы было видно состояние отправки, а адрес aziz@example.com
-// считает уже зарегистрированным. Шпион fn() даёт play-функции проверить переданный адрес.
+// Сервис регистрации для истории: отвечает через 300 мс, чтобы было видно состояние отправки, отклоняет пустой адрес
+// (поле не обязательное, и пустая строка доходит до action) и считает адрес aziz@example.com уже зарегистрированным.
+// Шпион fn() даёт play-функции проверить переданный адрес.
 const signUp = fn(async (email: string): Promise<string | void> => {
   await new Promise((resolve) => {
     setTimeout(resolve, 300)
   })
+
+  if (email === '') {
+    return 'Укажите адрес электронной почты'
+  }
 
   return email === 'aziz@example.com'
     ? 'Этот адрес уже зарегистрирован — войдите по нему или укажите другой'
@@ -37,7 +42,7 @@ type Story = StoryObj<typeof meta>
 /**
  * Начало регистрации: пользователь вводит адрес электронной почты и нажимает «Начать». Пока сервис отвечает, кнопка
  * показывает отправку; если адрес уже зарегистрирован (в истории — aziz@example.com), ошибка появляется под полем, а
- * адрес остаётся, чтобы его исправить.
+ * адрес остаётся, чтобы его исправить. Пустой адрес сервис тоже отклоняет ошибкой.
  *
  * @summary Регистрация по электронной почте с отправкой и ошибкой сервиса (action)
  */
@@ -50,6 +55,12 @@ export const DefaultTest: Story = {
     await expect(canvas.getByRole('heading', { level: 1, name: 'Откройте счёт онлайн за 5 минут' })).toBeVisible()
     const email = canvas.getByRole('textbox', { name: 'Электронная почта' })
     await expect(email).toHaveAccessibleDescription('Никому не передадим ваш адрес')
+
+    // Пустой адрес доходит до сервиса, и его ошибка появляется под полем.
+    await userEvent.click(canvas.getByRole('button', { name: 'Начать' }))
+    await expect(signUp).toHaveBeenCalledWith('')
+    await expect(await canvas.findByText('Укажите адрес электронной почты', {}, { timeout: 2000 })).toBeVisible()
+    await expect(email).toBeInvalid()
 
     // «Начать» передаёт адрес сервису; пока он отвечает, кнопка показывает отправку и недоступна.
     await userEvent.type(email, 'aziz@example.com')
