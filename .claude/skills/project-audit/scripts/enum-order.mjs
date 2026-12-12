@@ -3,7 +3,7 @@
 // исключения из decisions.md, сокращения путей (`react-aria-components/Button`, `/Header`), имена из соседних
 // перечислений и пояснений в скобках, пары «имя — значение» — не ошибки.
 //
-// Запуск из корня проекта: node .claude/skills/config-audit/scripts/enum-order.mjs. Файлы — из git ls-files, кроме
+// Запуск из корня проекта: node .claude/skills/project-audit/scripts/enum-order.mjs. Файлы — из git ls-files, кроме
 // двоичных и сгенерированных (.patch, .png, .svg, LICENSE, pnpm-lock.yaml). Проверки:
 // - text: цепочки имён через запятую, «и» или «или» — в обратных кавычках во всех текстовых файлах, а без кавычек
 //   (латиница) — в комментариях и в тексте .md и .mdx; строки, где «— в» с файлом .md встречается дважды;
