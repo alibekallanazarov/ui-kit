@@ -36,6 +36,9 @@ export const lint = {
   rules: {
     // Тело стрелочной функции из одного return пишется выражением: () => value.
     'arrow-body-style': 'error',
+    // Тело условий и циклов всегда в фигурных скобках. Значение по умолчанию 'all' не конфликтует с форматтером (README
+    // eslint-config-prettier, раздел curly; Oxfmt форматирует как Prettier).
+    curly: 'error',
     // Строгое сравнение (=== и !==): нестрогое неявно приводит типы.
     eqeqeq: 'error',
     // Циклические импорты: модули с взаимной зависимостью ломают порядок инициализации и tree-shaking.
@@ -47,6 +50,18 @@ export const lint = {
     // Пустая функция без комментария — вероятно, недописанный код (набор typescript-eslint; в Oxlint правило общее для
     // JS и TS).
     'no-empty-function': 'error',
+    // История вызовов моков, шпионы и подмены глобальных объектов Vitest сбрасывает сам перед каждым тестом (clearMocks
+    // по умолчанию, restoreMocks и unstubGlobals в test.ts), поэтому ручной сброс в тестах лишний.
+    'no-restricted-properties': [
+      'error',
+      { message: 'Историю вызовов моков очищает clearMocks Vitest.', object: 'vi', property: 'clearAllMocks' },
+      { message: 'Шпионы восстанавливает restoreMocks в tooling/test.ts.', object: 'vi', property: 'restoreAllMocks' },
+      {
+        message: 'Подмены vi.stubGlobal снимает unstubGlobals в tooling/test.ts.',
+        object: 'vi',
+        property: 'unstubAllGlobals',
+      },
+    ],
     // Вычисляемый ключ из литерала ({ ['a']: 1 }) пишется обычным ключом.
     'no-useless-computed-key': 'error',
     // Переменные объявляются через const и let, а не var.

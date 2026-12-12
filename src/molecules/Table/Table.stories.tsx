@@ -476,7 +476,9 @@ const dragDropPlugins: DragDropManagerInput['plugins'] = (defaults) => [
   configurator(Accessibility)({
     announcements: {
       dragend: ({ canceled, operation: { source } }) => {
-        if (!isSortable(source)) return undefined
+        if (!isSortable(source)) {
+          return undefined
+        }
         return canceled
           ? `Перемещение отменено, автоплатёж ${source.id} остался на месте ${getQueuePosition(source.initialIndex)}.`
           : `Автоплатёж ${source.id} перемещён на место ${getQueuePosition(source.index)}.`
@@ -484,11 +486,15 @@ const dragDropPlugins: DragDropManagerInput['plugins'] = (defaults) => [
       // Строки переставляются после события, поэтому новое место — индекс строки-цели. Событие с целью — самой строкой
       // (сразу после взятия) пропускается, как в объявлениях dnd-kit по умолчанию.
       dragover: ({ operation: { source, target } }) => {
-        if (!isSortable(source) || !isSortable(target) || source.id === target.id) return undefined
+        if (!isSortable(source) || !isSortable(target) || source.id === target.id) {
+          return undefined
+        }
         return `Автоплатёж ${source.id} на месте ${getQueuePosition(target.index)}.`
       },
       dragstart: ({ operation: { source } }) => {
-        if (!isSortable(source)) return undefined
+        if (!isSortable(source)) {
+          return undefined
+        }
         return `Автоплатёж ${source.id} взят, место ${getQueuePosition(source.index)}.`
       },
     },

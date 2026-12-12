@@ -457,7 +457,9 @@ export const OverflowTest: Story = {
     await expect(Math.min(height, width)).toBeGreaterThanOrEqual(24)
 
     // Щелчок по шеврону прокручивает список и не забирает фокус: шеврон у докрученного края пропадает.
-    if (next) await userEvent.click(next)
+    if (next) {
+      await userEvent.click(next)
+    }
     await waitFor(() => expect(list.scrollLeft).toBeGreaterThan(0))
     await waitFor(() => expect(scrollButtons()).toHaveLength(2))
     await expect(next).not.toHaveFocus()

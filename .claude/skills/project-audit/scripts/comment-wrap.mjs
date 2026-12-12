@@ -42,12 +42,20 @@ const parse = (file, line, inDoc) => {
       : null
   }
   match = line.match(/^(\s*\/\/) ?(.*)$/)
-  if (match) return { head: `${match[1]} `, kind: 'line', tail: '', text: match[2] }
-  if (/^\s*\/\*\* .* \*\/$/.test(line)) return { head: '', kind: 'jsdoc', tail: '', text: line }
+  if (match) {
+    return { head: `${match[1]} `, kind: 'line', tail: '', text: match[2] }
+  }
+  if (/^\s*\/\*\* .* \*\/$/.test(line)) {
+    return { head: '', kind: 'jsdoc', tail: '', text: line }
+  }
   match = line.match(/^(\s*\{\/\* )(.*) \*\/\}$/)
-  if (match && !match[2].includes('*/')) return { head: match[1], kind: 'jsx', tail: ' */}', text: match[2] }
+  if (match && !match[2].includes('*/')) {
+    return { head: match[1], kind: 'jsx', tail: ' */}', text: match[2] }
+  }
   match = line.match(/^(\s*\/\* )(.*) \*\/$/)
-  if (match && !match[2].includes('*/')) return { head: match[1], kind: 'block', tail: ' */', text: match[2] }
+  if (match && !match[2].includes('*/')) {
+    return { head: match[1], kind: 'block', tail: ' */', text: match[2] }
+  }
   return null
 }
 
@@ -58,13 +66,21 @@ const tokenize = (text) => {
   let current = ''
   let code = false
   for (const char of text) {
-    if (char === '`') code = !code
+    if (char === '`') {
+      code = !code
+    }
     if (char === ' ' && !code) {
-      if (current) tokens.push(current)
+      if (current) {
+        tokens.push(current)
+      }
       current = ''
-    } else current += char
+    } else {
+      current += char
+    }
   }
-  if (current) tokens.push(current)
+  if (current) {
+    tokens.push(current)
+  }
   return tokens
 }
 
@@ -81,8 +97,9 @@ const wrap = (head, hang, tail, tokens, kind) => {
   let words = []
   const line = (list) => (lines.length ? head + hang : head) + list.join(' ')
   for (const token of tokens) {
-    if (!words.length || length(line([...words, token])) + length(tail) <= MAX) words.push(token)
-    else if (words.length > 1 && startsBlock(`${token} `, kind)) {
+    if (!words.length || length(line([...words, token])) + length(tail) <= MAX) {
+      words.push(token)
+    } else if (words.length > 1 && startsBlock(`${token} `, kind)) {
       const last = words.pop()
       lines.push(line(words) + tail)
       words = [last, token]
@@ -109,10 +126,15 @@ for (const file of files) {
     // Позиция находки — в файле, который увидит читатель: с --write — уже перенесённом.
     const at = `${file}:${(write ? result.length : index) + 1}`
     const opensDoc = /^\s*\/\*\*\s*$/.test(line)
-    if (!inDoc && opensDoc) inDoc = true
-    else if (inDoc && /^\s*\*\/\s*$/.test(line)) inDoc = false
+    if (!inDoc && opensDoc) {
+      inDoc = true
+    } else if (inDoc && /^\s*\*\/\s*$/.test(line)) {
+      inDoc = false
+    }
     const comment = opensDoc ? null : parse(file, line, inDoc)
-    if (comment && comment.text.startsWith('```')) fence = !fence
+    if (comment && comment.text.startsWith('```')) {
+      fence = !fence
+    }
     if (!comment || fence || comment.text.startsWith('```') || comment.kind === 'jsdoc' || fixed(comment.text)) {
       if (comment && length(line) > MAX) {
         findings.push(`${at}: строка длиннее ${MAX} символов`)
@@ -129,19 +151,24 @@ for (const file of files) {
     let next = index + 1
     while (next < lines.length) {
       const following = parse(file, lines[next], inDoc)
-      if (!following || following.kind !== comment.kind || following.head !== comment.head) break
+      if (!following || following.kind !== comment.kind || following.head !== comment.head) {
+        break
+      }
       const rest = following.text.slice(hang.length)
       if (
         marker
           ? !following.text.startsWith(hang) || rest === '' || /^\s/.test(rest)
           : fixed(following.text) || startsBlock(following.text, comment.kind)
-      )
+      ) {
         break
+      }
       texts.push(marker ? rest : following.text)
       next++
     }
     const wrapped = wrap(comment.head, hang, comment.tail, tokenize(texts.join(' ')), comment.kind)
-    if (wrapped.join('\n') !== lines.slice(index, next).join('\n')) findings.push(`${at}: перенос абзаца`)
+    if (wrapped.join('\n') !== lines.slice(index, next).join('\n')) {
+      findings.push(`${at}: перенос абзаца`)
+    }
     // Длиннее предела после переноса остаётся строка, которую он не сокращает: длинное слово или код в обратных
     // кавычках.
     if (wrapped.some((text) => length(text) > MAX)) {
@@ -151,8 +178,12 @@ for (const file of files) {
     result.push(...wrapped)
     index = next
   }
-  if (write && result.join('\n') !== source) writeFileSync(file, result.join('\n'))
+  if (write && result.join('\n') !== source) {
+    writeFileSync(file, result.join('\n'))
+  }
 }
 
 console.log(findings.length ? findings.join('\n') : 'Комментарии перенесены по 120 символов')
-if (long || (findings.length && !write)) process.exitCode = 1
+if (long || (findings.length && !write)) {
+  process.exitCode = 1
+}

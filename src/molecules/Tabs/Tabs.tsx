@@ -154,7 +154,9 @@ export function TabList({
       const observeSizes = (): void => {
         resizeObserver.disconnect()
         resizeObserver.observe(element)
-        for (const tab of element.children) resizeObserver.observe(tab)
+        for (const tab of element.children) {
+          resizeObserver.observe(tab)
+        }
         update()
       }
       const mutationObserver = new MutationObserver(observeSizes)
@@ -289,7 +291,9 @@ export function Tab({ children, className, disabled = false, ref, ...props }: Ta
 export function TabSeparator({ className, ...props }: TabSeparatorProps): ReactElement | null {
   const { orientation, variant } = use(TabsContext)
 
-  if (variant === 'secondary') return null
+  if (variant === 'secondary') {
+    return null
+  }
 
   return (
     // Скрыт у выбранной вкладки и у следующей за ней: «таблетка» сама отделяет выбранную вкладку от соседей.

@@ -31,7 +31,9 @@ const key = (name) =>
 const findings = []
 const report = (kind, at, names, text = names.join(', ')) => {
   const index = names.findIndex((name, position) => position > 0 && key(names[position - 1]) > key(name))
-  if (index > 0) findings.push(`[${kind}] ${at}: ${names[index - 1]} > ${names[index]} | ${text.slice(0, 160)}`)
+  if (index > 0) {
+    findings.push(`[${kind}] ${at}: ${names[index - 1]} > ${names[index]} | ${text.slice(0, 160)}`)
+  }
 }
 
 const separator = /, | и | или /
@@ -65,21 +67,29 @@ const checkText = (file, lines) => {
       [...line.matchAll(/— в `([^`]+\.md)`/g)].map((match) => match[1]),
       line,
     )
-    if (/^\s*```/.test(line)) fence = !fence
+    if (/^\s*```/.test(line)) {
+      fence = !fence
+    }
     const prose = /\.mdx?$/.test(file) && !fence && !/^\s*(<|import |export |[{}])/.test(line)
     const text = prose ? line : isComment(file) ? commentText(line) : undefined
-    if (text === undefined) continue
+    if (text === undefined) {
+      continue
+    }
     // Код в обратных кавычках и пояснения в скобках разрывают цепочку без кавычек.
     const bare = text.replaceAll(/`[^`]*`/g, '\u0000').replaceAll(/\([^()]*\)/g, '\u0000')
-    for (const [chain] of bare.matchAll(plainChain)) report('text', at, chain.split(separator), chain)
+    for (const [chain] of bare.matchAll(plainChain)) {
+      report('text', at, chain.split(separator), chain)
+    }
   }
 }
+
+// Проверяет накопленный список элементов union-типа или массива, если в нём больше одного элемента.
+const flush = (list, at) => list.length > 1 && report('ts', at, list)
 
 const checkTs = (file, lines) => {
   const blocks = []
   let union = []
   let array = []
-  const flush = (list, at) => list.length > 1 && report('ts', at, list)
   for (const [number, line] of lines.entries()) {
     const at = `${file}:${number + 1}`
     // Члены интерфейса или литерала типа (и вложенного литерала у члена): имена на отступ глубже открывающей строки.
@@ -89,34 +99,44 @@ const checkTs = (file, lines) => {
       blocks.pop()
     } else if (block) {
       const member = line.match(/^(\s*)(?:readonly )?['"]?([\w-]+)['"]?\??[:(]/)
-      if (member && member[1] === block.indent) block.names.push(member[2])
+      if (member && member[1] === block.indent) {
+        block.names.push(member[2])
+      }
     }
     const open = line.match(
       /^(\s*)(?:(?:export )?interface \w+[^{]*|(?:export )?type \w+(?:<[^>]*>)? =|(?:readonly )?['"]?[\w-]+['"]?\??:) \{\s*$/,
     )
-    if (open && (blocks.length || !/^\s*['"\w-]+\??:/.test(line)))
+    if (open && (blocks.length || !/^\s*['"\w-]+\??:/.test(line))) {
       blocks.push({ at, indent: `${open[1]}  `, names: [] })
-    for (const [text] of line.matchAll(/'[^'\n]*'(?: \| '[^'\n]*')+/g)) report('ts', at, text.split(' | '), text)
-    for (const [, text] of line.matchAll(/\[('[^'\n]*'(?:, '[^'\n]*')+)\]/g)) report('ts', at, text.split(', '), text)
+    }
+    for (const [text] of line.matchAll(/'[^'\n]*'(?: \| '[^'\n]*')+/g)) {
+      report('ts', at, text.split(' | '), text)
+    }
+    for (const [, text] of line.matchAll(/\[('[^'\n]*'(?:, '[^'\n]*')+)\]/g)) {
+      report('ts', at, text.split(', '), text)
+    }
     const unionItem = line.match(/^\s*\| (.+?)\s*$/)
-    if (unionItem) union.push(unionItem[1])
-    else {
+    if (unionItem) {
+      union.push(unionItem[1])
+    } else {
       flush(union, at)
       union = []
     }
     const arrayItem = line.match(/^\s*('[^']*'),?\s*$/)
-    if (arrayItem) array.push(arrayItem[1])
-    else {
+    if (arrayItem) {
+      array.push(arrayItem[1])
+    } else {
       flush(array, at)
       array = []
     }
   }
-  if (file.endsWith('.types.ts'))
+  if (file.endsWith('.types.ts')) {
     report(
       'ts',
       `${file}:1`,
       lines.map((line) => line.match(/^(?:export )?(?:interface|type) (\w+)/)?.[1]).filter(Boolean),
     )
+  }
 }
 
 const checkJson = (file, source) => {
@@ -128,13 +148,19 @@ const checkJson = (file, source) => {
     .replaceAll(/,(\s*[}\]])/g, '$1')
   const walk = (value, path) => {
     if (Array.isArray(value)) {
-      if (value.every((item) => typeof item === 'string')) report('json', `${file} ${path}`, value)
+      if (value.every((item) => typeof item === 'string')) {
+        report('json', `${file} ${path}`, value)
+      }
       value.forEach((item, index) => walk(item, `${path}[${index}]`))
     } else if (value && typeof value === 'object') {
       // Верхний уровень package.json и объекты, которые сортирует sortPackageJson Oxfmt (devEngines), — в его порядке.
       const sorted = file === 'package.json' && (path === '' || path.startsWith('/devEngines'))
-      if (!sorted) report('json', `${file} ${path === '' ? '/' : path}`, Object.keys(value))
-      for (const [name, item] of Object.entries(value)) walk(item, `${path}/${name}`)
+      if (!sorted) {
+        report('json', `${file} ${path === '' ? '/' : path}`, Object.keys(value))
+      }
+      for (const [name, item] of Object.entries(value)) {
+        walk(item, `${path}/${name}`)
+      }
     }
   }
   // Комментарий в конце строки или /* */ упрощённый разбор JSONC не убирает: такой файл называется находкой, а
@@ -157,12 +183,18 @@ const checkIndented = (file, lines) => {
   const levels = []
   let scalar = null
   for (const [number, line] of lines.entries()) {
-    if (/^\s*(#|$)/.test(line)) continue
+    if (/^\s*(#|$)/.test(line)) {
+      continue
+    }
     const indent = line.match(/^\s*/)[0].length
-    if (scalar !== null && indent > scalar) continue
+    if (scalar !== null && indent > scalar) {
+      continue
+    }
     scalar = /:\s*[|>][+-]?\s*$/.test(line) ? indent : null
     const match = line.match(/^(\s*)(- )?(?:['"]?([^'"#]+?)['"]?:(?:\s|$)|(.+))/)
-    if (!match) continue
+    if (!match) {
+      continue
+    }
     const depth = match[1].length + (match[2] ? 0.5 : 0)
     while (levels.length && levels.at(-1).indent > depth) {
       const done = levels.pop()
@@ -175,7 +207,9 @@ const checkIndented = (file, lines) => {
     }
     level.names.push(match[2] ? (match[3] ?? match[4]) : match[3])
   }
-  for (const level of levels.toReversed()) report('yaml', level.at, level.names)
+  for (const level of levels.toReversed()) {
+    report('yaml', level.at, level.names)
+  }
 }
 
 const checkBlocks = (file, lines, pattern) => {
@@ -185,7 +219,9 @@ const checkBlocks = (file, lines, pattern) => {
   for (const [number, line] of [...lines, ''].entries()) {
     const match = line.match(pattern)
     if (match) {
-      if (!block.length) start = number + 1
+      if (!block.length) {
+        start = number + 1
+      }
       block.push(match[1])
     } else {
       report(file.endsWith('.gitignore') ? 'gitignore' : 'editorconfig', `${file}:${start}`, block)
@@ -198,11 +234,21 @@ for (const file of files) {
   const source = readFileSync(file, 'utf8')
   const lines = source.split('\n')
   checkText(file, lines)
-  if (/\.tsx?$/.test(file)) checkTs(file, lines)
-  if (file.endsWith('.json')) checkJson(file, source)
-  if (/\.ya?ml$/.test(file)) checkIndented(file, lines)
-  if (file.endsWith('.gitignore')) checkBlocks(file, lines, /^([^#\s].*)$/)
-  if (file.endsWith('.editorconfig')) checkBlocks(file, lines, /^(\w+)\s*=/)
+  if (/\.tsx?$/.test(file)) {
+    checkTs(file, lines)
+  }
+  if (file.endsWith('.json')) {
+    checkJson(file, source)
+  }
+  if (/\.ya?ml$/.test(file)) {
+    checkIndented(file, lines)
+  }
+  if (file.endsWith('.gitignore')) {
+    checkBlocks(file, lines, /^([^#\s].*)$/)
+  }
+  if (file.endsWith('.editorconfig')) {
+    checkBlocks(file, lines, /^(\w+)\s*=/)
+  }
 }
 
 console.log(findings.length ? findings.join('\n') : 'Кандидатов нет')
