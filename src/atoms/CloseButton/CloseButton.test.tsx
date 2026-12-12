@@ -35,10 +35,12 @@ describe('CloseButton', () => {
     const { rerender } = render(<CloseButton aria-label="Скрыть предложение" onClick={onClick} />)
 
     await user.click(screen.getByRole('button'))
+
     expect(onClick).toHaveBeenCalledOnce()
 
     rerender(<CloseButton aria-label="Скрыть предложение" disabled onClick={onClick} />)
     await user.click(screen.getByRole('button'))
+
     expect(onClick).toHaveBeenCalledOnce()
   })
 

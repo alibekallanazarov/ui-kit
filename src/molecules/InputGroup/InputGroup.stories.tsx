@@ -104,7 +104,7 @@ export const WithIcon: Story = {
         <InputGroupPrefix>
           <CreditCard aria-hidden="true" />
         </InputGroupPrefix>
-        <InputGroupInput aria-label="Номер карты получателя" autoComplete="cc-number" inputMode="numeric" />
+        <InputGroupInput aria-label="Номер карты получателя" inputMode="numeric" />
       </>
     ),
   },
@@ -120,7 +120,7 @@ export const ActivePrefix: Story = {
     children: (
       <>
         <InputGroupPrefix color="active">+998</InputGroupPrefix>
-        <InputGroupInput aria-label="Номер телефона получателя" autoComplete="tel-national" type="tel" />
+        <InputGroupInput aria-label="Номер телефона получателя" type="tel" />
       </>
     ),
   },

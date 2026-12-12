@@ -19,7 +19,7 @@ import {
 } from './Toast.tsx'
 
 // Своя очередь для истории со своим уведомлением: её показывает только ToastRegion с queue. restore — отмена удаления,
-// которую вызывает действие уведомления.
+// которую вызывает действие уведомления; Storybook сбрасывает шпионов fn() перед каждой историей.
 const undoQueue: ToastQueue = new ToastQueue()
 const restore = fn()
 
@@ -412,9 +412,6 @@ export const PlacementTest: Story = {
  */
 export const Composition: Story = {
   args: { queue: undoQueue },
-  beforeEach: () => {
-    restore.mockClear()
-  },
   render: (args): ReactElement => (
     <>
       <ToastRegion {...args}>

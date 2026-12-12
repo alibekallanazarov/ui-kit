@@ -124,6 +124,7 @@ describe('TableColumn', () => {
     expect(screen.getByRole('button', { name: 'Сумма' }).querySelector('svg')).toBeNull()
 
     await user.click(screen.getByRole('button', { name: 'Сумма' }))
+
     expect(onSort).toHaveBeenCalledOnce()
   })
 
