@@ -90,7 +90,7 @@ export function Checkbox({
         <input
           aria-describedby={describedBy}
           aria-invalid={forcedInvalid || ariaInvalid}
-          className="tw:peer tw:relative tw:z-10 tw:-m-1 tw:size-6 tw:cursor-pointer tw:appearance-none tw:opacity-0"
+          className="tw:peer tw:z-10 tw:-m-1 tw:size-6 tw:cursor-pointer tw:appearance-none tw:opacity-0"
           id={inputId}
           // Щелчок снимает с флажка indeterminate (так ведёт себя браузер), а проп остаётся прежним: свойство
           // возвращается сразу, иначе черта пропала бы до следующего рендера.

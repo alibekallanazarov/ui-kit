@@ -74,7 +74,7 @@ export function Radio({
         {/* радиокнопки. */}
         <input
           aria-describedby={describedBy}
-          className="tw:peer tw:relative tw:z-10 tw:-m-1 tw:size-6 tw:cursor-pointer tw:appearance-none tw:opacity-0"
+          className="tw:peer tw:z-10 tw:-m-1 tw:size-6 tw:cursor-pointer tw:appearance-none tw:opacity-0"
           id={inputId}
           ref={ref}
           required={group.required || required}

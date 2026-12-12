@@ -2,9 +2,9 @@ import type { InputHTMLAttributes, ReactNode, Ref } from 'react'
 
 /**
  * Пропсы переключателя без подписи, иконки и размера: общие для `Switch` и `SwitchField`, который задаёт их сам.
- * `className` каждый описывает по-своему: он размещает разные корневые элементы. `required` не принимается, как у
- * Switch React Aria: переключатель применяет настройку сразу, а не проверяется при отправке формы. `readOnly` по HTML
- * на флажок не действует, а `role` заменил бы роль `switch`.
+ * `className` каждый описывает по-своему: он размещает разные корневые элементы. `required` не принимается:
+ * переключатель применяет настройку сразу, а не проверяется при отправке формы. `readOnly` по HTML на флажок не
+ * действует, а `role` заменил бы роль `switch`.
  */
 export interface SwitchBaseProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,

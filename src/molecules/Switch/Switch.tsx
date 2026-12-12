@@ -45,7 +45,7 @@ export function Switch({ children, className, id, label, ref, size = 'md', ...pr
         {/* Само поле прозрачное и лежит поверх дорожки и бегунка (z-10); pointer-events-none заблокированного поля */}
         {/* наследуется от корня. */}
         <input
-          className={cn('tw:peer tw:relative tw:z-10 tw:cursor-pointer tw:appearance-none tw:opacity-0', inputs[size])}
+          className={cn('tw:peer tw:z-10 tw:cursor-pointer tw:appearance-none tw:opacity-0', inputs[size])}
           id={inputId}
           ref={ref}
           // Роль switch у флажка — по ARIA in HTML: состояние aria-checked браузер берёт из checked самого поля, а
