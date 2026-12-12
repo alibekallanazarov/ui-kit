@@ -2,7 +2,7 @@ import { createRef } from 'react'
 
 import { render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 
 import { Select, SelectItem, SelectSection } from './Select.tsx'
 import type { SelectProps } from './Select.types.ts'
@@ -20,10 +20,6 @@ const renderSelect = (props: Partial<SelectProps> = {}): ReturnType<typeof rende
 const getTrigger = (): HTMLElement => screen.getByRole('button', { name: /Валюта счёта/ })
 
 describe('Select', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it('подпись и плейсхолдер называют поле; обязательность — текстом в подписи, звёздочка скрыта от скринридера', () => {
     renderSelect({ required: true })
 

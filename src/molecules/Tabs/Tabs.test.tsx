@@ -60,9 +60,6 @@ describe('Tabs', () => {
   afterEach(() => {
     // @ts-expect-error -- в jsdom метода нет, заглушка удаляется после теста.
     delete Element.prototype.getAnimations
-    vi.restoreAllMocks()
-    vi.unstubAllGlobals()
-    disconnect.mockClear()
   })
 
   it('по умолчанию — primary в строку шириной с вкладки, выбрана первая вкладка и видна её панель', () => {
@@ -135,7 +132,9 @@ describe('Tabs', () => {
   it('disabled блокирует все вкладки', () => {
     renderTabs({ disabled: true })
 
-    for (const tab of screen.getAllByRole('tab')) expect(tab.getAttribute('aria-disabled')).toBe('true')
+    for (const tab of screen.getAllByRole('tab')) {
+      expect(tab.getAttribute('aria-disabled')).toBe('true')
+    }
   })
 
   it('secondary — линия под списком и без разделителей; fullWidth растягивает список и вкладки', () => {

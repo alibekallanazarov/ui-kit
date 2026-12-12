@@ -2,7 +2,7 @@ import { createRef, use, type ReactElement } from 'react'
 
 import { render, screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 
 import { Button, ButtonGroupContext } from '~/atoms/Button/index.ts'
 import { TextFieldContext } from '~/atoms/Input/index.ts'
@@ -38,7 +38,9 @@ function FieldContextProbe(): ReactElement {
 
 const getParent = (element: HTMLElement): HTMLElement => {
   const parent = element.parentElement
-  if (!parent) throw new Error('У элемента нет родителя')
+  if (!parent) {
+    throw new Error('У элемента нет родителя')
+  }
   return parent
 }
 
@@ -50,10 +52,6 @@ const getLayers = (): { container: HTMLElement; dialog: HTMLElement; overlay: HT
 }
 
 describe('Modal', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it('ModalTrigger открывает окно кнопкой и возвращает на неё фокус после закрытия', async () => {
     const user = userEvent.setup()
     const onOpenChange = vi.fn()

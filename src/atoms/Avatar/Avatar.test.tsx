@@ -1,7 +1,7 @@
 import { createRef } from 'react'
 
 import { fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 
 import { Avatar } from './Avatar.tsx'
 
@@ -15,10 +15,6 @@ const getImage = (container: HTMLElement): HTMLImageElement => {
 }
 
 describe('Avatar', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it('по умолчанию — серая подложка с запасным содержимым, скрытая от скринридеров', () => {
     render(<Avatar>ДК</Avatar>)
 

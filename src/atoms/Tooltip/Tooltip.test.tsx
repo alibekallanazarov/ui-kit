@@ -3,7 +3,7 @@ import { createRef } from 'react'
 import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { I18nProvider } from 'react-aria-components/I18nProvider'
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 
 import { Tooltip, TooltipTrigger } from './Tooltip.tsx'
 import type { TooltipProps } from './Tooltip.types.ts'
@@ -19,10 +19,6 @@ const renderOpenTooltip = (props: TooltipProps = {}): ReturnType<typeof render> 
   )
 
 describe('Tooltip', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it('TooltipTrigger открывает подсказку фокусом с клавиатуры и закрывает её по Escape', async () => {
     const user = userEvent.setup()
     const onOpenChange = vi.fn()

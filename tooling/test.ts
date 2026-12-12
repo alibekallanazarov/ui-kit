@@ -63,4 +63,8 @@ export const test = {
       },
     },
   ],
+  // Перед каждым тестом шпионы vi.spyOn восстанавливаются, а подмены vi.stubGlobal снимаются, поэтому тесты не
+  // восстанавливают их сами в afterEach и упавшая проверка не оставляет подмену следующему тесту.
+  restoreMocks: true,
+  unstubGlobals: true,
 } satisfies TestUserConfig

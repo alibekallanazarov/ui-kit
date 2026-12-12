@@ -16,15 +16,15 @@ import {
   ToastTitle,
 } from './Toast.tsx'
 
-// Уведомления общей очереди переживают тест: закрываются после каждого; часы снова настоящие, а подменённые matchMedia
-// и View Transitions убраны, даже если проверка в тесте упала.
+// Уведомления общей очереди переживают тест: закрываются после каждого; часы снова настоящие, а подменённый
+// document.startViewTransition убран, даже если проверка в тесте упала (matchMedia и ViewTransition снимает
+// unstubGlobals).
 afterEach(() => {
   act(() => {
     toast.clear()
   })
   vi.useRealTimers()
   Reflect.deleteProperty(document, 'startViewTransition')
-  vi.unstubAllGlobals()
 })
 
 describe('Toast', () => {
