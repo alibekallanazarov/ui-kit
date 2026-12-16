@@ -1,8 +1,9 @@
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin'
-import type { TestUserConfig } from 'vite-plus'
+import type { ViteUserConfig } from 'vite-plus'
 import { playwright } from 'vite-plus/test/browser-playwright'
 
-// Блок test (Vitest).
+// Блок test (Vitest). Тип — тип поля test конфигурации, а не TestUserConfig: тот шире, с опциями CLI (project,
+// shard и т. п.), и пропустил бы их здесь.
 export const test = {
   // Покрытие (pnpm run test:coverage) считается по обоим проектам: провайдер v8 и отчёты clover, html, json, text в
   // coverage/ — по умолчанию.
@@ -67,4 +68,4 @@ export const test = {
   // восстанавливают их сами в afterEach и упавшая проверка не оставляет подмену следующему тесту.
   restoreMocks: true,
   unstubGlobals: true,
-} satisfies TestUserConfig
+} satisfies NonNullable<ViteUserConfig['test']>
