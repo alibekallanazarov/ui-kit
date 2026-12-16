@@ -85,8 +85,12 @@ export function Switch({ children, className, id, label, ref, size = 'md', ...pr
         </span>
       </div>
       {Boolean(label) && (
-        // Подпись переносит длинные слова и занимает остаток строки.
-        <Label className={cn('tw:min-w-0 tw:cursor-pointer tw:wrap-anywhere', labels[size])} htmlFor={inputId}>
+        // Подпись переносит длинные слова и занимает остаток строки: щелчок справа от текста тоже переключает, как у
+        // Checkbox.
+        <Label
+          className={cn('tw:min-w-0 tw:flex-1 tw:cursor-pointer tw:wrap-anywhere', labels[size])}
+          htmlFor={inputId}
+        >
           {label}
         </Label>
       )}

@@ -18,6 +18,12 @@ describe('Switch', () => {
     expect(control.checked).toBe(true)
   })
 
+  it('растягивает подпись на остаток строки: щелчок справа от текста тоже переключает, как у Checkbox', () => {
+    render(<Switch label="Уведомления о списаниях" />)
+
+    expect(screen.getByText('Уведомления о списаниях').classList.contains('tw:flex-1')).toBe(true)
+  })
+
   it('сохраняет id, переданный потребителем', () => {
     render(<Switch id="qr-payments" label="Оплата по QR-коду" />)
 
