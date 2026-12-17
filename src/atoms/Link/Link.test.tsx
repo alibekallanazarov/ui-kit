@@ -124,7 +124,7 @@ describe('Link', () => {
     expect(classList.contains('tw:px-0.5')).toBe(false)
   })
 
-  it('пробрасывает HTML-атрибуты, в том числе target и rel поверх external', () => {
+  it('пробрасывает HTML-атрибуты, в том числе rel и target поверх external', () => {
     render(
       <Link download external href="/statement.pdf" rel="noopener" target="_self">
         Выписка

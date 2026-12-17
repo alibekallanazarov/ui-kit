@@ -239,7 +239,7 @@ const checkNbsp = (): void => {
 // однострочный JSDoc), — находка и с --fix. Файлы: .css, .js, .json (JSONC: .vscode и tsconfig), .mdx, .ts, .tsx и
 // файлы с комментариями через #: YAML, хуки .vite-hooks/ и служебные файлы EditorConfig и git; .md не переносятся
 // (абзац — одна строка), .html — тоже: в нём комментарии <!-- -->.
-const hashFile = /\.ya?ml$|\.editorconfig$|\.gitattributes$|\.gitignore$|^\.vite-hooks\/[^/.]+$/
+const hashFile = /\.editorconfig$|\.gitattributes$|\.gitignore$|^\.vite-hooks\/[^/.]+$|\.ya?ml$/
 // Теги JSDoc, с которых начинается свой абзац; другое слово с @ в начале строки — продолжение текста.
 const TAGS = /^@(default|deprecated|example|param|remarks|returns|see|summary)\b/
 
