@@ -17,8 +17,8 @@ describe('Button', () => {
   })
 
   it.each([
-    ['sm', 'danger', ['tw:bg-danger', 'tw:h-8', 'tw:px-3']],
     ['lg', 'ghost', ['tw:h-10', 'tw:hover:bg-default', 'tw:text-base']],
+    ['sm', 'danger', ['tw:bg-danger', 'tw:h-8', 'tw:px-3']],
   ] as const)('size=%s и variant=%s задают классы стиля', (size, variant, classes) => {
     render(
       <Button size={size} variant={variant}>

@@ -26,7 +26,7 @@
   --blur-backdrop: 6px;
   --blur-blur: 0px;
   /* Цвета — переменные цветов макета (страница Color Palette и цвета эффектов). Имя — имя переменной: группа */
-  /* опускается, если имя с неё начинается (surface/surface — surface, accent/accent-hover — accent-hover), иначе */
+  /* опускается, если имя с неё начинается (accent/accent-hover — accent-hover, surface/surface — surface), иначе */
   /* присоединяется через дефис (field/shadow — field-shadow, foreground/muted — foreground-muted). */
   /* foreground-inverse и muted — цвета страниц документации макета (инвертированный и приглушённый текст), */
   /* background — фон страницы из палитры (он же цвет зазора кольца фокуса). Переменная, которая в Figma ссылается на */

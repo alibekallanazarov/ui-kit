@@ -65,7 +65,6 @@ describe('Table', () => {
     const tableRef = createRef<HTMLTableElement>()
     const rowRef = createRef<HTMLTableRowElement>()
     renderTable({ row: <TableRow ref={rowRef} title="Аренда" /> })
-
     render(<TableContent ref={tableRef} />)
 
     expect(tableRef.current).toBeInstanceOf(HTMLTableElement)

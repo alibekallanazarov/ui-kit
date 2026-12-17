@@ -75,7 +75,7 @@ describe('Tabs', () => {
     const day = screen.getByRole('tab', { name: 'День' })
     expect(day.getAttribute('aria-selected')).toBe('true')
     expect([...day.classList]).toEqual(
-      expect.arrayContaining(['tw:justify-center', 'tw:py-1', 'tw:rounded-3xl', 'tw:shrink-0', 'tw:not-first:-ms-1.5']),
+      expect.arrayContaining(['tw:justify-center', 'tw:not-first:-ms-1.5', 'tw:py-1', 'tw:rounded-3xl', 'tw:shrink-0']),
     )
     expect(screen.getByRole('tabpanel', { name: 'День' }).textContent).toBe('Операции за день')
     expect(screen.getByTestId('separator').classList.contains('tw:w-px')).toBe(true)
@@ -116,6 +116,7 @@ describe('Tabs', () => {
     const user = userEvent.setup()
     const onSelectionChange = vi.fn()
     renderTabs({ keyboardActivation: 'manual', onSelectionChange, selectedKey: 'week' })
+
     expect(screen.getByRole('tab', { name: 'Неделя' }).getAttribute('aria-selected')).toBe('true')
 
     await user.tab()
@@ -170,25 +171,26 @@ describe('Tabs', () => {
     const list = screen.getByRole('tablist')
     const scrollTo = vi.fn()
     list.scrollTo = scrollTo
+
     expect(document.querySelectorAll('button')).toHaveLength(0)
 
     setScroll(list, { clientWidth: 200, scrollLeft: 0, scrollWidth: 500 })
-
     const [next] = document.querySelectorAll('button')
     expect(document.querySelectorAll('button')).toHaveLength(1)
+
     next?.click()
     expect(scrollTo).toHaveBeenLastCalledWith({ left: 160 })
 
     setScroll(list, { scrollLeft: 250 })
-
     expect(document.querySelectorAll('button')).toHaveLength(2)
+
     document.querySelectorAll('button')[1]?.click()
     expect(scrollTo).toHaveBeenLastCalledWith({ left: 300 })
 
     setScroll(list, { scrollLeft: 300 })
-
     const [previous] = document.querySelectorAll('button')
     expect(document.querySelectorAll('button')).toHaveLength(1)
+
     previous?.click()
     expect(scrollTo).toHaveBeenLastCalledWith({ left: 140 })
   })
@@ -213,8 +215,8 @@ describe('Tabs', () => {
     list.scrollTo = scrollTo
 
     setScroll(list, { clientHeight: 100, scrollHeight: 300, scrollTop: 50 })
-
     expect(document.querySelectorAll('button')).toHaveLength(2)
+
     document.querySelector('button')?.click()
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 0 })
   })

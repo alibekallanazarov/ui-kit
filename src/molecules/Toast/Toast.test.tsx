@@ -99,7 +99,7 @@ describe('Toast', () => {
     })
 
     expect(screen.getByTestId('user-icon').parentElement?.getAttribute('aria-hidden')).toBe('true')
-    for (const name of ['Сервис недоступен', 'Лимит обновлён', 'Курс обновлён']) {
+    for (const name of ['Курс обновлён', 'Лимит обновлён', 'Сервис недоступен']) {
       expect(screen.getByRole('alertdialog', { name }).querySelector('[aria-hidden="true"]:not(button *)')).toBeNull()
     }
   })
@@ -189,7 +189,7 @@ describe('Toast', () => {
     const region = screen.getByRole('region')
     expect(ref.current).toBe(region)
     expect([...region.classList]).toEqual(
-      expect.arrayContaining(['tw:inset-s-4', 'tw:top-4', 'tw:flex-col', 'tw:w-96']),
+      expect.arrayContaining(['tw:flex-col', 'tw:inset-s-4', 'tw:top-4', 'tw:w-96']),
     )
     expect(region.classList.contains('tw:w-115')).toBe(false)
     expect(screen.getByRole('alertdialog').classList.contains('tw:[view-transition-class:tw-toast_tw-toast-top]')).toBe(
@@ -226,14 +226,14 @@ describe('Toast', () => {
 
     const notification = screen.getByRole('alertdialog', { name: 'Лимит почти исчерпан' })
     expect(toastRef.current).toBe(notification)
-    expect([...notification.classList]).toEqual(expect.arrayContaining(['tw:w-80', 'tw:text-warning-soft-foreground']))
+    expect([...notification.classList]).toEqual(expect.arrayContaining(['tw:text-warning-soft-foreground', 'tw:w-80']))
     expect(notification.style.maxWidth).toBe('320px')
     expect(screen.getByTestId('indicator').classList.contains('tw:p-1')).toBe(true)
     expect(screen.getByTestId('content').classList.contains('tw:gap-1')).toBe(true)
     expect(screen.getByText('Лимит почти исчерпан').classList.contains('tw:text-base')).toBe(true)
     expect(screen.getByText('Повысьте лимит в приложении').classList.contains('tw:text-xs')).toBe(true)
     const action = screen.getByRole('button', { name: 'Повысить' })
-    expect([...action.classList]).toEqual(expect.arrayContaining(['tw:ms-4', 'tw:hover:bg-default']))
+    expect([...action.classList]).toEqual(expect.arrayContaining(['tw:hover:bg-default', 'tw:ms-4']))
     expect(action.classList.contains('tw:bg-warning')).toBe(false)
 
     await user.click(screen.getByRole('button', { name: 'Скрыть предупреждение' }))

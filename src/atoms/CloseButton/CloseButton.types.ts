@@ -11,7 +11,7 @@ export interface CloseButtonBaseProps extends Omit<ButtonHTMLAttributes<HTMLButt
 
 export interface CloseButtonProps extends CloseButtonBaseProps {
   /**
-   * Доступное имя кнопки: что она закрывает — «Скрыть предложение», «Закрыть уведомление». Видимого текста у кнопки
+   * Доступное имя кнопки: что она закрывает — «Закрыть уведомление», «Скрыть предложение». Видимого текста у кнопки
    * нет, поэтому имя обязательно.
    */
   'aria-label': string

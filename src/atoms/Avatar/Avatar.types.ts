@@ -15,7 +15,7 @@ export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'colo
    */
   children?: ReactNode
   /**
-   * Цвет запасного содержимого: `default` — нейтральный, остальные (`accent`, `success`, `warning`, `danger`) — чтобы
+   * Цвет запасного содержимого: `default` — нейтральный, остальные (`accent`, `danger`, `success`, `warning`) — чтобы
    * различать людей или организации в списке либо показать их статус.
    */
   color?: AvatarColor

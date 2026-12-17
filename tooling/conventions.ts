@@ -64,8 +64,8 @@ const checkInstructionSize = (): void => {
   }
 }
 
-// Ссылки в документации: путь в обратных кавычках, который начинается с отслеживаемого элемента корня (src/, tooling/,
-// CLAUDE.md…), существует, а pnpm run называет скрипт из package.json. Шаблоны и заполнители (<имя>, *, …, {}) не
+// Ссылки в документации: путь в обратных кавычках, который начинается с отслеживаемого элемента корня (CLAUDE.md, src/,
+// tooling/…), существует, а pnpm run называет скрипт из package.json. Шаблоны и заполнители (<имя>, *, …, {}) не
 // проверяются, как и разделы о файлах другого проекта, которых здесь нет намеренно.
 const FOREIGN_SECTIONS = new Set(['## Различия с template'])
 // Файлы и каталоги из списка выше: файл, который git игнорирует (локальный или созданный установкой), ссылкой не
@@ -82,6 +82,7 @@ const checkLine = (at: string, line: string): void => {
       report('links', at, `нет файла или каталога ${target}`)
     }
   }
+
   for (const [, script = ''] of line.matchAll(/pnpm run ([\w:-]+)/g)) {
     if (!(script in pkg.scripts)) {
       report('links', at, `нет скрипта ${script} в package.json`)
@@ -135,6 +136,7 @@ const checkVersions = (): void => {
   const node = major(read('.node-version'))
   compare('package.json', 'мажорная версия @types/node', major(pkg.devDependencies['@types/node']), node)
   compare('package.json', 'мажорная версия devEngines.runtime', major(pkg.devEngines.runtime.version), node)
+
   const vitePlus: { dependencies: Record<string, string>; version: string } = JSON.parse(
     read('node_modules/vite-plus/package.json'),
   )
@@ -335,6 +337,7 @@ const paragraph = (
   const hang = ' '.repeat(marker?.length ?? 0)
   const texts = [comment.text]
   let next = start + 1
+
   for (; next < source.length; next++) {
     const following = parseComment(file, source[next] ?? '', inDoc)
     if (following === undefined || following.kind !== comment.kind || following.head !== comment.head) {
@@ -350,6 +353,7 @@ const paragraph = (
     }
     texts.push(marker === undefined ? following.text : rest)
   }
+
   return [next, texts.join(' ')]
 }
 
@@ -359,6 +363,7 @@ const wrapFile = (file: string): void => {
   let inDoc = false
   let fence = false
   let index = 0
+
   while (index < source.length) {
     const line = source[index] ?? ''
     // Позиция находки — в файле, который увидит читатель: с --fix — уже перенесённом.
@@ -395,6 +400,7 @@ const wrapFile = (file: string): void => {
     result.push(...wrapped)
     index = next
   }
+
   if (fix && result.join('\n') !== source.join('\n')) {
     writeFileSync(file, result.join('\n'))
   }

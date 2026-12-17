@@ -1,5 +1,5 @@
 <!--
-  Тема превью до первой отрисовки. Класс dark декоратор withThemeByClassName и ThemedDocsContainer ставят только после
+  Тема превью до первой отрисовки. Класс dark ThemedDocsContainer и декоратор withThemeByClassName ставят только после
   загрузки скриптов, а Storybook перезагружает превью целиком, например при смене темы на странице autodocs: до этого
   превью кадры показывало бы в светлой теме. Тема — как у initialGlobals в .storybook/preview.ts: параметр globals в
   URL (theme:dark), иначе тема системы. URL — окна интерфейса Storybook (parent; у превью без него — своё окно): в URL

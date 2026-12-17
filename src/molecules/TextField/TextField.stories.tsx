@@ -27,7 +27,7 @@ type Story = StoryObj<typeof meta>
  * Обязательное поле с подсказкой о формате. Подпись, звёздочка и подсказка связаны с полем: скринридер читает имя,
  * обязательность и подсказку.
  *
- * @summary Обязательное поле с подсказкой (required, description)
+ * @summary Обязательное поле с подсказкой (description, required)
  */
 export const Default: Story = {
   args: {
@@ -165,7 +165,7 @@ export const WithInputGroup: Story = {
         <InputGroupSuffix>сум</InputGroupSuffix>
       </InputGroup>
     ),
-    description: 'Без комиссии на карты Uzcard и Humo',
+    description: 'Без комиссии на карты Humo и Uzcard',
     inputMode: 'decimal',
     label: 'Сумма перевода, сум',
     placeholder: '0',
@@ -179,7 +179,7 @@ export const WithInputGroupTest: Story = {
   play: async ({ canvas, userEvent }) => {
     // Подпись, подсказка и обязательность связаны с полем группы.
     const input = canvas.getByRole('textbox', { name: 'Сумма перевода, сум' })
-    await expect(input).toHaveAccessibleDescription('Без комиссии на карты Uzcard и Humo')
+    await expect(input).toHaveAccessibleDescription('Без комиссии на карты Humo и Uzcard')
     await expect(input).toBeRequired()
 
     // Суффикс не входит в значение: в поле только введённое число.

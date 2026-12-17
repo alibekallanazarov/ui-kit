@@ -51,7 +51,7 @@ type Story = StoryObj<typeof meta>
  * Обязательный выбор из короткого списка с подсказкой. Подпись, звёздочка и подсказка связаны с полем; щелчок открывает
  * список под полем, выбор закрывает его и показывает вариант в поле.
  *
- * @summary Обязательный выбор с подсказкой (required, description)
+ * @summary Обязательный выбор с подсказкой (description, required)
  */
 export const Default: Story = {
   args: { description: 'В этой валюте будут храниться деньги', onChange: fn(), required: true },
@@ -162,7 +162,7 @@ const submitTransfer = fn()
  * под ним — текст встроенной проверки браузера. После выбора ошибка исчезает, а форма передаёт ключ варианта под именем
  * поля.
  *
- * @summary Проверка обязательного поля при отправке формы (required, name)
+ * @summary Проверка обязательного поля при отправке формы (name, required)
  */
 export const RequiredInForm: Story = {
   args: { name: 'currency', required: true },

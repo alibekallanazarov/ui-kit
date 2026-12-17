@@ -305,7 +305,7 @@ type Story = StoryObj<typeof meta>
  * заголовку (TanStack Table): текст — сначала по возрастанию, суммы — сначала по убыванию, повторный щелчок меняет
  * направление. Вид и ширина колонок по умолчанию.
  *
- * @summary Таблица с сортировкой по колонкам (primary, leading)
+ * @summary Таблица с сортировкой по колонкам (leading, primary)
  */
 export const Default: Story = {
   render: function Render(args): ReactElement {

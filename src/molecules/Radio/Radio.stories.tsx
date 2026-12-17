@@ -28,14 +28,14 @@ type Story = StoryObj<typeof meta>
  * @summary Невыбранный вариант (name, value)
  */
 export const Default: Story = {
-  args: { label: 'Картой Uzcard или Humo', name: 'paymentMethod', onChange: fn(), value: 'card' },
+  args: { label: 'Картой Humo или Uzcard', name: 'paymentMethod', onChange: fn(), value: 'card' },
 }
 
 export const DefaultTest: Story = {
   ...Default,
   play: async ({ args, canvas, userEvent }) => {
     // Имя радиокнопки — подпись.
-    const radio = canvas.getByRole('radio', { name: 'Картой Uzcard или Humo' })
+    const radio = canvas.getByRole('radio', { name: 'Картой Humo или Uzcard' })
     await expect(radio).not.toBeChecked()
 
     // Радиокнопка получает фокус по Tab и выбирается клавишей Space.

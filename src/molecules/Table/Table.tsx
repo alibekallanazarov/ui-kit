@@ -121,7 +121,7 @@ export function TableCell({
       {/* Промежутки — по типам ячейки макета: 8px, после аватара (span с aria-hidden или role="img") 12px, между */}
       {/* кнопками действий 4px. Вторая строка текста рядом с аватаром — приглушённая (visualSupport). Иконка — */}
       {/* 16px, если у неё нет своего размера в CSS: класса или style (например, 20px у префикса макета; правило в */}
-      {/* :where с нулевой специфичностью). Атрибуты width и height CSS перекрывает: их ставят иконки Gravity UI. */}
+      {/* :where с нулевой специфичностью). Атрибуты height и width CSS перекрывает: их ставят иконки Gravity UI. */}
       <div
         className={cn(
           'tw:flex tw:items-center tw:gap-2 tw:has-[>button+button]:gap-1 tw:has-[>span[aria-hidden=true],>span[role=img]]:gap-3 tw:[&_p+p]:text-foreground-muted tw:[&>svg]:shrink-0 tw:[:where(&>svg)]:size-4',

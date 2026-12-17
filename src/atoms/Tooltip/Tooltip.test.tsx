@@ -125,8 +125,8 @@ describe('Tooltip', () => {
   })
 
   it.each([
-    ['hover', true],
     ['focus', false],
+    ['hover', true],
   ] as const)('trigger=%s: наведение открывает подсказку — %s', async (trigger, opens) => {
     const user = userEvent.setup()
     render(

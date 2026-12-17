@@ -58,7 +58,7 @@ const confirmTransfer = fn()
  * Подтверждение действия перед тем, как его выполнить: шапка с иконкой и заголовком, пояснение и две кнопки — отменить
  * и подтвердить. Обе кнопки закрывают окно через `close`; размер и положение по умолчанию.
  *
- * @summary Подтверждение действия с отменой (ModalTrigger, md)
+ * @summary Подтверждение действия с отменой (md, ModalTrigger)
  */
 export const Default: Story = {
   args: { size: 'md' },
@@ -142,7 +142,7 @@ export const DefaultTest: Story = {
  * Разрушительное действие, которое нельзя отменить: красная иконка и кнопка `danger` с названием действия. Узкое окно —
  * для короткого вопроса.
  *
- * @summary Подтверждение удаления (xs, ModalIcon color=danger)
+ * @summary Подтверждение удаления (ModalIcon color=danger, xs)
  */
 export const Destructive: Story = {
   args: { size: 'xs' },
@@ -570,10 +570,10 @@ function SessionExpiringModal(args: ModalProps): ReactElement {
 }
 
 /**
- * Окно, которое открывает событие, а не кнопка, — истёк сеанс, пришёл ответ сервера: состояние в приложении, `open` и
- * `onOpenChange` у `Modal` без `ModalTrigger`.
+ * Окно, которое открывает событие, а не кнопка, — истёк сеанс, пришёл ответ сервера: состояние в приложении,
+ * `onOpenChange` и `open` у `Modal` без `ModalTrigger`.
  *
- * @summary Окно, открытое состоянием приложения (open, onOpenChange)
+ * @summary Окно, открытое состоянием приложения (onOpenChange, open)
  */
 export const Controlled: Story = {
   args: { onOpenChange: fn(), size: 'xs' },

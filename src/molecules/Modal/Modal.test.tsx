@@ -139,7 +139,7 @@ describe('Modal', () => {
     expect(screen.getByTestId('body').classList.contains('tw:overflow-y-auto')).toBe(true)
   })
 
-  it('size, backdrop, placement и scroll задают классы слоёв', () => {
+  it('backdrop, placement, scroll и size задают классы слоёв', () => {
     renderOpenModal({ backdrop: 'blur', placement: 'top', scroll: 'outside', size: 'full' })
 
     const { container, dialog, overlay } = getLayers()

@@ -101,7 +101,7 @@ describe('Switch', () => {
     render(<Switch aria-label="Оплата по QR-коду" />)
 
     expect([...(screen.getByRole('switch').nextElementSibling?.classList ?? [])]).toEqual(
-      expect.arrayContaining(['tw:peer-hover:bg-default/80', 'tw:peer-checked:peer-hover:bg-accent-hover']),
+      expect.arrayContaining(['tw:peer-checked:peer-hover:bg-accent-hover', 'tw:peer-hover:bg-default/80']),
     )
   })
 

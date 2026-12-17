@@ -49,7 +49,7 @@ export function Avatar({
       aria-label={ariaLabel}
       className={cn(
         // Стиль из макета: круг 36px (радиус 24px), отступ 8px, запасной текст — Body xs medium с интервалом 20px,
-        // иконка 16px, размытие фона (стиль эффекта blur). relative и overflow-hidden — для картинки поверх.
+        // иконка 16px, размытие фона (стиль эффекта blur). overflow-hidden и relative — для картинки поверх.
         'tw:relative tw:inline-flex tw:size-9 tw:shrink-0 tw:items-center tw:justify-center tw:overflow-hidden tw:rounded-3xl tw:p-2 tw:align-middle tw:text-xs/5 tw:font-medium tw:backdrop-blur-blur tw:[&>svg]:size-4 tw:[&>svg]:shrink-0',
         variants[variant][color],
         className,

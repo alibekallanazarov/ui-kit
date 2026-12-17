@@ -39,6 +39,7 @@ describe('CloseButton', () => {
     expect(onClick).toHaveBeenCalledOnce()
 
     rerender(<CloseButton aria-label="Скрыть предложение" disabled onClick={onClick} />)
+
     await user.click(screen.getByRole('button'))
 
     expect(onClick).toHaveBeenCalledOnce()

@@ -180,7 +180,7 @@ export const WithIcons: Story = {
           </Tab>
         </TabList>
         <TabPanel id="cards">
-          <Text size="sm">2 карты: Visa Gold и Humo, общий баланс — 4 300 000 сум.</Text>
+          <Text size="sm">2 карты: Humo и Visa Gold, общий баланс — 4 300 000 сум.</Text>
         </TabPanel>
         <TabPanel id="accounts">
           <Text size="sm">Накопительный счёт под 14% годовых, остаток — 12 000 000 сум.</Text>
@@ -333,7 +333,7 @@ export const DisabledTabTest: Story = {
  * Разделы настроек на широком экране: вкладки в столбец слева от панели, подписи по левому краю, как меню боковой
  * панели. Стрелки вверх и вниз переключают вкладки.
  *
- * @summary Меню настроек слева от панели (orientation vertical, align start)
+ * @summary Меню настроек слева от панели (align start, orientation vertical)
  */
 export const Vertical: Story = {
   args: {
