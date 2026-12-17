@@ -4,13 +4,6 @@ import type { Key } from 'react-aria-components'
 
 import type { LabelProps } from '~/atoms/Label/index.ts'
 
-// Типы атрибутов React Aria (components.md) — через import(), а не import type: генератор манифеста Storybook 10.6.9
-// разрешает импорты как модули JS, у @react-types/shared модуля нет (только типы), и разбор файла падает с «Cannot find
-// module» — компонент остался бы в манифесте без пропсов.
-type AriaLabelingProps = import('@react-types/shared').AriaLabelingProps
-type DOMProps = import('@react-types/shared').DOMProps
-type GlobalDOMAttributes<T> = import('@react-types/shared').GlobalDOMAttributes<T>
-
 /** Пропсы подписи, кнопки и сообщения `Select` — те же, что у корня. */
 export interface SelectFieldProps {
   /** `id` описаний потребителя: дополняют подсказку и ошибку в `aria-describedby` кнопки. */
@@ -26,7 +19,6 @@ export interface SelectFieldProps {
   /** Вариант оформления кнопки поля. */
   variant: SelectVariant
 }
-
 // Атрибуты — те, что ListBoxItem React Aria передаёт элементу (GlobalDOMAttributes, кроме onClick: щелчок обрабатывает
 // он сам, а выбор сообщает onChange у Select), а не все атрибуты div: остальные он отбрасывает.
 export interface SelectItemProps
@@ -47,7 +39,6 @@ export interface SelectItemProps
    */
   textValue?: string
 }
-
 /** Пропсы подписи `Select`: атом `Label` с атрибутами, которые дал ей React Aria. */
 export type SelectLabelProps = LabelProps
 
@@ -125,3 +116,12 @@ export interface SelectSectionProps
 }
 
 export type SelectVariant = 'primary' | 'secondary'
+
+// Типы атрибутов React Aria (components.md) — через import(), а не import type: генератор манифеста Storybook 10.6.9
+// разрешает импорты как модули JS, у @react-types/shared модуля нет (только типы), и разбор файла падает с «Cannot find
+// module» — компонент остался бы в манифесте без пропсов.
+type AriaLabelingProps = import('@react-types/shared').AriaLabelingProps
+
+type DOMProps = import('@react-types/shared').DOMProps
+
+type GlobalDOMAttributes<T> = import('@react-types/shared').GlobalDOMAttributes<T>

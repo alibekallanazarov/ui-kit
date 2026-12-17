@@ -42,11 +42,11 @@ jobs:
       # Chromium для историй-тестов (проект storybook) той версии, которую ждёт playwright из pnpm-lock.yaml, вместе с
       # системными библиотеками (аргументы после имени скрипта vp run передаёт ему).
       - run: vp run browsers:install --with-deps
-      # Форматирование, линтинг и проверка типов.
+      # Форматирование, линтинг, проверка типов и соглашений (tooling/conventions.ts).
       - run: vp run check
       # Юнит-тесты и истории в обеих темах с порогом покрытия 100%.
       - run: vp run test:coverage
-      # Сборка библиотеки и проверка пакета publint.
+      # Сборка библиотеки, проверка пакета publint и содержимого dist/ (tooling/dist-check.ts).
       - run: vp run build
       # Статический Storybook собирается и в pull request: ошибка сборки видна до слияния. Манифест в нём содержит
       # абсолютные пути, здесь — каталог раннера (.claude/rules/tooling.md).

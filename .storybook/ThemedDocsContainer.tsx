@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type PropsWithChildren, type ReactElement } from 'react'
+import { type PropsWithChildren, type ReactElement, useEffect, useLayoutEffect, useState } from 'react'
 
 import { DocsContainer, type DocsContainerProps } from '@storybook/addon-docs/blocks'
 import { GLOBALS_UPDATED, SET_GLOBALS } from 'storybook/internal/core-events'

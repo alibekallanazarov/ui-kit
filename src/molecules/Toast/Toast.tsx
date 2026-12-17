@@ -1,11 +1,11 @@
-import { use, useMemo, type ComponentType, type ReactElement, type SVGProps } from 'react'
+import { type ComponentType, type ReactElement, type SVGProps, use, useMemo } from 'react'
 
 import { CircleInfo, ShieldCheck, ShieldExclamation, SquareExclamation } from '@gravity-ui/icons'
 import { cn } from 'cn'
 import { Text } from 'react-aria-components/Text'
 import {
-  UNSTABLE_Toast as ToastPrimitive,
   UNSTABLE_ToastContent as ToastContentPrimitive,
+  UNSTABLE_Toast as ToastPrimitive,
   UNSTABLE_ToastRegion as ToastRegionPrimitive,
   UNSTABLE_ToastStateContext as ToastStateContext,
 } from 'react-aria-components/Toast'
@@ -37,88 +37,6 @@ const icons: Record<ToastVariant, ComponentType<SVGProps<SVGSVGElement>>> = {
   default: CircleInfo,
   success: ShieldCheck,
   warning: ShieldExclamation,
-}
-
-/**
- * Область уведомлений: показывает уведомления очереди у края экрана поверх страницы (портал в `body`) и сама исчезает,
- * когда их нет. Это область-ориентир, которую React Aria называет числом уведомлений на языке локали («2 уведомления.»;
- * своё имя — `aria-label`): клавиша F6 переводит в неё фокус из любого места страницы. Shift+F6 идёт по ориентирам
- * React Aria в обратном порядке, а других в библиотеке нет, поэтому из области он фокус не возвращает. Указатель или
- * фокус, пришедший в область, останавливает тайм-ауты показанных уведомлений, но уведомление, появившееся после этого,
- * запускает свой. Без `children` уведомление собирается из содержимого очереди; функция `children` собирает своё из
- * частей `Toast`. Направление текста область берёт из локали (`I18nProvider` React Aria), а не из `dir`. Принимает
- * `className` (объединяется со стилем через `cn`), `style`, атрибут имени `aria-label` и глобальные атрибуты React Aria
- * элемента `div`, кроме `dir` (`data-*`, `hidden`, `inert`, `lang`, `translate`, обработчики мыши, указателя, касания,
- * прокрутки и анимаций).
- *
- * Появление и исчезновение уведомлений анимируются через View Transitions там, где браузер их поддерживает. Переход в
- * документе идёт один, поэтому уведомление, показанное во время перехода приложения (навигации с View Transition),
- * обрывает его анимацию (показывайте его после перехода), а элементы приложения со своим `view-transition-name` на
- * время анимации уведомления (350 мс) заменяются снимком поверх страницы.
- *
- * - Ставьте одну область на очередь — в корне приложения: уведомления функции `toast` появятся в ней.
- * - Уведомление — для коротких сообщений о результате действия или событии, без ответа на которые работу можно
- *   продолжить.
- *
- * Для сообщения, без ответа на которое нельзя продолжить, используйте `Modal`.
- *
- * ```tsx
- * import { toast, ToastRegion } from 'ui-kit'
- *
- * // В корне приложения:
- * <ToastRegion />
- *
- * // В обработчике действия:
- * toast.success('Перевод отправлен', { description: 'Деньги зачислены на карту' })
- * ```
- *
- * @summary Область у края экрана, где показываются уведомления очереди
- */
-export function ToastRegion({
-  children,
-  className,
-  placement = 'bottom',
-  queue = toastQueue,
-  ...props
-}: ToastRegionProps): ReactElement {
-  return (
-    <ToastPlacementContext value={placement}>
-      {/* Столбец уведомлений через 12px шириной 460px, как в макете, а на экране уже — на всю ширину с
-          отступами 16px. Область не принимает указатель (уведомления принимают): промежутки между ними не перекрывают
-          страницу. z-index — как у оверлеев (100000). Кольцо фокуса — когда фокус в области по F6. */}
-      <ToastRegionPrimitive
-        className={cn(
-          'tw:pointer-events-none tw:fixed tw:z-100000 tw:flex tw:w-115 tw:max-w-[calc(100%-2rem)] tw:gap-3 tw:rounded-3xl tw:focus-visible:ring-2 tw:focus-visible:ring-focus-ring tw:focus-visible:ring-offset-2 tw:focus-visible:ring-offset-background tw:focus-visible:outline-hidden',
-          regionPlacements[placement],
-          className,
-        )}
-        queue={queue}
-        {...props}
-      >
-        {children ??
-          (({ toast }): ReactElement => {
-            const { actionProps, description, indicator, title } = toast.content
-
-            return (
-              <Toast toast={toast}>
-                {indicator !== null && indicator !== false && indicator !== '' && (
-                  <ToastIndicator>{indicator}</ToastIndicator>
-                )}
-                <ToastContent>
-                  <ToastTitle>{title}</ToastTitle>
-                  {/* Пустое описание ('', null) не выводится, как пустые сообщения полей: иначе уведомление */}
-                  {/* ссылалось бы на пустой элемент и стояло бы, как с описанием. */}
-                  {Boolean(description) && <ToastDescription>{description}</ToastDescription>}
-                </ToastContent>
-                {/* Кнопка без подписи осталась бы без доступного имени, поэтому её нет. */}
-                {actionProps?.children ? <ToastActionButton {...actionProps} /> : null}
-                <ToastCloseButton />
-              </Toast>
-            )
-          })}
-      </ToastRegionPrimitive>
-    </ToastPlacementContext>
-  )
 }
 
 /**
@@ -280,6 +198,88 @@ export function ToastIndicator({ children, className, ...props }: ToastIndicator
     >
       {children ?? <Icon />}
     </div>
+  )
+}
+
+/**
+ * Область уведомлений: показывает уведомления очереди у края экрана поверх страницы (портал в `body`) и сама исчезает,
+ * когда их нет. Это область-ориентир, которую React Aria называет числом уведомлений на языке локали («2 уведомления.»;
+ * своё имя — `aria-label`): клавиша F6 переводит в неё фокус из любого места страницы. Shift+F6 идёт по ориентирам
+ * React Aria в обратном порядке, а других в библиотеке нет, поэтому из области он фокус не возвращает. Указатель или
+ * фокус, пришедший в область, останавливает тайм-ауты показанных уведомлений, но уведомление, появившееся после этого,
+ * запускает свой. Без `children` уведомление собирается из содержимого очереди; функция `children` собирает своё из
+ * частей `Toast`. Направление текста область берёт из локали (`I18nProvider` React Aria), а не из `dir`. Принимает
+ * `className` (объединяется со стилем через `cn`), `style`, атрибут имени `aria-label` и глобальные атрибуты React Aria
+ * элемента `div`, кроме `dir` (`data-*`, `hidden`, `inert`, `lang`, `translate`, обработчики мыши, указателя, касания,
+ * прокрутки и анимаций).
+ *
+ * Появление и исчезновение уведомлений анимируются через View Transitions там, где браузер их поддерживает. Переход в
+ * документе идёт один, поэтому уведомление, показанное во время перехода приложения (навигации с View Transition),
+ * обрывает его анимацию (показывайте его после перехода), а элементы приложения со своим `view-transition-name` на
+ * время анимации уведомления (350 мс) заменяются снимком поверх страницы.
+ *
+ * - Ставьте одну область на очередь — в корне приложения: уведомления функции `toast` появятся в ней.
+ * - Уведомление — для коротких сообщений о результате действия или событии, без ответа на которые работу можно
+ *   продолжить.
+ *
+ * Для сообщения, без ответа на которое нельзя продолжить, используйте `Modal`.
+ *
+ * ```tsx
+ * import { toast, ToastRegion } from 'ui-kit'
+ *
+ * // В корне приложения:
+ * <ToastRegion />
+ *
+ * // В обработчике действия:
+ * toast.success('Перевод отправлен', { description: 'Деньги зачислены на карту' })
+ * ```
+ *
+ * @summary Область у края экрана, где показываются уведомления очереди
+ */
+export function ToastRegion({
+  children,
+  className,
+  placement = 'bottom',
+  queue = toastQueue,
+  ...props
+}: ToastRegionProps): ReactElement {
+  return (
+    <ToastPlacementContext value={placement}>
+      {/* Столбец уведомлений через 12px шириной 460px, как в макете, а на экране уже — на всю ширину с
+          отступами 16px. Область не принимает указатель (уведомления принимают): промежутки между ними не перекрывают
+          страницу. z-index — как у оверлеев (100000). Кольцо фокуса — когда фокус в области по F6. */}
+      <ToastRegionPrimitive
+        className={cn(
+          'tw:pointer-events-none tw:fixed tw:z-100000 tw:flex tw:w-115 tw:max-w-[calc(100%-2rem)] tw:gap-3 tw:rounded-3xl tw:focus-visible:ring-2 tw:focus-visible:ring-focus-ring tw:focus-visible:ring-offset-2 tw:focus-visible:ring-offset-background tw:focus-visible:outline-hidden',
+          regionPlacements[placement],
+          className,
+        )}
+        queue={queue}
+        {...props}
+      >
+        {children ??
+          (({ toast }): ReactElement => {
+            const { actionProps, description, indicator, title } = toast.content
+
+            return (
+              <Toast toast={toast}>
+                {indicator !== null && indicator !== false && indicator !== '' && (
+                  <ToastIndicator>{indicator}</ToastIndicator>
+                )}
+                <ToastContent>
+                  <ToastTitle>{title}</ToastTitle>
+                  {/* Пустое описание ('', null) не выводится, как пустые сообщения полей: иначе уведомление */}
+                  {/* ссылалось бы на пустой элемент и стояло бы, как с описанием. */}
+                  {Boolean(description) && <ToastDescription>{description}</ToastDescription>}
+                </ToastContent>
+                {/* Кнопка без подписи осталась бы без доступного имени, поэтому её нет. */}
+                {actionProps?.children ? <ToastActionButton {...actionProps} /> : null}
+                <ToastCloseButton />
+              </Toast>
+            )
+          })}
+      </ToastRegionPrimitive>
+    </ToastPlacementContext>
   )
 }
 

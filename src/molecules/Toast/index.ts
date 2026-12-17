@@ -1,3 +1,4 @@
+export { toast, ToastQueue } from './Toast.queue.ts'
 export {
   Toast,
   ToastActionButton,
@@ -8,7 +9,6 @@ export {
   ToastRegion,
   ToastTitle,
 } from './Toast.tsx'
-export { toast, ToastQueue } from './Toast.queue.ts'
 export type {
   ToastActionButtonProps,
   ToastCloseButtonProps,

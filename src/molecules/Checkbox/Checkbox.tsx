@@ -1,4 +1,4 @@
-import { use, useId, useImperativeHandle, useLayoutEffect, useRef, type ReactElement } from 'react'
+import { type ReactElement, use, useId, useImperativeHandle, useLayoutEffect, useRef } from 'react'
 
 import { Check, Minus } from '@gravity-ui/icons'
 import { cn } from 'cn'

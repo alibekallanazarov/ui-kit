@@ -1,4 +1,4 @@
-import { useActionState, type ReactElement } from 'react'
+import { type ReactElement, useActionState } from 'react'
 
 import { AuthTemplate } from '~/templates/AuthTemplate/index.ts'
 

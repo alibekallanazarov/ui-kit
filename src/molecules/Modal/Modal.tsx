@@ -1,4 +1,4 @@
-import { use, type ReactElement } from 'react'
+import { type ReactElement, use } from 'react'
 
 import { cn } from 'cn'
 import { Dialog, DialogTrigger, OverlayTriggerStateContext } from 'react-aria-components/Dialog'
@@ -30,41 +30,6 @@ import type {
   ModalProps,
   ModalTriggerProps,
 } from './Modal.types.ts'
-
-/**
- * Открытие модального окна кнопкой: первый дочерний элемент — кнопка (`Button`), второй — `Modal`. Нажатие кнопки
- * открывает окно, после закрытия фокус возвращается на неё; кнопка получает `aria-expanded` и, пока окно открыто,
- * `aria-controls`. Заблокированная кнопка и кнопка в состоянии загрузки (`disabled` и `pending` у `Button`) окно не
- * открывают — ни указателем, ни с клавиатуры. Без `open` окно управляет состоянием само; `onOpenChange` и `open` —
- * чтобы управлять им из приложения. Своего DOM-элемента не рендерит.
- *
- * Для окна, которое открывает не кнопка, а событие (истёк сеанс, пришёл ответ сервера), используйте `Modal` с `open`
- * без `ModalTrigger`.
- *
- * @summary Открытие Modal кнопкой с возвратом фокуса на неё после закрытия
- */
-export function ModalTrigger({
-  children: [trigger, modal],
-  defaultOpen,
-  onOpenChange,
-  open,
-}: ModalTriggerProps): ReactElement {
-  // Нажатие Pressable (usePress React Aria) смотрит только на isDisabled: aria-disabled кнопки в состоянии загрузки
-  // (pending у Button) его не останавливает, и Enter или пробел открывали бы окно. Заблокированную кнопку (disabled)
-  // Pressable тоже должен знать: иначе в режиме разработки он предупреждает, что элемент не получает фокус.
-  const triggerDisabled =
-    ('disabled' in trigger.props && trigger.props.disabled === true) ||
-    ('pending' in trigger.props && trigger.props.pending === true)
-
-  return (
-    // DialogTrigger React Aria передаёт кнопке свойства нажатия через контекст, а Pressable — нативному элементу:
-    // Button библиотеки — обычный button, а не кнопка React Aria.
-    <DialogTrigger defaultOpen={defaultOpen} isOpen={open} onOpenChange={onOpenChange}>
-      <Pressable isDisabled={triggerDisabled}>{trigger}</Pressable>
-      {modal}
-    </DialogTrigger>
-  )
-}
 
 /**
  * Модальное окно: прерывает работу на странице ради решения или короткой задачи — подтвердить перевод, удалить шаблон,
@@ -168,82 +133,6 @@ export function Modal({
 }
 
 /**
- * Кнопка закрытия окна: `CloseButton` в правом верхнем углу (16px сверху, 10px от края, как в макете). Закрывает окно и
- * вызывает `onClick`. Ставьте её первой в `Modal`: тогда она первая и по Tab. Принимает `className` (объединяется со
- * стилем через `cn`) и остальные атрибуты элемента `button`, кроме `children` и `type`; `aria-label` обязателен.
- *
- * @summary Кнопка-крестик в углу окна, которая его закрывает
- */
-export function ModalCloseButton({ className, onClick, ...props }: ModalCloseButtonProps): ReactElement {
-  const state = use(OverlayTriggerStateContext)
-
-  return (
-    <CloseButton
-      className={cn('tw:absolute tw:inset-e-2.5 tw:top-4', className)}
-      onClick={(event) => {
-        onClick?.(event)
-        state?.close()
-      }}
-      {...props}
-    />
-  )
-}
-
-/**
- * Шапка окна: о чём оно — иконка `ModalIcon` и заголовок `ModalHeading` в столбец через 12px. Выравнивание задаёт
- * `align`; при `start` справа оставлено место под `ModalCloseButton`. Принимает `className` (объединяется со стилем
- * через `cn`) и остальные атрибуты элемента `div`.
- *
- * @summary Шапка окна с иконкой и заголовком по левому краю или по центру
- */
-export function ModalHeader({ align = 'start', className, ref, ...props }: ModalHeaderProps): ReactElement {
-  return (
-    // data-slot — для отступов между частями (ModalBody, ModalFooter), data-align — для выравнивания ModalBody.
-    <div
-      className={cn('tw:flex tw:flex-col tw:gap-3', headerAligns[align], className)}
-      data-align={align}
-      data-slot="modal-header"
-      ref={ref}
-      {...props}
-    />
-  )
-}
-
-/**
- * Иконка окна: круг 40px с иконкой 16px, цвет которого говорит о смысле окна — успех, предупреждение, удаление. Ставьте
- * её в `ModalHeader` перед `ModalHeading`. Оформление: скрыта от скринридеров, смысл передаёт заголовок. Принимает
- * `className` (объединяется со стилем через `cn`) и остальные атрибуты элемента `span`, кроме `aria-label` и
- * `aria-labelledby`.
- *
- * @summary Иконка 40px в шапке окна в 5 цветах
- */
-export function ModalIcon({ className, color = 'default', ...props }: ModalIconProps): ReactElement {
-  // Avatar 40px, как в макете: нейтральная иконка — на серой подложке default, цветная — на бледной подложке своего
-  // цвета. Без имени (aria-label, aria-labelledby; их тип пропсов не принимает) Avatar скрыт от скринридеров.
-  return (
-    <Avatar
-      className={cn('tw:size-10', className)}
-      color={color}
-      variant={color === 'default' ? 'default' : 'soft'}
-      {...props}
-    />
-  )
-}
-
-/**
- * Заголовок окна: задача или вопрос одной короткой фразой («Удалить шаблон?»). Стиль Body base medium, как в макете, на
- * элементе `h2`; по нему скринридер называет окно (`aria-labelledby`). Ставьте его в `ModalHeader`. Принимает
- * `className` (объединяется со стилем через `cn`) и остальные атрибуты элемента `h2`.
- *
- * @summary Заголовок h2 окна, который называет его для скринридеров
- */
-export function ModalHeading({ className, ...props }: ModalHeadingProps): ReactElement {
-  // slot="title": Dialog React Aria даёт заголовку id, уровень 2 и связывает с ним окно. Цвет — foreground-overlay
-  // окна, по наследованию.
-  return <Heading className={cn('tw:text-base/7 tw:font-medium', className)} slot="title" {...props} />
-}
-
-/**
  * Тело окна: пояснение к заголовку и содержимое задачи — абзацы текста, поля формы — в столбец через 12px. Текст — Body
  * sm приглушённым цветом, как в макете; после шапки с `align="center"` — по центру. При `scroll="inside"` у `Modal`
  * длинное тело прокручивается, а шапка и подвал остаются на месте. Принимает `className` (объединяется со стилем через
@@ -273,6 +162,28 @@ export function ModalBody({ className, ref, ...props }: ModalBodyProps): ReactEl
 }
 
 /**
+ * Кнопка закрытия окна: `CloseButton` в правом верхнем углу (16px сверху, 10px от края, как в макете). Закрывает окно и
+ * вызывает `onClick`. Ставьте её первой в `Modal`: тогда она первая и по Tab. Принимает `className` (объединяется со
+ * стилем через `cn`) и остальные атрибуты элемента `button`, кроме `children` и `type`; `aria-label` обязателен.
+ *
+ * @summary Кнопка-крестик в углу окна, которая его закрывает
+ */
+export function ModalCloseButton({ className, onClick, ...props }: ModalCloseButtonProps): ReactElement {
+  const state = use(OverlayTriggerStateContext)
+
+  return (
+    <CloseButton
+      className={cn('tw:absolute tw:inset-e-2.5 tw:top-4', className)}
+      onClick={(event) => {
+        onClick?.(event)
+        state?.close()
+      }}
+      {...props}
+    />
+  )
+}
+
+/**
  * Подвал окна: кнопки, которые решают его задачу, — второстепенная (`Button` варианта `tertiary`, «Отмена») и главная
  * (`primary`). Ставьте их в этом порядке: в строке главная справа, в столбце сверху. Расположение задаёт `orientation`.
  * Принимает `className` (объединяется со стилем через `cn`) и остальные атрибуты элемента `div`.
@@ -294,5 +205,94 @@ export function ModalFooter({ className, orientation = 'horizontal', ref, ...pro
       ref={ref}
       {...props}
     />
+  )
+}
+
+/**
+ * Шапка окна: о чём оно — иконка `ModalIcon` и заголовок `ModalHeading` в столбец через 12px. Выравнивание задаёт
+ * `align`; при `start` справа оставлено место под `ModalCloseButton`. Принимает `className` (объединяется со стилем
+ * через `cn`) и остальные атрибуты элемента `div`.
+ *
+ * @summary Шапка окна с иконкой и заголовком по левому краю или по центру
+ */
+export function ModalHeader({ align = 'start', className, ref, ...props }: ModalHeaderProps): ReactElement {
+  return (
+    // data-slot — для отступов между частями (ModalBody, ModalFooter), data-align — для выравнивания ModalBody.
+    <div
+      className={cn('tw:flex tw:flex-col tw:gap-3', headerAligns[align], className)}
+      data-align={align}
+      data-slot="modal-header"
+      ref={ref}
+      {...props}
+    />
+  )
+}
+
+/**
+ * Заголовок окна: задача или вопрос одной короткой фразой («Удалить шаблон?»). Стиль Body base medium, как в макете, на
+ * элементе `h2`; по нему скринридер называет окно (`aria-labelledby`). Ставьте его в `ModalHeader`. Принимает
+ * `className` (объединяется со стилем через `cn`) и остальные атрибуты элемента `h2`.
+ *
+ * @summary Заголовок h2 окна, который называет его для скринридеров
+ */
+export function ModalHeading({ className, ...props }: ModalHeadingProps): ReactElement {
+  // slot="title": Dialog React Aria даёт заголовку id, уровень 2 и связывает с ним окно. Цвет — foreground-overlay
+  // окна, по наследованию.
+  return <Heading className={cn('tw:text-base/7 tw:font-medium', className)} slot="title" {...props} />
+}
+
+/**
+ * Иконка окна: круг 40px с иконкой 16px, цвет которого говорит о смысле окна — успех, предупреждение, удаление. Ставьте
+ * её в `ModalHeader` перед `ModalHeading`. Оформление: скрыта от скринридеров, смысл передаёт заголовок. Принимает
+ * `className` (объединяется со стилем через `cn`) и остальные атрибуты элемента `span`, кроме `aria-label` и
+ * `aria-labelledby`.
+ *
+ * @summary Иконка 40px в шапке окна в 5 цветах
+ */
+export function ModalIcon({ className, color = 'default', ...props }: ModalIconProps): ReactElement {
+  // Avatar 40px, как в макете: нейтральная иконка — на серой подложке default, цветная — на бледной подложке своего
+  // цвета. Без имени (aria-label, aria-labelledby; их тип пропсов не принимает) Avatar скрыт от скринридеров.
+  return (
+    <Avatar
+      className={cn('tw:size-10', className)}
+      color={color}
+      variant={color === 'default' ? 'default' : 'soft'}
+      {...props}
+    />
+  )
+}
+
+/**
+ * Открытие модального окна кнопкой: первый дочерний элемент — кнопка (`Button`), второй — `Modal`. Нажатие кнопки
+ * открывает окно, после закрытия фокус возвращается на неё; кнопка получает `aria-expanded` и, пока окно открыто,
+ * `aria-controls`. Заблокированная кнопка и кнопка в состоянии загрузки (`disabled` и `pending` у `Button`) окно не
+ * открывают — ни указателем, ни с клавиатуры. Без `open` окно управляет состоянием само; `onOpenChange` и `open` —
+ * чтобы управлять им из приложения. Своего DOM-элемента не рендерит.
+ *
+ * Для окна, которое открывает не кнопка, а событие (истёк сеанс, пришёл ответ сервера), используйте `Modal` с `open`
+ * без `ModalTrigger`.
+ *
+ * @summary Открытие Modal кнопкой с возвратом фокуса на неё после закрытия
+ */
+export function ModalTrigger({
+  children: [trigger, modal],
+  defaultOpen,
+  onOpenChange,
+  open,
+}: ModalTriggerProps): ReactElement {
+  // Нажатие Pressable (usePress React Aria) смотрит только на isDisabled: aria-disabled кнопки в состоянии загрузки
+  // (pending у Button) его не останавливает, и Enter или пробел открывали бы окно. Заблокированную кнопку (disabled)
+  // Pressable тоже должен знать: иначе в режиме разработки он предупреждает, что элемент не получает фокус.
+  const triggerDisabled =
+    ('disabled' in trigger.props && trigger.props.disabled === true) ||
+    ('pending' in trigger.props && trigger.props.pending === true)
+
+  return (
+    // DialogTrigger React Aria передаёт кнопке свойства нажатия через контекст, а Pressable — нативному элементу:
+    // Button библиотеки — обычный button, а не кнопка React Aria.
+    <DialogTrigger defaultOpen={defaultOpen} isOpen={open} onOpenChange={onOpenChange}>
+      <Pressable isDisabled={triggerDisabled}>{trigger}</Pressable>
+      {modal}
+    </DialogTrigger>
   )
 }

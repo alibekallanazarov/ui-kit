@@ -1,4 +1,4 @@
-import { use, type ReactElement } from 'react'
+import { type ReactElement, use } from 'react'
 
 import { cn } from 'cn'
 
@@ -62,73 +62,15 @@ export function Card({
 }
 
 /**
- * Картинка карточки: размер и место задаёт раскладка `Card` (`basic` — 56px над шапкой; `side` — 116px слева, в узкой
- * карточке меньше, до 56px; `item` — над подвалом; `full` — фон всей карточки); картинка заполняет их с обрезкой
- * (`object-cover`). Ставьте её первым дочерним элементом `Card`. Принимает `className` (объединяется со стилем через
- * `cn`) и остальные атрибуты элемента `img`.
+ * Кнопка закрытия карточки: `CloseButton` в правом верхнем углу (16px сверху, 10px от края, как в макете), над фоновой
+ * картинкой. Для карточек, которые пользователь может скрыть: предложение, подсказка, уведомление. Скрывает карточку
+ * потребитель в `onClick`. Принимает `className` (объединяется со стилем через `cn`) и остальные атрибуты элемента
+ * `button`, кроме `children` и `type`; `aria-label` обязателен.
  *
- * - В раскладке `full` текст карточки лежит на картинке и берёт цвет из темы: тёмный в светлой, светлый в тёмной.
- *   Передавайте в `src` картинку под текущую тему, иначе текст сольётся с ней.
- *
- * Для иконки используйте `svg` первым дочерним элементом `Card` в раскладке `basic`: карточка задаёт ей размер 24px.
- *
- * @summary Картинка карточки, размер и место которой задаёт раскладка
+ * @summary Кнопка-крестик в углу карточки, которая её скрывает
  */
-export function CardImage({ alt, className, ref, ...props }: CardImageProps): ReactElement {
-  const layout = use(CardLayoutContext)
-
-  return <img alt={alt} className={cn('tw:shrink-0 tw:object-cover', images[layout], className)} ref={ref} {...props} />
-}
-
-/**
- * Шапка карточки: вводит её содержимое — надзаголовок, заголовок `CardTitle` и описание `CardDescription` в столбец.
- * Надзаголовок (категория, метка «Новое») — `Text` размера `xs` среднего начертания перед заголовком, вплотную к нему;
- * описание отделено от заголовка отступом 16px. Справа оставлено место под `CardCloseButton`. В раскладке `full` шапка
- * занимает высоту над подвалом. Принимает `className` (объединяется со стилем через `cn`) и остальные атрибуты элемента
- * `div`.
- *
- * @summary Шапка карточки с надзаголовком, заголовком и описанием
- */
-export function CardHeader({ className, ref, ...props }: CardHeaderProps): ReactElement {
-  const layout = use(CardLayoutContext)
-
-  return (
-    // Отступы — по шапке макета: надзаголовок и заголовок вплотную, следующий за заголовком элемент — через 16px;
-    // справа 24px под кнопку закрытия.
-    <div
-      className={cn(
-        'tw:flex tw:flex-col tw:pe-6 tw:[&>:is(h2,h3,h4,h5,h6)+*]:mt-4',
-        layout === 'full' && 'tw:flex-1',
-        className,
-      )}
-      ref={ref}
-      {...props}
-    />
-  )
-}
-
-/**
- * Заголовок карточки: о чём она, одной короткой фразой. Стиль Body sm medium, как в макете, на элементе `h2`–`h6`.
- * Ставьте его в `CardHeader`. Принимает `className` (объединяется со стилем через `cn`) и остальные атрибуты элемента
- * `h2`–`h6`.
- *
- * Для заголовков разделов и экранов используйте `Heading`.
- *
- * @summary Заголовок карточки со стилем Body sm medium
- */
-export function CardTitle({ as: Tag = 'h3', className, ref, ...props }: CardTitleProps): ReactElement {
-  return <Tag className={cn('tw:text-sm/6 tw:font-medium', className)} ref={ref} {...props} />
-}
-
-/**
- * Описание карточки: подробность к заголовку в шапке или второстепенная строка в подвале — срок, количество, автор.
- * Стиль Body xs приглушённым цветом, как в макете. По умолчанию абзац `p`. Принимает `className` (объединяется со
- * стилем через `cn`) и остальные атрибуты элемента `div`, `p` или `span`.
- *
- * @summary Приглушённый текст Body xs в шапке или подвале карточки
- */
-export function CardDescription({ className, ...props }: CardDescriptionProps): ReactElement {
-  return <Text className={cn('tw:text-foreground-muted', className)} size="xs" {...props} />
+export function CardCloseButton({ className, ...props }: CardCloseButtonProps): ReactElement {
+  return <CloseButton className={cn('tw:absolute tw:inset-e-2.5 tw:top-4', className)} {...props} />
 }
 
 /**
@@ -147,6 +89,17 @@ export function CardContent({ className, ref, ...props }: CardContentProps): Rea
       {...props}
     />
   )
+}
+
+/**
+ * Описание карточки: подробность к заголовку в шапке или второстепенная строка в подвале — срок, количество, автор.
+ * Стиль Body xs приглушённым цветом, как в макете. По умолчанию абзац `p`. Принимает `className` (объединяется со
+ * стилем через `cn`) и остальные атрибуты элемента `div`, `p` или `span`.
+ *
+ * @summary Приглушённый текст Body xs в шапке или подвале карточки
+ */
+export function CardDescription({ className, ...props }: CardDescriptionProps): ReactElement {
+  return <Text className={cn('tw:text-foreground-muted', className)} size="xs" {...props} />
 }
 
 /**
@@ -180,13 +133,60 @@ export function CardFooter({ className, ref, ...props }: CardFooterProps): React
 }
 
 /**
- * Кнопка закрытия карточки: `CloseButton` в правом верхнем углу (16px сверху, 10px от края, как в макете), над фоновой
- * картинкой. Для карточек, которые пользователь может скрыть: предложение, подсказка, уведомление. Скрывает карточку
- * потребитель в `onClick`. Принимает `className` (объединяется со стилем через `cn`) и остальные атрибуты элемента
- * `button`, кроме `children` и `type`; `aria-label` обязателен.
+ * Шапка карточки: вводит её содержимое — надзаголовок, заголовок `CardTitle` и описание `CardDescription` в столбец.
+ * Надзаголовок (категория, метка «Новое») — `Text` размера `xs` среднего начертания перед заголовком, вплотную к нему;
+ * описание отделено от заголовка отступом 16px. Справа оставлено место под `CardCloseButton`. В раскладке `full` шапка
+ * занимает высоту над подвалом. Принимает `className` (объединяется со стилем через `cn`) и остальные атрибуты элемента
+ * `div`.
  *
- * @summary Кнопка-крестик в углу карточки, которая её скрывает
+ * @summary Шапка карточки с надзаголовком, заголовком и описанием
  */
-export function CardCloseButton({ className, ...props }: CardCloseButtonProps): ReactElement {
-  return <CloseButton className={cn('tw:absolute tw:inset-e-2.5 tw:top-4', className)} {...props} />
+export function CardHeader({ className, ref, ...props }: CardHeaderProps): ReactElement {
+  const layout = use(CardLayoutContext)
+
+  return (
+    // Отступы — по шапке макета: надзаголовок и заголовок вплотную, следующий за заголовком элемент — через 16px;
+    // справа 24px под кнопку закрытия.
+    <div
+      className={cn(
+        'tw:flex tw:flex-col tw:pe-6 tw:[&>:is(h2,h3,h4,h5,h6)+*]:mt-4',
+        layout === 'full' && 'tw:flex-1',
+        className,
+      )}
+      ref={ref}
+      {...props}
+    />
+  )
+}
+
+/**
+ * Картинка карточки: размер и место задаёт раскладка `Card` (`basic` — 56px над шапкой; `side` — 116px слева, в узкой
+ * карточке меньше, до 56px; `item` — над подвалом; `full` — фон всей карточки); картинка заполняет их с обрезкой
+ * (`object-cover`). Ставьте её первым дочерним элементом `Card`. Принимает `className` (объединяется со стилем через
+ * `cn`) и остальные атрибуты элемента `img`.
+ *
+ * - В раскладке `full` текст карточки лежит на картинке и берёт цвет из темы: тёмный в светлой, светлый в тёмной.
+ *   Передавайте в `src` картинку под текущую тему, иначе текст сольётся с ней.
+ *
+ * Для иконки используйте `svg` первым дочерним элементом `Card` в раскладке `basic`: карточка задаёт ей размер 24px.
+ *
+ * @summary Картинка карточки, размер и место которой задаёт раскладка
+ */
+export function CardImage({ alt, className, ref, ...props }: CardImageProps): ReactElement {
+  const layout = use(CardLayoutContext)
+
+  return <img alt={alt} className={cn('tw:shrink-0 tw:object-cover', images[layout], className)} ref={ref} {...props} />
+}
+
+/**
+ * Заголовок карточки: о чём она, одной короткой фразой. Стиль Body sm medium, как в макете, на элементе `h2`–`h6`.
+ * Ставьте его в `CardHeader`. Принимает `className` (объединяется со стилем через `cn`) и остальные атрибуты элемента
+ * `h2`–`h6`.
+ *
+ * Для заголовков разделов и экранов используйте `Heading`.
+ *
+ * @summary Заголовок карточки со стилем Body sm medium
+ */
+export function CardTitle({ as: Tag = 'h3', className, ref, ...props }: CardTitleProps): ReactElement {
+  return <Tag className={cn('tw:text-sm/6 tw:font-medium', className)} ref={ref} {...props} />
 }

@@ -1,4 +1,4 @@
-import { use, type ReactElement } from 'react'
+import { type ReactElement, use } from 'react'
 
 import { cn } from 'cn'
 
@@ -65,35 +65,6 @@ export function InputGroup({
 }
 
 /**
- * Префикс группы поля: содержимое перед полем — иконка (элемент `svg`, размер 16px задаёт префикс), протокол
- * `https://`, код страны, символ валюты. Ставьте его первым дочерним элементом `InputGroup`. Принимает `className`
- * (объединяется со стилем через `cn`) и остальные атрибуты элемента `div`.
- *
- * @summary Иконка или текст перед полем в InputGroup
- */
-export function InputGroupPrefix({ className, color = 'mute', ref, ...props }: InputGroupPrefixProps): ReactElement {
-  const separated = use(InputGroupSeparatedContext)
-
-  return (
-    // Отступ 12px со стороны поля и линия — только в группе separated, как в макете. Без линии отступ макета вместе с
-    // промежутком группы давал 14px пустоты, и код страны или единица читались отдельно от значения. Поэтому там текст
-    // аффикса стоит в 4px от текста поля (промежуток группы — примерно ширина пробела, «+998 90 12» читается одной
-    // строкой), а иконке, в том числе спиннеру, добавлено ещё 4px: вплотную к тексту она теснится.
-    <div
-      className={cn(
-        affixClassName,
-        affixColors[color],
-        'tw:ps-3',
-        separated ? ['tw:border-e tw:pe-3', affixDividerColor] : 'tw:has-[>svg]:pe-1',
-        className,
-      )}
-      ref={ref}
-      {...props}
-    />
-  )
-}
-
-/**
  * Поле группы: однострочный текст, как у `Input`, но без своей рамки и фона — их рисует `InputGroup`. Отступ 12px у
  * края группы, а со стороны префикса и суффикса — промежуток группы; `aria-invalid` и `disabled` меняют вид всей
  * группы. В `TextField` получает его атрибуты поля и `ref`: свои пропсы их перекрывают, кроме `id` (его задаёт
@@ -143,6 +114,35 @@ export function InputGroupInput(ownProps: InputGroupInputProps): ReactElement {
       id={fieldId}
       ref={ref}
       type={type}
+      {...props}
+    />
+  )
+}
+
+/**
+ * Префикс группы поля: содержимое перед полем — иконка (элемент `svg`, размер 16px задаёт префикс), протокол
+ * `https://`, код страны, символ валюты. Ставьте его первым дочерним элементом `InputGroup`. Принимает `className`
+ * (объединяется со стилем через `cn`) и остальные атрибуты элемента `div`.
+ *
+ * @summary Иконка или текст перед полем в InputGroup
+ */
+export function InputGroupPrefix({ className, color = 'mute', ref, ...props }: InputGroupPrefixProps): ReactElement {
+  const separated = use(InputGroupSeparatedContext)
+
+  return (
+    // Отступ 12px со стороны поля и линия — только в группе separated, как в макете. Без линии отступ макета вместе с
+    // промежутком группы давал 14px пустоты, и код страны или единица читались отдельно от значения. Поэтому там текст
+    // аффикса стоит в 4px от текста поля (промежуток группы — примерно ширина пробела, «+998 90 12» читается одной
+    // строкой), а иконке, в том числе спиннеру, добавлено ещё 4px: вплотную к тексту она теснится.
+    <div
+      className={cn(
+        affixClassName,
+        affixColors[color],
+        'tw:ps-3',
+        separated ? ['tw:border-e tw:pe-3', affixDividerColor] : 'tw:has-[>svg]:pe-1',
+        className,
+      )}
+      ref={ref}
       {...props}
     />
   )

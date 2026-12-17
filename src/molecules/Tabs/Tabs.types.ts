@@ -2,13 +2,6 @@ import type { HTMLAttributes, ReactNode, Ref } from 'react'
 
 import type { Key } from 'react-aria-components'
 
-// Типы атрибутов React Aria (components.md) — через import(), а не import type: генератор манифеста Storybook 10.6.9
-// разрешает импорты как модули JS, у @react-types/shared модуля нет (только типы), и разбор файла падает с «Cannot find
-// module» — компонент остался бы в манифесте без пропсов.
-type AriaLabelingProps = import('@react-types/shared').AriaLabelingProps
-type DOMProps = import('@react-types/shared').DOMProps
-type GlobalDOMAttributes<T> = import('@react-types/shared').GlobalDOMAttributes<T>
-
 export interface TabListProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Имя списка вкладок для скринридера: о чём переключаются вкладки («Период выписки»). Обязательно, если над списком
@@ -22,7 +15,6 @@ export interface TabListProps extends HTMLAttributes<HTMLDivElement> {
   /** Ссылка на DOM-элемент плашки списка (обёртка элемента с ролью `tablist` и кнопок прокрутки). */
   ref?: Ref<HTMLDivElement>
 }
-
 /** Пропсы внутреннего шеврона прокрутки списка вкладок `TabListScrollButton`. */
 export interface TabListScrollButtonProps {
   /** Положение и поворот шеврона. */
@@ -30,7 +22,6 @@ export interface TabListScrollButtonProps {
   /** Прокручивает список. */
   onPress: () => void
 }
-
 // Атрибуты — те, что TabPanel React Aria передаёт элементу, а не все атрибуты div: остальные он отбрасывает.
 export interface TabPanelProps
   extends GlobalDOMAttributes<HTMLDivElement>, Pick<HTMLAttributes<HTMLDivElement>, 'className' | 'style'> {
@@ -132,3 +123,12 @@ export interface TabsProps
 }
 
 export type TabsVariant = 'primary' | 'secondary'
+
+// Типы атрибутов React Aria (components.md) — через import(), а не import type: генератор манифеста Storybook 10.6.9
+// разрешает импорты как модули JS, у @react-types/shared модуля нет (только типы), и разбор файла падает с «Cannot find
+// module» — компонент остался бы в манифесте без пропсов.
+type AriaLabelingProps = import('@react-types/shared').AriaLabelingProps
+
+type DOMProps = import('@react-types/shared').DOMProps
+
+type GlobalDOMAttributes<T> = import('@react-types/shared').GlobalDOMAttributes<T>

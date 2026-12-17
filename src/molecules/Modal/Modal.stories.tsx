@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react'
+import { type ReactElement, useState } from 'react'
 
 import { ArrowRightArrowLeft, Check, FileText, TrashBin, TriangleExclamation } from '@gravity-ui/icons'
 import type { Meta, StoryObj } from '@storybook/react-vite'

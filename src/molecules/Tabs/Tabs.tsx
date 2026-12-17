@@ -1,12 +1,12 @@
-import { use, useCallback, useMemo, useState, type ReactElement } from 'react'
+import { type ReactElement, use, useCallback, useMemo, useState } from 'react'
 
 import { ChevronRight } from '@gravity-ui/icons'
 import { cn } from 'cn'
 import { SelectionIndicator } from 'react-aria-components/SelectionIndicator'
 import {
-  Tab as TabPrimitive,
   TabList as TabListPrimitive,
   TabPanel as TabPanelPrimitive,
+  Tab as TabPrimitive,
   Tabs as TabsPrimitive,
 } from 'react-aria-components/Tabs'
 
@@ -36,79 +36,55 @@ import type {
 } from './Tabs.types.ts'
 
 /**
- * Шеврон прокрутки списка вкладок. Только для указателя: с клавиатуры список прокручивается к вкладке в фокусе, поэтому
- * кнопка не в порядке Tab и скрыта от скринридеров, а подписи ей не нужно.
+ * Вкладка: подпись раздела и, при необходимости, иконка — элемент `svg` перед подписью или после неё (16px); у `Tabs`
+ * со `stacked` иконка над подписью. Выбранную вкладку отмечает индикатор, который переезжает к новой вкладке при
+ * выборе. Ставьте её в `TabList`; её `id` связывает её с панелью `TabPanel`. Принимает `className` (объединяется со
+ * стилем через `cn`), `style`, атрибуты имени и описания (`aria-describedby`, `aria-details`, `aria-label`,
+ * `aria-labelledby`) и глобальные атрибуты React Aria элемента `div` (`data-*`, `dir`, `hidden`, `inert`, `lang`,
+ * `translate`, обработчики мыши, указателя, касания, прокрутки и анимаций), кроме `onClick`: выбор сообщает
+ * `onSelectionChange` у `Tabs`.
+ *
+ * - Вкладке только с иконкой задайте `aria-label`: без подписи у неё нет имени.
+ *
+ * @summary Вкладка с подписью и иконкой, выбранная — с индикатором
  */
-function TabListScrollButton({ className, onPress }: TabListScrollButtonProps): ReactElement {
+export function Tab({ children, className, disabled = false, ref, ...props }: TabProps): ReactElement {
+  const { align, fullWidth, orientation, stacked, variant } = use(TabsContext)
+  const horizontal = orientation === 'horizontal'
+
   return (
-    <button
-      aria-hidden="true"
+    // isolate: индикатор с -z-1 лежит под подписью, но над фоном плашки. Наведение на невыбранную вкладку —
+    // непрозрачность 70% (в макете — 50%, как у заблокированной, и наведение было бы не отличить от блокировки).
+    // Заблокированная — 50%, как в макете, и не реагирует на указатель. В строке вкладки не сжимаются (лишние
+    // прокручиваются), с fullWidth делят ширину поровну.
+    <TabPrimitive
       className={cn(
-        'tw:absolute tw:flex tw:size-6 tw:cursor-pointer tw:items-center tw:justify-center tw:text-foreground tw:transition-opacity tw:hover:opacity-70 tw:motion-reduce:transition-none',
+        'tw:relative tw:isolate tw:flex tw:cursor-pointer tw:gap-1.5 tw:text-sm/6 tw:font-medium tw:text-foreground-muted tw:transition tw:not-data-selected:hover:opacity-70 tw:focus-visible:ring-2 tw:focus-visible:ring-focus-ring tw:focus-visible:outline-hidden tw:data-disabled:pointer-events-none tw:data-disabled:opacity-50 tw:motion-reduce:transition-none tw:[&>svg]:size-4 tw:[&>svg]:shrink-0',
+        stacked
+          ? cn('tw:flex-col tw:justify-center', stackedTabAligns[align])
+          : cn('tw:items-center tw:whitespace-nowrap', tabAligns[align]),
+        tabPaddings[variant][stacked ? 'stacked' : 'default'],
+        tabVariants[variant],
+        horizontal && (fullWidth ? 'tw:flex-1' : 'tw:shrink-0'),
+        // Соседние «таблетки» в строке заходят друг на друга на 6px — промежуток между подписями как в макете. Вкладка
+        // в фокусе — над соседями: иначе при keyboardActivation="manual" «таблетка» выбранной вкладки справа закрывала
+        // бы часть её кольца.
+        horizontal && variant === 'primary' && 'tw:not-first:-ms-1.5 tw:focus-visible:z-1',
         className,
       )}
-      onClick={onPress}
-      // Щелчок не переводит на кнопку фокус: tabIndex={-1} этого не запрещает, а кнопка у докрученного края пропадает,
-      // и фокус ушёл бы на body.
-      onMouseDown={(event) => {
-        event.preventDefault()
-      }}
-      tabIndex={-1}
-      type="button"
-    >
-      <ChevronRight className="tw:size-4" />
-    </button>
-  )
-}
-
-/**
- * Вкладки: разделы одного уровня на одном месте экрана — переключаются без перехода на другую страницу (выписка за
- * день, неделю, месяц; входящие и непрочитанные). Собираются из частей: `TabList` с вкладками `Tab` и панели `TabPanel`
- * с тем же `id`, что у вкладки. Стрелки переводят фокус между вкладками и сразу выбирают их, Home и End — к первой и
- * последней; Tab уводит фокус из списка в панель. Без `selectedKey` вкладки управляют состоянием сами. Принимает
- * `className` (объединяется со стилем через `cn`), `id`, `style` и глобальные атрибуты React Aria элемента `div`
- * (`data-*`, `dir`, `hidden`, `inert`, `lang`, `translate`, обработчики мыши, указателя, касания, прокрутки и
- * анимаций).
- *
- * - Подписи вкладок — одно-два слова; вкладок — столько, чтобы список помещался на экране: длинный список
- *   прокручивается, а скрытые вкладки легко не заметить.
- * - Содержимое вкладок — одного уровня иерархии, порядок перехода между ними не важен.
- * - Не делайте вкладки шагами: для последовательности действий нужен пошаговый сценарий.
- *
- * Для перехода между страницами используйте `Link`; для выбора значения в форме — `RadioGroup`.
- *
- * @summary Вкладки в 2 вариантах, в строку или столбец, с иконками, разделителями и прокруткой длинного списка
- */
-export function Tabs({
-  align = 'center',
-  children,
-  className,
-  disabled = false,
-  fullWidth = false,
-  keyboardActivation = 'automatic',
-  orientation = 'horizontal',
-  ref,
-  stacked = false,
-  variant = 'primary',
-  ...props
-}: TabsProps): ReactElement {
-  const context = useMemo(
-    () => ({ align, fullWidth, orientation, stacked, variant }),
-    [align, fullWidth, orientation, stacked, variant],
-  )
-
-  return (
-    // Список и панель через 24px: с отступом панели 8px её содержимое начинается в 32px от списка.
-    <TabsPrimitive
-      className={cn('tw:flex tw:gap-6', orientation === 'vertical' ? 'tw:flex-row' : 'tw:flex-col', className)}
       isDisabled={disabled}
-      keyboardActivation={keyboardActivation}
-      orientation={orientation}
       ref={ref}
       {...props}
     >
-      <TabsContext value={context}>{children}</TabsContext>
-    </TabsPrimitive>
+      {children}
+      <SelectionIndicator
+        className={cn(
+          'tw:absolute tw:inset-s-0 tw:-z-1 tw:transition-[height,translate,width] tw:duration-250 tw:ease-out-fluid tw:motion-reduce:transition-none',
+          indicatorVariants[variant],
+          variant === 'secondary' && lineIndicators[orientation],
+        )}
+      />
+    </TabPrimitive>
   )
 }
 
@@ -229,55 +205,74 @@ export function TabList({
 }
 
 /**
- * Вкладка: подпись раздела и, при необходимости, иконка — элемент `svg` перед подписью или после неё (16px); у `Tabs`
- * со `stacked` иконка над подписью. Выбранную вкладку отмечает индикатор, который переезжает к новой вкладке при
- * выборе. Ставьте её в `TabList`; её `id` связывает её с панелью `TabPanel`. Принимает `className` (объединяется со
- * стилем через `cn`), `style`, атрибуты имени и описания (`aria-describedby`, `aria-details`, `aria-label`,
- * `aria-labelledby`) и глобальные атрибуты React Aria элемента `div` (`data-*`, `dir`, `hidden`, `inert`, `lang`,
- * `translate`, обработчики мыши, указателя, касания, прокрутки и анимаций), кроме `onClick`: выбор сообщает
- * `onSelectionChange` у `Tabs`.
+ * Панель вкладки: содержимое раздела, которое видно, пока выбрана вкладка `Tab` с тем же `id`. Скринридер называет
+ * панель по её вкладке. Если в панели нет элементов в порядке Tab, фокус получает сама панель. Принимает `className`
+ * (объединяется со стилем через `cn`), `style` и глобальные атрибуты React Aria элемента `div` (`data-*`, `dir`,
+ * `hidden`, `inert`, `lang`, `translate`, обработчики мыши, указателя, касания, прокрутки и анимаций).
  *
- * - Вкладке только с иконкой задайте `aria-label`: без подписи у неё нет имени.
- *
- * @summary Вкладка с подписью и иконкой, выбранная — с индикатором
+ * @summary Содержимое выбранной вкладки
  */
-export function Tab({ children, className, disabled = false, ref, ...props }: TabProps): ReactElement {
-  const { align, fullWidth, orientation, stacked, variant } = use(TabsContext)
-  const horizontal = orientation === 'horizontal'
-
+export function TabPanel({ className, ...props }: TabPanelProps): ReactElement {
   return (
-    // isolate: индикатор с -z-1 лежит под подписью, но над фоном плашки. Наведение на невыбранную вкладку —
-    // непрозрачность 70% (в макете — 50%, как у заблокированной, и наведение было бы не отличить от блокировки).
-    // Заблокированная — 50%, как в макете, и не реагирует на указатель. В строке вкладки не сжимаются (лишние
-    // прокручиваются), с fullWidth делят ширину поровну.
-    <TabPrimitive
+    // Отступ 8px: кольцо фокуса панели (Focus Ring Shield) не прилегает к её содержимому.
+    <TabPanelPrimitive
       className={cn(
-        'tw:relative tw:isolate tw:flex tw:cursor-pointer tw:gap-1.5 tw:text-sm/6 tw:font-medium tw:text-foreground-muted tw:transition tw:not-data-selected:hover:opacity-70 tw:focus-visible:ring-2 tw:focus-visible:ring-focus-ring tw:focus-visible:outline-hidden tw:data-disabled:pointer-events-none tw:data-disabled:opacity-50 tw:motion-reduce:transition-none tw:[&>svg]:size-4 tw:[&>svg]:shrink-0',
-        stacked
-          ? cn('tw:flex-col tw:justify-center', stackedTabAligns[align])
-          : cn('tw:items-center tw:whitespace-nowrap', tabAligns[align]),
-        tabPaddings[variant][stacked ? 'stacked' : 'default'],
-        tabVariants[variant],
-        horizontal && (fullWidth ? 'tw:flex-1' : 'tw:shrink-0'),
-        // Соседние «таблетки» в строке заходят друг на друга на 6px — промежуток между подписями как в макете. Вкладка
-        // в фокусе — над соседями: иначе при keyboardActivation="manual" «таблетка» выбранной вкладки справа закрывала
-        // бы часть её кольца.
-        horizontal && variant === 'primary' && 'tw:not-first:-ms-1.5 tw:focus-visible:z-1',
+        'tw:min-w-0 tw:flex-1 tw:rounded-xl tw:p-2 tw:focus-visible:ring-2 tw:focus-visible:ring-focus-ring tw:focus-visible:outline-hidden',
         className,
       )}
+      {...props}
+    />
+  )
+}
+
+/**
+ * Вкладки: разделы одного уровня на одном месте экрана — переключаются без перехода на другую страницу (выписка за
+ * день, неделю, месяц; входящие и непрочитанные). Собираются из частей: `TabList` с вкладками `Tab` и панели `TabPanel`
+ * с тем же `id`, что у вкладки. Стрелки переводят фокус между вкладками и сразу выбирают их, Home и End — к первой и
+ * последней; Tab уводит фокус из списка в панель. Без `selectedKey` вкладки управляют состоянием сами. Принимает
+ * `className` (объединяется со стилем через `cn`), `id`, `style` и глобальные атрибуты React Aria элемента `div`
+ * (`data-*`, `dir`, `hidden`, `inert`, `lang`, `translate`, обработчики мыши, указателя, касания, прокрутки и
+ * анимаций).
+ *
+ * - Подписи вкладок — одно-два слова; вкладок — столько, чтобы список помещался на экране: длинный список
+ *   прокручивается, а скрытые вкладки легко не заметить.
+ * - Содержимое вкладок — одного уровня иерархии, порядок перехода между ними не важен.
+ * - Не делайте вкладки шагами: для последовательности действий нужен пошаговый сценарий.
+ *
+ * Для перехода между страницами используйте `Link`; для выбора значения в форме — `RadioGroup`.
+ *
+ * @summary Вкладки в 2 вариантах, в строку или столбец, с иконками, разделителями и прокруткой длинного списка
+ */
+export function Tabs({
+  align = 'center',
+  children,
+  className,
+  disabled = false,
+  fullWidth = false,
+  keyboardActivation = 'automatic',
+  orientation = 'horizontal',
+  ref,
+  stacked = false,
+  variant = 'primary',
+  ...props
+}: TabsProps): ReactElement {
+  const context = useMemo(
+    () => ({ align, fullWidth, orientation, stacked, variant }),
+    [align, fullWidth, orientation, stacked, variant],
+  )
+
+  return (
+    // Список и панель через 24px: с отступом панели 8px её содержимое начинается в 32px от списка.
+    <TabsPrimitive
+      className={cn('tw:flex tw:gap-6', orientation === 'vertical' ? 'tw:flex-row' : 'tw:flex-col', className)}
       isDisabled={disabled}
+      keyboardActivation={keyboardActivation}
+      orientation={orientation}
       ref={ref}
       {...props}
     >
-      {children}
-      <SelectionIndicator
-        className={cn(
-          'tw:absolute tw:inset-s-0 tw:-z-1 tw:transition-[height,translate,width] tw:duration-250 tw:ease-out-fluid tw:motion-reduce:transition-none',
-          indicatorVariants[variant],
-          variant === 'secondary' && lineIndicators[orientation],
-        )}
-      />
-    </TabPrimitive>
+      <TabsContext value={context}>{children}</TabsContext>
+    </TabsPrimitive>
   )
 }
 
@@ -288,7 +283,7 @@ export function Tab({ children, className, disabled = false, ref, ...props }: Ta
  *
  * @summary Линия-разделитель между вкладками primary
  */
-export function TabSeparator({ className, ...props }: TabSeparatorProps): ReactElement | null {
+export function TabSeparator({ className, ...props }: TabSeparatorProps): null | ReactElement {
   const { orientation, variant } = use(TabsContext)
 
   if (variant === 'secondary') {
@@ -310,22 +305,27 @@ export function TabSeparator({ className, ...props }: TabSeparatorProps): ReactE
 }
 
 /**
- * Панель вкладки: содержимое раздела, которое видно, пока выбрана вкладка `Tab` с тем же `id`. Скринридер называет
- * панель по её вкладке. Если в панели нет элементов в порядке Tab, фокус получает сама панель. Принимает `className`
- * (объединяется со стилем через `cn`), `style` и глобальные атрибуты React Aria элемента `div` (`data-*`, `dir`,
- * `hidden`, `inert`, `lang`, `translate`, обработчики мыши, указателя, касания, прокрутки и анимаций).
- *
- * @summary Содержимое выбранной вкладки
+ * Шеврон прокрутки списка вкладок. Только для указателя: с клавиатуры список прокручивается к вкладке в фокусе, поэтому
+ * кнопка не в порядке Tab и скрыта от скринридеров, а подписи ей не нужно.
  */
-export function TabPanel({ className, ...props }: TabPanelProps): ReactElement {
+function TabListScrollButton({ className, onPress }: TabListScrollButtonProps): ReactElement {
   return (
-    // Отступ 8px: кольцо фокуса панели (Focus Ring Shield) не прилегает к её содержимому.
-    <TabPanelPrimitive
+    <button
+      aria-hidden="true"
       className={cn(
-        'tw:min-w-0 tw:flex-1 tw:rounded-xl tw:p-2 tw:focus-visible:ring-2 tw:focus-visible:ring-focus-ring tw:focus-visible:outline-hidden',
+        'tw:absolute tw:flex tw:size-6 tw:cursor-pointer tw:items-center tw:justify-center tw:text-foreground tw:transition-opacity tw:hover:opacity-70 tw:motion-reduce:transition-none',
         className,
       )}
-      {...props}
-    />
+      onClick={onPress}
+      // Щелчок не переводит на кнопку фокус: tabIndex={-1} этого не запрещает, а кнопка у докрученного края пропадает,
+      // и фокус ушёл бы на body.
+      onMouseDown={(event) => {
+        event.preventDefault()
+      }}
+      tabIndex={-1}
+      type="button"
+    >
+      <ChevronRight className="tw:size-4" />
+    </button>
   )
 }

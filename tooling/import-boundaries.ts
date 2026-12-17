@@ -1,18 +1,18 @@
 import type { DummyRuleMap, OxlintOverride } from 'vite-plus/lint'
 
-import { layers, type Layer } from './layers.ts'
+import { type Layer, layers } from './layers.ts'
 import type { StrictConfig } from './types.ts'
+
+type ImportPattern = Exclude<NonNullable<RestrictedImportsOptions['patterns']>[number], string>
 
 // Значение правила no-restricted-imports из типов Oxlint.
 type RestrictedImports = NonNullable<DummyRuleMap['no-restricted-imports']>
-
 // Паттерн запрета (RestrictedPattern): Oxlint его не экспортирует, поэтому он выводится из значения правила — из его
 // настроек (не уровня, не пути-строки и не RestrictedPath с name), а из них берётся элемент patterns, не строка.
 type RestrictedImportsOptions = Exclude<
   Extract<RestrictedImports, unknown[]>[number],
   number | string | { name: string }
 >
-type ImportPattern = Exclude<NonNullable<RestrictedImportsOptions['patterns']>[number], string>
 
 // Запрет импортов через ~/ из своего слоя и слоёв выше — для каждого файла слоя.
 const layerImports = (layer: Layer): ImportPattern => ({

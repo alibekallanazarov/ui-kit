@@ -1,11 +1,5 @@
 import type { HTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
 
-// Типы атрибутов React Aria (components.md) — через import(), а не import type: генератор манифеста Storybook 10.6.9
-// разрешает импорты как модули JS, у @react-types/shared модуля нет (только типы), и разбор файла падает с «Cannot find
-// module» — компонент остался бы в манифесте без пропсов.
-type DOMAttributes = import('@react-types/shared').DOMAttributes
-type GlobalDOMAttributes<T> = import('@react-types/shared').GlobalDOMAttributes<T>
-
 // Двенадцать положений arrowPosition макета (стрелка — на стороне подсказки, обращённой к элементу). Стороны по
 // горизонтали — логические end и start React Aria: в локали справа налево они меняются местами.
 export type TooltipPlacement =
@@ -21,7 +15,6 @@ export type TooltipPlacement =
   | 'top'
   | 'top end'
   | 'top start'
-
 // Атрибуты — те, что Tooltip React Aria объявляет в типах и передаёт элементу div, а не все: остальные он отбрасывает.
 // id он тоже передаёт, но в его типах id нет, поэтому не принимается. Атрибуты имени он объявляет и передаёт, но они не
 // принимаются: текст подсказки — описание элемента (aria-describedby), а aria-label подменил бы его.
@@ -87,3 +80,10 @@ export interface TooltipTriggerProps {
    */
   trigger?: TooltipTriggerMode
 }
+
+// Типы атрибутов React Aria (components.md) — через import(), а не import type: генератор манифеста Storybook 10.6.9
+// разрешает импорты как модули JS, у @react-types/shared модуля нет (только типы), и разбор файла падает с «Cannot find
+// module» — компонент остался бы в манифесте без пропсов.
+type DOMAttributes = import('@react-types/shared').DOMAttributes
+
+type GlobalDOMAttributes<T> = import('@react-types/shared').GlobalDOMAttributes<T>

@@ -1,4 +1,4 @@
-import { use, useId, type ReactElement } from 'react'
+import { type ReactElement, use, useId } from 'react'
 
 import { Check, ChevronDown } from '@gravity-ui/icons'
 import { cn } from 'cn'
@@ -22,103 +22,6 @@ import type {
   SelectProps,
   SelectSectionProps,
 } from './Select.types.ts'
-
-/**
- * Подпись, кнопка поля и подсказка или сообщение об ошибке под ним. Отдельный компонент внутри `Select` React Aria: ему
- * нужна ошибка встроенной проверки формы из `FieldErrorContext`, который тот заполняет.
- */
-function SelectField({
-  'aria-describedby': ariaDescribedBy,
-  description,
-  errorMessage,
-  label,
-  required,
-  variant,
-}: SelectFieldProps): ReactElement {
-  const validation = use(FieldErrorContext)
-  const messageId = useId()
-  // Ошибка — сообщение из пропа, а без него — текст ошибки встроенной проверки формы (required), который React Aria
-  // берёт у браузера: иначе поле стало бы красным без объяснения. Пустое сообщение ('', null, undefined) ошибкой не
-  // считается, как у TextField, поэтому проверки через Boolean, а не ??.
-  const nativeError = validation?.isInvalid ? validation.validationErrors.join(' ') : ''
-  const hasErrorMessage = Boolean(errorMessage)
-  const error = hasErrorMessage ? errorMessage : nativeError
-  const hasError = Boolean(error)
-  const message = hasError ? error : description
-  // Сообщение связывается с полем своим id, как у TextField, а не слотами Text React Aria: те находят элемент сообщения
-  // только при смене ошибки, и подсказка, появившаяся позже (например, после загрузки), осталась бы не связанной с
-  // полем. Описание потребителя дополняет сообщение, а не заменяет его.
-  const describedBy = [message ? messageId : undefined, ariaDescribedBy].filter(Boolean).join(' ') || undefined
-
-  return (
-    <>
-      {/* Ошибочное поле — с красной подписью, заблокированное — полупрозрачное по частям, как у TextField: поле уже */}
-      {/* полупрозрачно само, и непрозрачность корня сложилась бы с ним. Блокировку части берут от :disabled кнопки, */}
-      {/* а не от data-disabled React Aria: так поле полупрозрачно и в заблокированном fieldset, где пропа нет. */}
-      <SelectLabel
-        className={cn(
-          'tw:w-fit tw:group-has-[button:disabled]/select:pointer-events-none tw:group-has-[button:disabled]/select:opacity-50',
-          hasError && 'tw:text-danger',
-        )}
-        required={required}
-      >
-        {label}
-        {/* Звёздочка скрыта от скринридеров, а кнопке поля aria-required не положен (роль button), и обязательность */}
-        {/* скринридер узнаёт из подписи, которая входит в имя кнопки, — как у Picker React Spectrum. */}
-        {required && <span className="tw:sr-only"> (обязательно)</span>}
-      </SelectLabel>
-      {/* Кнопка поля — TextField с InputGroup макета: высота 36px, радиус, рамка и тень поля, отступы 12px, шеврон */}
-      {/* 16px через 12px от текста. Ошибка — красная рамка, заблокированное поле полупрозрачно и не реагирует на */}
-      {/* указатель. Кольцо фокуса — Focus Ring Shield, как у полей ввода. Свой aria-describedby (сообщение и */}
-      {/* описание потребителя) перекрывает атрибут React Aria: в нём были бы только id слотов description и */}
-      {/* errorMessage, которые здесь не используются. data-invalid кнопке ставит компонент по сообщению об ошибке: */}
-      {/* класс data-invalid: в CSS идёт после hover:, и наведение не снимает красную рамку, как aria-invalid: у */}
-      {/* Input. */}
-      <ButtonPrimitive
-        aria-describedby={describedBy}
-        className={cn(
-          'tw:flex tw:h-9 tw:w-full tw:cursor-pointer tw:items-center tw:gap-3 tw:rounded-xl tw:border tw:border-field-border tw:px-3 tw:text-start tw:text-field-foreground tw:transition tw:outline-none tw:disabled:pointer-events-none tw:disabled:opacity-50 tw:data-focus-visible:ring-2 tw:data-focus-visible:ring-focus-ring tw:data-focus-visible:outline-hidden tw:data-invalid:border-danger tw:motion-reduce:transition-none',
-          triggerVariants[variant],
-        )}
-        data-invalid={hasError ? true : undefined}
-      >
-        {/* Текст — как у Input: 16px до брейкпоинта sm, дальше 14px (Text field sm макета); плейсхолдер — цветом */}
-        {/* field-placeholder. Длинная подпись обрезается многоточием: поле в одну строку, как в макете. */}
-        <SelectValue className="tw:min-w-0 tw:flex-1 tw:truncate tw:text-base/6 tw:data-placeholder:text-field-placeholder tw:sm:text-sm/5" />
-        {/* Шеврон макета: вниз — цветом field-placeholder, у открытого списка — вверх (поворот) и цветом */}
-        {/* field-foreground. Оформление: состояние списка скринридеру сообщает aria-expanded кнопки. */}
-        <ChevronDown
-          aria-hidden="true"
-          className="tw:size-4 tw:shrink-0 tw:text-field-placeholder tw:transition tw:group-data-open/select:rotate-180 tw:group-data-open/select:text-field-foreground tw:motion-reduce:transition-none"
-        />
-      </ButtonPrimitive>
-      {/* Стиль Body xs (12px/20px): подсказка — приглушённым цветом, ошибка — цветом danger, как у TextField. */}
-      {Boolean(message) && (
-        <Text
-          className={cn(
-            'tw:group-has-[button:disabled]/select:opacity-50',
-            hasError ? 'tw:text-danger' : 'tw:text-foreground-muted',
-          )}
-          id={messageId}
-          size="xs"
-        >
-          {message}
-        </Text>
-      )}
-    </>
-  )
-}
-
-/**
- * Подпись поля: атом `Label` с `id`, обработчиком щелчка (переводит фокус на поле, не открывая список) и `ref` от React
- * Aria: по `ref` он узнаёт, что подпись есть, и называет ею поле и список.
- */
-function SelectLabel(props: SelectLabelProps): ReactElement {
-  // elementType React Aria задаёт для своего Label (span), у атома тег свой.
-  const { elementType: _elementType, ...labelProps } = { ...useSlottedContext(LabelContext) }
-
-  return <Label {...labelProps} {...props} />
-}
 
 /**
  * Поле выбора: подпись, кнопка с выбранным вариантом и список вариантов под ней — валюта, страна, тип перевода. Список
@@ -259,4 +162,101 @@ export function SelectSection({ children, className, title, ...props }: SelectSe
       {children}
     </ListBoxSection>
   )
+}
+
+/**
+ * Подпись, кнопка поля и подсказка или сообщение об ошибке под ним. Отдельный компонент внутри `Select` React Aria: ему
+ * нужна ошибка встроенной проверки формы из `FieldErrorContext`, который тот заполняет.
+ */
+function SelectField({
+  'aria-describedby': ariaDescribedBy,
+  description,
+  errorMessage,
+  label,
+  required,
+  variant,
+}: SelectFieldProps): ReactElement {
+  const validation = use(FieldErrorContext)
+  const messageId = useId()
+  // Ошибка — сообщение из пропа, а без него — текст ошибки встроенной проверки формы (required), который React Aria
+  // берёт у браузера: иначе поле стало бы красным без объяснения. Пустое сообщение ('', null, undefined) ошибкой не
+  // считается, как у TextField, поэтому проверки через Boolean, а не ??.
+  const nativeError = validation?.isInvalid ? validation.validationErrors.join(' ') : ''
+  const hasErrorMessage = Boolean(errorMessage)
+  const error = hasErrorMessage ? errorMessage : nativeError
+  const hasError = Boolean(error)
+  const message = hasError ? error : description
+  // Сообщение связывается с полем своим id, как у TextField, а не слотами Text React Aria: те находят элемент сообщения
+  // только при смене ошибки, и подсказка, появившаяся позже (например, после загрузки), осталась бы не связанной с
+  // полем. Описание потребителя дополняет сообщение, а не заменяет его.
+  const describedBy = [message ? messageId : undefined, ariaDescribedBy].filter(Boolean).join(' ') || undefined
+
+  return (
+    <>
+      {/* Ошибочное поле — с красной подписью, заблокированное — полупрозрачное по частям, как у TextField: поле уже */}
+      {/* полупрозрачно само, и непрозрачность корня сложилась бы с ним. Блокировку части берут от :disabled кнопки, */}
+      {/* а не от data-disabled React Aria: так поле полупрозрачно и в заблокированном fieldset, где пропа нет. */}
+      <SelectLabel
+        className={cn(
+          'tw:w-fit tw:group-has-[button:disabled]/select:pointer-events-none tw:group-has-[button:disabled]/select:opacity-50',
+          hasError && 'tw:text-danger',
+        )}
+        required={required}
+      >
+        {label}
+        {/* Звёздочка скрыта от скринридеров, а кнопке поля aria-required не положен (роль button), и обязательность */}
+        {/* скринридер узнаёт из подписи, которая входит в имя кнопки, — как у Picker React Spectrum. */}
+        {required && <span className="tw:sr-only"> (обязательно)</span>}
+      </SelectLabel>
+      {/* Кнопка поля — TextField с InputGroup макета: высота 36px, радиус, рамка и тень поля, отступы 12px, шеврон */}
+      {/* 16px через 12px от текста. Ошибка — красная рамка, заблокированное поле полупрозрачно и не реагирует на */}
+      {/* указатель. Кольцо фокуса — Focus Ring Shield, как у полей ввода. Свой aria-describedby (сообщение и */}
+      {/* описание потребителя) перекрывает атрибут React Aria: в нём были бы только id слотов description и */}
+      {/* errorMessage, которые здесь не используются. data-invalid кнопке ставит компонент по сообщению об ошибке: */}
+      {/* класс data-invalid: в CSS идёт после hover:, и наведение не снимает красную рамку, как aria-invalid: у */}
+      {/* Input. */}
+      <ButtonPrimitive
+        aria-describedby={describedBy}
+        className={cn(
+          'tw:flex tw:h-9 tw:w-full tw:cursor-pointer tw:items-center tw:gap-3 tw:rounded-xl tw:border tw:border-field-border tw:px-3 tw:text-start tw:text-field-foreground tw:transition tw:outline-none tw:disabled:pointer-events-none tw:disabled:opacity-50 tw:data-focus-visible:ring-2 tw:data-focus-visible:ring-focus-ring tw:data-focus-visible:outline-hidden tw:data-invalid:border-danger tw:motion-reduce:transition-none',
+          triggerVariants[variant],
+        )}
+        data-invalid={hasError ? true : undefined}
+      >
+        {/* Текст — как у Input: 16px до брейкпоинта sm, дальше 14px (Text field sm макета); плейсхолдер — цветом */}
+        {/* field-placeholder. Длинная подпись обрезается многоточием: поле в одну строку, как в макете. */}
+        <SelectValue className="tw:min-w-0 tw:flex-1 tw:truncate tw:text-base/6 tw:data-placeholder:text-field-placeholder tw:sm:text-sm/5" />
+        {/* Шеврон макета: вниз — цветом field-placeholder, у открытого списка — вверх (поворот) и цветом */}
+        {/* field-foreground. Оформление: состояние списка скринридеру сообщает aria-expanded кнопки. */}
+        <ChevronDown
+          aria-hidden="true"
+          className="tw:size-4 tw:shrink-0 tw:text-field-placeholder tw:transition tw:group-data-open/select:rotate-180 tw:group-data-open/select:text-field-foreground tw:motion-reduce:transition-none"
+        />
+      </ButtonPrimitive>
+      {/* Стиль Body xs (12px/20px): подсказка — приглушённым цветом, ошибка — цветом danger, как у TextField. */}
+      {Boolean(message) && (
+        <Text
+          className={cn(
+            'tw:group-has-[button:disabled]/select:opacity-50',
+            hasError ? 'tw:text-danger' : 'tw:text-foreground-muted',
+          )}
+          id={messageId}
+          size="xs"
+        >
+          {message}
+        </Text>
+      )}
+    </>
+  )
+}
+
+/**
+ * Подпись поля: атом `Label` с `id`, обработчиком щелчка (переводит фокус на поле, не открывая список) и `ref` от React
+ * Aria: по `ref` он узнаёт, что подпись есть, и называет ею поле и список.
+ */
+function SelectLabel(props: SelectLabelProps): ReactElement {
+  // elementType React Aria задаёт для своего Label (span), у атома тег свой.
+  const { elementType: _elementType, ...labelProps } = { ...useSlottedContext(LabelContext) }
+
+  return <Label {...labelProps} {...props} />
 }

@@ -1,4 +1,4 @@
-import { use, useMemo, type ReactElement } from 'react'
+import { type ReactElement, use, useMemo } from 'react'
 
 import { ChevronUp, Grip } from '@gravity-ui/icons'
 import { cn } from 'cn'
@@ -27,20 +27,6 @@ import type {
   TableRowProps,
   TableSortIconProps,
 } from './Table.types.ts'
-
-// Шеврон сортировки 10px (chevron-down и chevron-up макета — ChevronUp Gravity UI): один рисунок, по убыванию повёрнут
-// вниз.
-function TableSortIcon({ direction }: TableSortIconProps): ReactElement {
-  return (
-    <ChevronUp
-      aria-hidden="true"
-      className={cn(
-        'tw:size-2.5 tw:shrink-0 tw:transition-transform tw:duration-100 tw:ease-out tw:motion-reduce:transition-none',
-        direction === 'descending' && 'tw:rotate-180',
-      )}
-    />
-  )
-}
 
 /**
  * Таблица: данные в строках и колонках, которые сравнивают между собой, — платежи, переводы, операции по счёту. Только
@@ -79,127 +65,6 @@ export function Table({
 }
 
 /**
- * Сама таблица (`table`) в области прокрутки: широкая таблица прокручивается по горизонтали, а корень `Table` и подвал
- * остаются шириной с контейнер. Задайте `aria-label` или `aria-labelledby` — по ним скринридер называет таблицу.
- * Принимает `className` (объединяется со стилем таблицы через `cn`) и остальные атрибуты элемента `table`.
- *
- * @summary Таблица с шапкой и строками в области горизонтальной прокрутки
- */
-export function TableContent({ className, ref, ...props }: TableContentProps): ReactElement {
-  const { layout } = use(TableContext)
-
-  return (
-    // border-separate: у ячеек со схлопнутыми границами нет скруглений, а углы подложки primary скруглены у ячеек.
-    <div className="tw:overflow-x-auto">
-      <table
-        className={cn(
-          'tw:w-full tw:border-separate tw:border-spacing-0 tw:text-sm/6 tw:text-foreground',
-          layouts[layout],
-          className,
-        )}
-        ref={ref}
-        {...props}
-      />
-    </div>
-  )
-}
-
-/**
- * Шапка таблицы: строка заголовков колонок `TableColumn`. Ставьте её первой в `TableContent`. Своего стиля у неё нет;
- * принимает `className` и остальные атрибуты элемента `thead`.
- *
- * @summary Шапка таблицы со строкой заголовков колонок
- */
-export function TableHeader({ children, ...props }: TableHeaderProps): ReactElement {
-  return (
-    <thead {...props}>
-      <tr>{children}</tr>
-    </thead>
-  )
-}
-
-/**
- * Заголовок колонки: короткая подпись данных колонки. С `onSort` подпись — кнопка сортировки; `sortDirection`
- * показывает направление шевроном (`aria-sort` для скринридера) и без `onSort`, если сортировку пользователь не меняет.
- * Колонки разделены короткой линией, как в макете; перед колонкой со скрытой подписью и после служебной колонки линии
- * нет. Принимает `className` (объединяется со стилем через `cn`) и остальные атрибуты элемента `th`.
- *
- * - Подсказку к подписи (`TooltipTrigger` с кнопкой-иконкой) ставьте только в колонку без сортировки: кнопка внутри
- *   кнопки недопустима.
- * - Колонке действий и колонке ручек перетаскивания дайте подпись с `hideHeader`: в макете она не видна, но скринридер
- *   называет по ней колонку.
- *
- * @summary Заголовок колонки с сортировкой, подсказкой или флажком «выбрать все»
- */
-export function TableColumn({
-  align = 'start',
-  children,
-  className,
-  control,
-  hideHeader = false,
-  onSort,
-  ref,
-  sortDirection,
-  ...props
-}: TableColumnProps): ReactElement {
-  const { variant } = use(TableContext)
-
-  let content: ReactElement | null = null
-  if (hideHeader) {
-    content = <span className="tw:sr-only">{children}</span>
-  } else if (onSort) {
-    content = (
-      // Наведение на сортируемую колонку делает подпись темнее (в макете не нарисовано); фокус — Focus Ring Shield
-      // вокруг подписи (умещается в отступы заголовка). text-start: браузер центрирует текст кнопки.
-      <button
-        className="tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2 tw:rounded-sm tw:text-start tw:transition-colors tw:hover:text-foreground tw:focus-visible:ring-2 tw:focus-visible:ring-focus-ring tw:focus-visible:outline-hidden tw:motion-reduce:transition-none"
-        onClick={onSort}
-        type="button"
-      >
-        <span className={cn('tw:flex-1', aligns[align])}>{children}</span>
-        {sortDirection && <TableSortIcon direction={sortDirection} />}
-      </button>
-    )
-  } else if (sortDirection) {
-    // Постоянная сортировка без кнопки: шеврон там же, где у кнопки сортировки, чтобы направление, которое скринридер
-    // узнаёт из aria-sort, было видно.
-    content = (
-      <div className="tw:flex tw:items-center tw:gap-2">
-        <span className={cn('tw:flex-1', aligns[align])}>{children}</span>
-        <TableSortIcon direction={sortDirection} />
-      </div>
-    )
-  } else if (children) {
-    // Подпись и кнопка подсказки после неё — через 4px, как иконка circle-info в макете. Высота — строка подписи (lh):
-    // флажок «выбрать все» с областью нажатия 24px выступает за неё и не делает шапку выше, чем в макете.
-    content = <div className={cn('tw:flex tw:h-lh tw:items-center tw:gap-1', aligns[align])}>{children}</div>
-  }
-
-  return (
-    // Разделитель — линия 1×16px цвета separator у конца колонки, посередине промежутка 32px между подписями. У
-    // последней колонки и перед колонкой со скрытой подписью (колонка действий) его нет, как в макете.
-    <th
-      aria-sort={sortDirection}
-      className={cn(
-        'tw:relative tw:px-4 tw:text-start tw:align-middle tw:text-xs tw:font-medium tw:text-foreground-muted tw:after:pointer-events-none tw:after:absolute tw:after:inset-e-0 tw:after:top-1/2 tw:after:h-4 tw:after:w-px tw:after:-translate-y-1/2 tw:after:rounded-sm tw:after:bg-separator tw:last:after:hidden tw:has-[+th[data-hide-header]]:after:hidden',
-        columnVariants[variant],
-        // Отсортированная колонка — подпись цвета foreground, как sortingHighest и sortingLowest в макете.
-        sortDirection && 'tw:text-foreground',
-        control && controls[control],
-        className,
-      )}
-      data-control={control}
-      data-hide-header={hideHeader || undefined}
-      ref={ref}
-      scope="col"
-      {...props}
-    >
-      {content}
-    </th>
-  )
-}
-
-/**
  * Тело таблицы: строки `TableRow`, а если строк нет — `TableEmpty`. У `primary` строки лежат на белой подложке со
  * скруглёнными углами. Принимает `className` (объединяется со стилем через `cn`) и остальные атрибуты элемента `tbody`.
  *
@@ -209,44 +74,6 @@ export function TableBody({ className, ref, ...props }: TableBodyProps): ReactEl
   const { variant } = use(TableContext)
 
   return <tbody className={cn(bodies[variant], className)} ref={ref} {...props} />
-}
-
-/**
- * Строка таблицы: одна запись — платёж, перевод, операция. Строки разделены линией; при наведении строка подсвечена.
- * `disabled` делает строку полупрозрачной и недоступной для указателя, но не для клавиатуры: кнопки и флажок в её
- * ячейках заблокируйте сами (`disabled`). `dragging` делает строку поднятой над таблицей, пока её перетаскивают.
- * Выбранную строку показывает флажок в колонке `selection`. Принимает `className` (объединяется со стилем через `cn`) и
- * остальные атрибуты элемента `tr`.
- *
- * @summary Строка таблицы с наведением, заблокированным состоянием и перетаскиванием
- */
-export function TableRow({
-  className,
-  disabled = false,
-  dragging = false,
-  ref,
-  ...props
-}: TableRowProps): ReactElement {
-  return (
-    // group/row: наведение и блокировку строки рисуют её ячейки (фон tr не скругляется вместе с углами подложки).
-    // Поднятая строка — белая подложка со скруглением 16px, как у угловых ячеек подложки, и тень overlay; ячейки при
-    // этом прозрачные, иначе их фон закрыл бы светлый внутренний край тени (в тёмной теме по нему строку и видно).
-    // dnd-kit сбрасывает фон поднятого элемента в слое @layer dnd-kit, но вставляет свой стиль в начало head, поэтому
-    // слой объявлен раньше слоёв Tailwind и класс фона его перекрывает. В режиме принудительных цветов теней нет, и
-    // строку обводит контур, как Card.
-    <tr
-      aria-disabled={disabled || undefined}
-      className={cn(
-        'tw:group/row',
-        disabled && 'tw:pointer-events-none',
-        dragging && 'tw:rounded-2xl tw:bg-surface tw:shadow-overlay tw:forced-colors:outline',
-        className,
-      )}
-      data-dragging={dragging || undefined}
-      ref={ref}
-      {...props}
-    />
-  )
 }
 
 /**
@@ -304,6 +131,113 @@ export function TableCell({
         {children}
       </div>
     </Tag>
+  )
+}
+
+/**
+ * Заголовок колонки: короткая подпись данных колонки. С `onSort` подпись — кнопка сортировки; `sortDirection`
+ * показывает направление шевроном (`aria-sort` для скринридера) и без `onSort`, если сортировку пользователь не меняет.
+ * Колонки разделены короткой линией, как в макете; перед колонкой со скрытой подписью и после служебной колонки линии
+ * нет. Принимает `className` (объединяется со стилем через `cn`) и остальные атрибуты элемента `th`.
+ *
+ * - Подсказку к подписи (`TooltipTrigger` с кнопкой-иконкой) ставьте только в колонку без сортировки: кнопка внутри
+ *   кнопки недопустима.
+ * - Колонке действий и колонке ручек перетаскивания дайте подпись с `hideHeader`: в макете она не видна, но скринридер
+ *   называет по ней колонку.
+ *
+ * @summary Заголовок колонки с сортировкой, подсказкой или флажком «выбрать все»
+ */
+export function TableColumn({
+  align = 'start',
+  children,
+  className,
+  control,
+  hideHeader = false,
+  onSort,
+  ref,
+  sortDirection,
+  ...props
+}: TableColumnProps): ReactElement {
+  const { variant } = use(TableContext)
+
+  let content: null | ReactElement = null
+  if (hideHeader) {
+    content = <span className="tw:sr-only">{children}</span>
+  } else if (onSort) {
+    content = (
+      // Наведение на сортируемую колонку делает подпись темнее (в макете не нарисовано); фокус — Focus Ring Shield
+      // вокруг подписи (умещается в отступы заголовка). text-start: браузер центрирует текст кнопки.
+      <button
+        className="tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2 tw:rounded-sm tw:text-start tw:transition-colors tw:hover:text-foreground tw:focus-visible:ring-2 tw:focus-visible:ring-focus-ring tw:focus-visible:outline-hidden tw:motion-reduce:transition-none"
+        onClick={onSort}
+        type="button"
+      >
+        <span className={cn('tw:flex-1', aligns[align])}>{children}</span>
+        {sortDirection && <TableSortIcon direction={sortDirection} />}
+      </button>
+    )
+  } else if (sortDirection) {
+    // Постоянная сортировка без кнопки: шеврон там же, где у кнопки сортировки, чтобы направление, которое скринридер
+    // узнаёт из aria-sort, было видно.
+    content = (
+      <div className="tw:flex tw:items-center tw:gap-2">
+        <span className={cn('tw:flex-1', aligns[align])}>{children}</span>
+        <TableSortIcon direction={sortDirection} />
+      </div>
+    )
+  } else if (children) {
+    // Подпись и кнопка подсказки после неё — через 4px, как иконка circle-info в макете. Высота — строка подписи (lh):
+    // флажок «выбрать все» с областью нажатия 24px выступает за неё и не делает шапку выше, чем в макете.
+    content = <div className={cn('tw:flex tw:h-lh tw:items-center tw:gap-1', aligns[align])}>{children}</div>
+  }
+
+  return (
+    // Разделитель — линия 1×16px цвета separator у конца колонки, посередине промежутка 32px между подписями. У
+    // последней колонки и перед колонкой со скрытой подписью (колонка действий) его нет, как в макете.
+    <th
+      aria-sort={sortDirection}
+      className={cn(
+        'tw:relative tw:px-4 tw:text-start tw:align-middle tw:text-xs tw:font-medium tw:text-foreground-muted tw:after:pointer-events-none tw:after:absolute tw:after:inset-e-0 tw:after:top-1/2 tw:after:h-4 tw:after:w-px tw:after:-translate-y-1/2 tw:after:rounded-sm tw:after:bg-separator tw:last:after:hidden tw:has-[+th[data-hide-header]]:after:hidden',
+        columnVariants[variant],
+        // Отсортированная колонка — подпись цвета foreground, как sortingHighest и sortingLowest в макете.
+        sortDirection && 'tw:text-foreground',
+        control && controls[control],
+        className,
+      )}
+      data-control={control}
+      data-hide-header={hideHeader || undefined}
+      ref={ref}
+      scope="col"
+      {...props}
+    >
+      {content}
+    </th>
+  )
+}
+
+/**
+ * Сама таблица (`table`) в области прокрутки: широкая таблица прокручивается по горизонтали, а корень `Table` и подвал
+ * остаются шириной с контейнер. Задайте `aria-label` или `aria-labelledby` — по ним скринридер называет таблицу.
+ * Принимает `className` (объединяется со стилем таблицы через `cn`) и остальные атрибуты элемента `table`.
+ *
+ * @summary Таблица с шапкой и строками в области горизонтальной прокрутки
+ */
+export function TableContent({ className, ref, ...props }: TableContentProps): ReactElement {
+  const { layout } = use(TableContext)
+
+  return (
+    // border-separate: у ячеек со схлопнутыми границами нет скруглений, а углы подложки primary скруглены у ячеек.
+    <div className="tw:overflow-x-auto">
+      <table
+        className={cn(
+          'tw:w-full tw:border-separate tw:border-spacing-0 tw:text-sm/6 tw:text-foreground',
+          layouts[layout],
+          className,
+        )}
+        ref={ref}
+        {...props}
+      />
+    </div>
   )
 }
 
@@ -386,6 +320,72 @@ export function TableFooter({ className, ref, ...props }: TableFooterProps): Rea
       )}
       ref={ref}
       {...props}
+    />
+  )
+}
+
+/**
+ * Шапка таблицы: строка заголовков колонок `TableColumn`. Ставьте её первой в `TableContent`. Своего стиля у неё нет;
+ * принимает `className` и остальные атрибуты элемента `thead`.
+ *
+ * @summary Шапка таблицы со строкой заголовков колонок
+ */
+export function TableHeader({ children, ...props }: TableHeaderProps): ReactElement {
+  return (
+    <thead {...props}>
+      <tr>{children}</tr>
+    </thead>
+  )
+}
+
+/**
+ * Строка таблицы: одна запись — платёж, перевод, операция. Строки разделены линией; при наведении строка подсвечена.
+ * `disabled` делает строку полупрозрачной и недоступной для указателя, но не для клавиатуры: кнопки и флажок в её
+ * ячейках заблокируйте сами (`disabled`). `dragging` делает строку поднятой над таблицей, пока её перетаскивают.
+ * Выбранную строку показывает флажок в колонке `selection`. Принимает `className` (объединяется со стилем через `cn`) и
+ * остальные атрибуты элемента `tr`.
+ *
+ * @summary Строка таблицы с наведением, заблокированным состоянием и перетаскиванием
+ */
+export function TableRow({
+  className,
+  disabled = false,
+  dragging = false,
+  ref,
+  ...props
+}: TableRowProps): ReactElement {
+  return (
+    // group/row: наведение и блокировку строки рисуют её ячейки (фон tr не скругляется вместе с углами подложки).
+    // Поднятая строка — белая подложка со скруглением 16px, как у угловых ячеек подложки, и тень overlay; ячейки при
+    // этом прозрачные, иначе их фон закрыл бы светлый внутренний край тени (в тёмной теме по нему строку и видно).
+    // dnd-kit сбрасывает фон поднятого элемента в слое @layer dnd-kit, но вставляет свой стиль в начало head, поэтому
+    // слой объявлен раньше слоёв Tailwind и класс фона его перекрывает. В режиме принудительных цветов теней нет, и
+    // строку обводит контур, как Card.
+    <tr
+      aria-disabled={disabled || undefined}
+      className={cn(
+        'tw:group/row',
+        disabled && 'tw:pointer-events-none',
+        dragging && 'tw:rounded-2xl tw:bg-surface tw:shadow-overlay tw:forced-colors:outline',
+        className,
+      )}
+      data-dragging={dragging || undefined}
+      ref={ref}
+      {...props}
+    />
+  )
+}
+
+// Шеврон сортировки 10px (chevron-down и chevron-up макета — ChevronUp Gravity UI): один рисунок, по убыванию повёрнут
+// вниз.
+function TableSortIcon({ direction }: TableSortIconProps): ReactElement {
+  return (
+    <ChevronUp
+      aria-hidden="true"
+      className={cn(
+        'tw:size-2.5 tw:shrink-0 tw:transition-transform tw:duration-100 tw:ease-out tw:motion-reduce:transition-none',
+        direction === 'descending' && 'tw:rotate-180',
+      )}
     />
   )
 }

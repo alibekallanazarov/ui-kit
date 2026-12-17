@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 
 import {
-  UNSTABLE_ToastQueue as ToastQueuePrimitive,
   type ToastOptions as QueueOptions,
+  UNSTABLE_ToastQueue as ToastQueuePrimitive,
 } from 'react-aria-components/Toast'
 
 import type { ToastContentValue, ToastOptions, ToastQueueOptions } from './Toast.types.ts'

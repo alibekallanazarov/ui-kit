@@ -1,10 +1,10 @@
-import { createRef, use, type ReactElement } from 'react'
+import { createRef, type ReactElement, use } from 'react'
 
 import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vite-plus/test'
 
-import { TextFieldContext, type InputProps } from '~/atoms/Input/index.ts'
+import { type InputProps, TextFieldContext } from '~/atoms/Input/index.ts'
 
 import { TextField } from './TextField.tsx'
 

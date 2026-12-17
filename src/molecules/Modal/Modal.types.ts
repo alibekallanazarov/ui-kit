@@ -3,23 +3,12 @@ import type { HTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
 import type { AvatarColor } from '~/atoms/Avatar/index.ts'
 import type { CloseButtonProps } from '~/atoms/CloseButton/index.ts'
 
-// Типы атрибутов React Aria (components.md) — через import(), а не import type: генератор манифеста Storybook 10.6.9
-// разрешает импорты как модули JS, у @react-types/shared модуля нет (только типы), и разбор файла падает с «Cannot find
-// module» — компонент остался бы в манифесте без пропсов.
-type AriaLabelingProps = import('@react-types/shared').AriaLabelingProps
-type DOMAttributes = import('@react-types/shared').DOMAttributes
-type DOMProps = import('@react-types/shared').DOMProps
-type GlobalDOMAttributes<T> = import('@react-types/shared').GlobalDOMAttributes<T>
-
 export type ModalBackdrop = 'blur' | 'opaque' | 'transparent'
-
 export interface ModalBodyProps extends HTMLAttributes<HTMLDivElement> {
   /** Ссылка на DOM-элемент тела окна. */
   ref?: Ref<HTMLDivElement>
 }
-
 export type ModalCloseButtonProps = CloseButtonProps
-
 export type ModalFooterOrientation = 'horizontal' | 'vertical'
 
 export interface ModalFooterProps extends HTMLAttributes<HTMLDivElement> {
@@ -86,7 +75,7 @@ export interface ModalProps
    * Содержимое окна: `ModalCloseButton`, `ModalHeader`, `ModalBody`, `ModalFooter`. Функция получает `close` — она
    * закрывает окно, например по кнопке «Отмена» в подвале.
    */
-  children?: ReactNode | ((renderProps: ModalRenderProps) => ReactNode)
+  children?: ((renderProps: ModalRenderProps) => ReactNode) | ReactNode
   /**
    * Закрывать ли окно щелчком по подложке. Выключайте, если закрытие без решения потеряет данные пользователя или
    * действие обязательно.
@@ -148,3 +137,14 @@ export interface ModalTriggerProps {
   /** Открыто ли окно — для управления состоянием вместе с `onOpenChange`. */
   open?: boolean
 }
+
+// Типы атрибутов React Aria (components.md) — через import(), а не import type: генератор манифеста Storybook 10.6.9
+// разрешает импорты как модули JS, у @react-types/shared модуля нет (только типы), и разбор файла падает с «Cannot find
+// module» — компонент остался бы в манифесте без пропсов.
+type AriaLabelingProps = import('@react-types/shared').AriaLabelingProps
+
+type DOMAttributes = import('@react-types/shared').DOMAttributes
+
+type DOMProps = import('@react-types/shared').DOMProps
+
+type GlobalDOMAttributes<T> = import('@react-types/shared').GlobalDOMAttributes<T>

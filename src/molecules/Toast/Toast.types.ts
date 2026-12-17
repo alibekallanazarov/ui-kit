@@ -5,14 +5,7 @@ import type { QueuedToast, UNSTABLE_ToastQueue } from 'react-aria-components/Toa
 import type { ButtonProps } from '~/atoms/Button/index.ts'
 import type { CloseButtonBaseProps } from '~/atoms/CloseButton/index.ts'
 
-// Типы атрибутов React Aria (components.md) — через import(), а не import type: генератор манифеста Storybook 10.6.9
-// разрешает импорты как модули JS, у @react-types/shared модуля нет (только типы), и разбор файла падает с «Cannot find
-// module» — компонент остался бы в манифесте без пропсов.
-type AriaLabelingProps = import('@react-types/shared').AriaLabelingProps
-type GlobalDOMAttributes<T> = import('@react-types/shared').GlobalDOMAttributes<T>
-
 export type ToastActionButtonProps = ButtonProps
-
 export interface ToastCloseButtonProps extends CloseButtonBaseProps {
   /** Доступное имя кнопки: что она закрывает. По умолчанию «Закрыть уведомление». */
   'aria-label'?: string
@@ -116,8 +109,8 @@ export interface ToastQueueOptions {
 // передаёт только aria-label, а dir ToastRegion ставит сам по локали (useLocale) поверх переданного.
 export interface ToastRegionProps
   extends
-    Pick<AriaLabelingProps, 'aria-label'>,
     Omit<GlobalDOMAttributes<HTMLDivElement>, 'dir'>,
+    Pick<AriaLabelingProps, 'aria-label'>,
     Pick<HTMLAttributes<HTMLDivElement>, 'className' | 'style'> {
   /**
    * Своё уведомление: функция получает `toast` из очереди и возвращает `Toast` из частей. Без неё уведомление
@@ -143,3 +136,10 @@ export interface ToastTitleProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 export type ToastVariant = 'accent' | 'danger' | 'default' | 'success' | 'warning'
+
+// Типы атрибутов React Aria (components.md) — через import(), а не import type: генератор манифеста Storybook 10.6.9
+// разрешает импорты как модули JS, у @react-types/shared модуля нет (только типы), и разбор файла падает с «Cannot find
+// module» — компонент остался бы в манифесте без пропсов.
+type AriaLabelingProps = import('@react-types/shared').AriaLabelingProps
+
+type GlobalDOMAttributes<T> = import('@react-types/shared').GlobalDOMAttributes<T>

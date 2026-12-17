@@ -1,89 +1,16 @@
-import { createElement, use, type ReactElement } from 'react'
+import { createElement, type ReactElement, use } from 'react'
 
 import { cn } from 'cn'
 import {
   Focusable,
   OverlayArrow,
-  Tooltip as TooltipPrimitive,
   TooltipContext,
+  Tooltip as TooltipPrimitive,
   TooltipTrigger as TooltipTriggerPrimitive,
   TooltipTriggerStateContext,
 } from 'react-aria-components/Tooltip'
 
 import type { TooltipProps, TooltipTriggerElementProps, TooltipTriggerProps } from './Tooltip.types.ts'
-
-// Элемент подсказки в Focusable. Focusable объединяет свои пропсы с пропсами элемента через mergeProps, где
-// aria-describedby элемента заменил бы ссылку на открытую подсказку, поэтому ссылка дописывается к нему здесь — по id
-// подсказки и состоянию из публичных контекстов TooltipTrigger React Aria.
-function TooltipTriggerElement({ children }: TooltipTriggerElementProps): ReactElement {
-  const state = use(TooltipTriggerStateContext)
-  const tooltip = use(TooltipContext)
-  const ownDescribedBy = children.props['aria-describedby']
-  // id в TooltipProps React Aria не объявлен (его кладёт useTooltipTrigger), поэтому тип сужает проверка.
-  const tooltipId =
-    state?.isOpen && tooltip && 'id' in tooltip && typeof tooltip.id === 'string' ? tooltip.id : undefined
-  // Заблокированный элемент (disabled у Button или Link) Focusable должен знать: иначе он ставит ему tabIndex 0 — Link
-  // без href попадает в порядок Tab, — а у button[disabled] в режиме разработки предупреждает, что элемент не получает
-  // фокус.
-  const disabled = 'disabled' in children.props && children.props.disabled === true
-
-  return (
-    <Focusable isDisabled={disabled}>
-      {/* createElement с типом и пропсами элемента, а не cloneElement: его тип результата теряет строковый тип */}
-      {/* элемента, которого требует Focusable; ref в React 19 — среди пропсов, поэтому он сохраняется. Пустая */}
-      {/* строка тоже заменила бы ссылку при слиянии, поэтому дописывается и к ней. */}
-      {typeof ownDescribedBy === 'string' && tooltipId
-        ? createElement(children.type, {
-            ...children.props,
-            'aria-describedby': `${tooltipId} ${ownDescribedBy}`.trim(),
-          })
-        : children}
-    </Focusable>
-  )
-}
-
-/**
- * Подсказка к элементу: первый дочерний элемент — элемент, к которому она относится (кнопка, ссылка), второй —
- * `Tooltip`. Подсказка появляется при наведении указателя через `delay` и сразу при фокусе с клавиатуры, а пока одна
- * подсказка открыта, соседние появляются без задержки. Исчезает через `closeDelay` после ухода указателя, сразу при
- * потере фокуса, нажатии элемента и любой клавиши в нём (Escape, Tab, стрелки — поэтому подсказка к полю ввода исчезает
- * с первым символом). Пока подсказка открыта, элемент связан с ней через `aria-describedby` (ссылка дополняет свой
- * `aria-describedby` элемента). Без `open` подсказка управляет состоянием сама; `onOpenChange` и `open` — чтобы
- * управлять им из приложения. Своего DOM-элемента не рендерит.
- *
- * - Элемент должен получать фокус: у заблокированного элемента (`disabled` у `Button` или `Link`) нет ни наведения, ни
- *   фокуса, и подсказка не появится.
- * - На сенсорных экранах наведения нет: не прячьте в подсказку то, без чего нельзя выполнить действие.
- *
- * @summary Показ Tooltip при наведении и фокусе на элементе
- */
-export function TooltipTrigger({
-  children: [trigger, tooltip],
-  closeDelay = 500,
-  defaultOpen,
-  delay = 1500,
-  disabled = false,
-  onOpenChange,
-  open,
-  trigger: triggerMode = 'hover',
-}: TooltipTriggerProps): ReactElement {
-  return (
-    // TooltipTrigger React Aria передаёт элементу обработчики наведения и фокуса через контекст, а Focusable —
-    // нативному элементу: Button библиотеки — обычный button, а не кнопка React Aria.
-    <TooltipTriggerPrimitive
-      closeDelay={closeDelay}
-      defaultOpen={defaultOpen}
-      delay={delay}
-      isDisabled={disabled}
-      isOpen={open}
-      onOpenChange={onOpenChange}
-      trigger={triggerMode}
-    >
-      <TooltipTriggerElement>{trigger}</TooltipTriggerElement>
-      {tooltip}
-    </TooltipTriggerPrimitive>
-  )
-}
 
 /**
  * Всплывающая подсказка: короткий текст, который поясняет иконку, элемент управления или сокращение. Появляется рядом с
@@ -150,5 +77,78 @@ export function Tooltip({
       )}
       {children}
     </TooltipPrimitive>
+  )
+}
+
+/**
+ * Подсказка к элементу: первый дочерний элемент — элемент, к которому она относится (кнопка, ссылка), второй —
+ * `Tooltip`. Подсказка появляется при наведении указателя через `delay` и сразу при фокусе с клавиатуры, а пока одна
+ * подсказка открыта, соседние появляются без задержки. Исчезает через `closeDelay` после ухода указателя, сразу при
+ * потере фокуса, нажатии элемента и любой клавиши в нём (Escape, Tab, стрелки — поэтому подсказка к полю ввода исчезает
+ * с первым символом). Пока подсказка открыта, элемент связан с ней через `aria-describedby` (ссылка дополняет свой
+ * `aria-describedby` элемента). Без `open` подсказка управляет состоянием сама; `onOpenChange` и `open` — чтобы
+ * управлять им из приложения. Своего DOM-элемента не рендерит.
+ *
+ * - Элемент должен получать фокус: у заблокированного элемента (`disabled` у `Button` или `Link`) нет ни наведения, ни
+ *   фокуса, и подсказка не появится.
+ * - На сенсорных экранах наведения нет: не прячьте в подсказку то, без чего нельзя выполнить действие.
+ *
+ * @summary Показ Tooltip при наведении и фокусе на элементе
+ */
+export function TooltipTrigger({
+  children: [trigger, tooltip],
+  closeDelay = 500,
+  defaultOpen,
+  delay = 1500,
+  disabled = false,
+  onOpenChange,
+  open,
+  trigger: triggerMode = 'hover',
+}: TooltipTriggerProps): ReactElement {
+  return (
+    // TooltipTrigger React Aria передаёт элементу обработчики наведения и фокуса через контекст, а Focusable —
+    // нативному элементу: Button библиотеки — обычный button, а не кнопка React Aria.
+    <TooltipTriggerPrimitive
+      closeDelay={closeDelay}
+      defaultOpen={defaultOpen}
+      delay={delay}
+      isDisabled={disabled}
+      isOpen={open}
+      onOpenChange={onOpenChange}
+      trigger={triggerMode}
+    >
+      <TooltipTriggerElement>{trigger}</TooltipTriggerElement>
+      {tooltip}
+    </TooltipTriggerPrimitive>
+  )
+}
+
+// Элемент подсказки в Focusable. Focusable объединяет свои пропсы с пропсами элемента через mergeProps, где
+// aria-describedby элемента заменил бы ссылку на открытую подсказку, поэтому ссылка дописывается к нему здесь — по id
+// подсказки и состоянию из публичных контекстов TooltipTrigger React Aria.
+function TooltipTriggerElement({ children }: TooltipTriggerElementProps): ReactElement {
+  const state = use(TooltipTriggerStateContext)
+  const tooltip = use(TooltipContext)
+  const ownDescribedBy = children.props['aria-describedby']
+  // id в TooltipProps React Aria не объявлен (его кладёт useTooltipTrigger), поэтому тип сужает проверка.
+  const tooltipId =
+    state?.isOpen && tooltip && 'id' in tooltip && typeof tooltip.id === 'string' ? tooltip.id : undefined
+  // Заблокированный элемент (disabled у Button или Link) Focusable должен знать: иначе он ставит ему tabIndex 0 — Link
+  // без href попадает в порядок Tab, — а у button[disabled] в режиме разработки предупреждает, что элемент не получает
+  // фокус.
+  const disabled = 'disabled' in children.props && children.props.disabled === true
+
+  return (
+    <Focusable isDisabled={disabled}>
+      {/* createElement с типом и пропсами элемента, а не cloneElement: его тип результата теряет строковый тип */}
+      {/* элемента, которого требует Focusable; ref в React 19 — среди пропсов, поэтому он сохраняется. Пустая */}
+      {/* строка тоже заменила бы ссылку при слиянии, поэтому дописывается и к ней. */}
+      {typeof ownDescribedBy === 'string' && tooltipId
+        ? createElement(children.type, {
+            ...children.props,
+            'aria-describedby': `${tooltipId} ${ownDescribedBy}`.trim(),
+          })
+        : children}
+    </Focusable>
   )
 }

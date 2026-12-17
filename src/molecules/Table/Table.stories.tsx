@@ -1,4 +1,4 @@
-import { useState, type ReactElement, type ReactNode } from 'react'
+import { type ReactElement, type ReactNode, useState } from 'react'
 
 import { configurator } from '@dnd-kit/abstract'
 import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers'
@@ -28,11 +28,11 @@ import {
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
+  type SortDirection,
   sortFn_alphanumeric,
   sortFn_basic,
   tableFeatures,
   useTable,
-  type SortDirection,
 } from '@tanstack/react-table'
 import { expect, screen, waitFor } from 'storybook/test'
 
@@ -62,8 +62,6 @@ import type { TableColumnProps } from './Table.types.ts'
 // 20px (размер и приглушённый цвет задают TableFooter и TableEmpty), стрелки метки — 12px (Chip). Цвет — currentColor.
 // Декоративны (aria-hidden): имя кнопке даёт aria-label или текст.
 
-type PaymentStatus = 'active' | 'paused'
-
 interface Payment {
   amount: number
   card: string
@@ -73,6 +71,8 @@ interface Payment {
   recipient: string
   status: PaymentStatus
 }
+
+type PaymentStatus = 'active' | 'paused'
 
 // Автоплатежи клиента: номер, получатель с картой, назначение, сумма и статус.
 const payments: Payment[] = [
@@ -149,36 +149,6 @@ const statuses: Record<PaymentStatus, { color: ChipProps['color']; label: string
 // Сумма с разрядами и валютой; Intl разделяет разряды неразрывным пробелом, между числом и валютой — тоже он.
 const formatAmount = (amount: number): string => `${new Intl.NumberFormat('ru-RU').format(amount)} сум`
 
-// Ячейки строки автоплатежа — общие для историй: номер — заголовок строки, получатель — аватар с именем и картой,
-// статус — метка, действия — кнопки-иконки.
-function PaymentIdCell({ payment }: { payment: Payment }): ReactElement {
-  return <TableCell as="th">{payment.id}</TableCell>
-}
-
-function RecipientCell({ payment }: { payment: Payment }): ReactElement {
-  return (
-    <TableCell>
-      <Avatar>{payment.initials}</Avatar>
-      <div>
-        <Text size="xs">{payment.recipient}</Text>
-        <Text size="xs">{payment.card}</Text>
-      </div>
-    </TableCell>
-  )
-}
-
-function StatusCell({ payment }: { payment: Payment }): ReactElement {
-  const status = statuses[payment.status]
-
-  return (
-    <TableCell>
-      <Chip color={status.color} variant="soft">
-        {status.label}
-      </Chip>
-    </TableCell>
-  )
-}
-
 function ActionsCell({ disabled = false, payment }: { disabled?: boolean; payment: Payment }): ReactElement {
   return (
     <TableCell align="end">
@@ -205,6 +175,12 @@ function ActionsCell({ disabled = false, payment }: { disabled?: boolean; paymen
       </Button>
     </TableCell>
   )
+}
+
+// Ячейки строки автоплатежа — общие для историй: номер — заголовок строки, получатель — аватар с именем и картой,
+// статус — метка, действия — кнопки-иконки.
+function PaymentIdCell({ payment }: { payment: Payment }): ReactElement {
+  return <TableCell as="th">{payment.id}</TableCell>
 }
 
 // Шапка и строки автоплатежей без сортировки и выбора — для историй вида, подвала и состояний строки.
@@ -236,6 +212,30 @@ function PaymentsContent({ disabledId, rows = payments }: { disabledId?: string;
         })}
       </TableBody>
     </TableContent>
+  )
+}
+
+function RecipientCell({ payment }: { payment: Payment }): ReactElement {
+  return (
+    <TableCell>
+      <Avatar>{payment.initials}</Avatar>
+      <div>
+        <Text size="xs">{payment.recipient}</Text>
+        <Text size="xs">{payment.card}</Text>
+      </div>
+    </TableCell>
+  )
+}
+
+function StatusCell({ payment }: { payment: Payment }): ReactElement {
+  const status = statuses[payment.status]
+
+  return (
+    <TableCell>
+      <Chip color={status.color} variant="soft">
+        {status.label}
+      </Chip>
+    </TableCell>
   )
 }
 

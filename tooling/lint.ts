@@ -3,6 +3,35 @@ import type { OxlintConfig } from 'vite-plus/lint'
 import { importBoundaries } from './import-boundaries.ts'
 import type { StrictConfig } from './types.ts'
 
+// Сортировка того, что не сортируют Oxfmt и встроенные правила Oxlint: Perfectionist, JS-плагин (lint.jsPlugins), набор
+// recommended-natural, как в template. Не включены sort-imports (импорты сортирует Oxfmt, fmt.sortImports) и
+// sort-objects (ключи объектов сортирует sort-keys). sort-named-imports, в отличие от template, включено: Oxfmt, в
+// отличие от плагина Prettier, имена внутри фигурных скобок не сортирует. Имена правил JS-плагинов Oxlint не знает, а
+// StrictConfig убирает индексную сигнатуру карты правил, поэтому они заданы отдельно и добавляются в rules разворотом.
+const natural: ['error', { type: 'natural' }] = ['error', { type: 'natural' }]
+const perfectionistRules: Record<`perfectionist/${string}`, typeof natural> = {
+  'perfectionist/sort-array-includes': natural,
+  'perfectionist/sort-classes': natural,
+  'perfectionist/sort-decorators': natural,
+  'perfectionist/sort-enums': natural,
+  'perfectionist/sort-export-attributes': natural,
+  'perfectionist/sort-exports': natural,
+  'perfectionist/sort-heritage-clauses': natural,
+  'perfectionist/sort-import-attributes': natural,
+  'perfectionist/sort-interfaces': natural,
+  'perfectionist/sort-intersection-types': natural,
+  'perfectionist/sort-jsx-props': natural,
+  'perfectionist/sort-maps': natural,
+  'perfectionist/sort-modules': natural,
+  'perfectionist/sort-named-exports': natural,
+  'perfectionist/sort-named-imports': natural,
+  'perfectionist/sort-object-types': natural,
+  'perfectionist/sort-sets': natural,
+  'perfectionist/sort-switch-case': natural,
+  'perfectionist/sort-union-types': natural,
+  'perfectionist/sort-variable-declarations': natural,
+}
+
 // Блок lint (Oxlint). dist/ здесь не исключён: Oxfmt и Oxlint сами пропускают всё, что перечислено в .gitignore.
 export const lint = {
   // Правила категории correctness включены по умолчанию; добавлена suspicious — вероятные ошибки. Уровень warn у обеих
@@ -10,6 +39,8 @@ export const lint = {
   categories: {
     suspicious: 'warn',
   },
+  // JS-плагины ESLint, которые Oxlint загружает сам (правила — в perfectionistRules).
+  jsPlugins: ['eslint-plugin-perfectionist'],
   options: {
     // Предупреждения линтера блокируют vp check и коммит так же, как ошибки.
     denyWarnings: true,
@@ -34,6 +65,7 @@ export const lint = {
   // no-confusing-non-null-assertion уже входит в suspicious. Правило typescript/consistent-type-imports не нужно:
   // импорт типов через import type требует verbatimModuleSyntax.
   rules: {
+    ...perfectionistRules,
     // Тело стрелочной функции из одного return пишется выражением: () => value.
     'arrow-body-style': 'error',
     // Тело условий и циклов всегда в фигурных скобках. Значение по умолчанию 'all' не конфликтует с форматтером (README
