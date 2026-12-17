@@ -275,7 +275,7 @@ export const Secondary: Story = {
 /**
  * Строка списка событий или операций: без фона и тени, картинка слева, рядом заголовок и время.
  *
- * @summary Строка списка без подложки (transparent, side)
+ * @summary Строка списка без подложки (side, transparent)
  */
 export const Transparent: Story = {
   args: {

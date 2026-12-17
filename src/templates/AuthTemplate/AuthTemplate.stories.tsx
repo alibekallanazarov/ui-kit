@@ -32,7 +32,7 @@ const requestCode = fn<(formData: FormData) => void>()
  * Вход по номеру телефона: одно поле и кнопка, которая отправляет форму. Тот же шаблон, что у `SignUpPage`, с другой
  * формой — так собираются все экраны входа и регистрации.
  *
- * @summary Вход по номеру телефона с одним полем и кнопкой (children, action)
+ * @summary Вход по номеру телефона с одним полем и кнопкой (action, children)
  */
 export const Default: Story = {
   args: {

@@ -108,7 +108,7 @@ export const Outline: Story = {
 /**
  * Переход по страницам истории операций в плотном интерфейсе. Размер задаёт группа, кнопки получают его сами.
  *
- * @summary Компактные кнопки «Назад» и «Вперёд» (size sm, Button tertiary)
+ * @summary Компактные кнопки «Назад» и «Вперёд» (Button tertiary, size sm)
  */
 export const Small: Story = {
   args: {

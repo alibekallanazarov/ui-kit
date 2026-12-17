@@ -43,7 +43,7 @@ describe('Toast', () => {
     expect([...region.classList]).toEqual(expect.arrayContaining(['tw:bottom-4', 'tw:flex-col-reverse']))
     expect(notification.getAttribute('aria-describedby')).toBe(screen.getByText('Он появится в разделе «Платежи»').id)
     expect([...notification.classList]).toEqual(
-      expect.arrayContaining(['tw:text-foreground-overlay', 'tw:[view-transition-class:tw-toast_tw-toast-bottom]']),
+      expect.arrayContaining(['tw:[view-transition-class:tw-toast_tw-toast-bottom]', 'tw:text-foreground-overlay']),
     )
     expect(notification.style.viewTransitionName).not.toBe('')
     expect(notification.querySelector('[aria-hidden="true"] > svg')).not.toBeNull()

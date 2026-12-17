@@ -1,6 +1,5 @@
 {
-  // Конфигурация инструментов (Vite+, Storybook) выполняется в Node.js; код библиотеки в src/ типов Node.js не видит.
-  "extends": "./tsconfig.app.json",
+  // Конфигурация инструментов (Storybook, Vite+) выполняется в Node.js; код библиотеки в src/ типов Node.js не видит.
   "compilerOptions": {
     // Декларации (.d.ts) из конфигурации никогда не выводятся, поэтому не проверяется, можно ли их записать: иначе типы
     // экспортов tooling/ требовали бы ссылок на вложенные зависимости (TS2883 у pack и postcss: типы postcss; TS4023 у
@@ -9,5 +8,6 @@
     // Типы Node.js (import.meta.dirname, node:path) заменяют vite-plus/client из tsconfig.app.json.
     "types": ["node"]
   },
+  "extends": "./tsconfig.app.json",
   "include": [".storybook/main.ts", "tooling", "vite.config.ts"]
 }

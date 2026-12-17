@@ -163,6 +163,7 @@ interface Story {
 const storiesOf = (file: string): Story[] => {
   const source = lines(file)
   const stories: Story[] = []
+
   for (const [index, line] of source.entries()) {
     const name = /^export const (\w+): Story = \{/.exec(line)?.[1]
     const last = stories.at(-1)
@@ -174,6 +175,7 @@ const storiesOf = (file: string): Story[] => {
       last.body.push(line)
     }
   }
+
   return stories
 }
 const checkTestStory = (at: string, story: Story, base: Story | undefined, previous: Story | undefined): void => {
@@ -277,6 +279,7 @@ const tokenize = (text: string): string[] => {
   const tokens: string[] = []
   let current = ''
   let code = false
+
   for (const char of text) {
     if (char === '`') {
       code = !code
@@ -288,6 +291,7 @@ const tokenize = (text: string): string[] => {
       current += char
     }
   }
+
   tokens.push(current)
   return tokens.filter((token) => token !== '')
 }
@@ -308,6 +312,7 @@ const wrap = (comment: Comment, hang: string, tokens: string[]): string[] => {
   const result: string[] = []
   let words: string[] = []
   const join = (list: string[]): string => (result.length > 0 ? comment.head + hang : comment.head) + list.join(' ')
+
   for (const token of tokens) {
     if (words.length === 0 || length(join([...words, token])) + length(comment.tail) <= MAX) {
       words.push(token)
@@ -320,6 +325,7 @@ const wrap = (comment: Comment, hang: string, tokens: string[]): string[] => {
       words = [token]
     }
   }
+
   result.push(join(words) + comment.tail)
   return result
 }

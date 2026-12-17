@@ -379,7 +379,7 @@ export const VerticalTest: Story = {
 /**
  * Разделы справки в столбец без плашки: выбранный раздел отмечает линия слева, как в боковом меню документации.
  *
- * @summary Разделы справки в столбец с линией (secondary, orientation vertical)
+ * @summary Разделы справки в столбец с линией (orientation vertical, secondary)
  */
 export const SecondaryVertical: Story = {
   args: {
