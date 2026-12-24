@@ -87,6 +87,15 @@ describe('Avatar', () => {
     expect(screen.queryByText('МЮ')).toBeNull()
   })
 
+  it('битая картинка из кеша (complete с нулевой шириной) оставляет запасное содержимое', () => {
+    vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true)
+    vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(0)
+
+    render(<Avatar src="/broken.png">МЮ</Avatar>)
+
+    expect(screen.getByText('МЮ')).toBeDefined()
+  })
+
   it('при смене src снова показывает запасное содержимое, пока новая картинка не загрузится', () => {
     const { container, rerender } = render(<Avatar src="/avatar.png">МЮ</Avatar>)
     fireEvent.load(getImage(container))

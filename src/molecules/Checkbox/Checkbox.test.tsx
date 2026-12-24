@@ -141,6 +141,8 @@ describe('Checkbox', () => {
     expect(description.classList.contains('tw:text-foreground-muted')).toBe(true)
     expect(error.classList.contains('tw:text-danger')).toBe(true)
     expect(screen.getByText('Принимаю условия перевода').classList.contains('tw:text-danger')).toBe(true)
+    // Отмеченный ошибочный флажок — с заливкой danger, а не accent.
+    expect(checkbox.nextElementSibling?.classList.contains('tw:peer-aria-invalid:peer-checked:bg-danger')).toBe(true)
   })
 
   it('пустое errorMessage не считается ошибкой', () => {
@@ -201,14 +203,14 @@ describe('Checkbox', () => {
         </fieldset>
       ),
     },
-  ])('$name блокирует флажок, а корневой элемент вместе с подписью делает без наведения', ({ ui }) => {
+  ])('$name блокирует флажок, а корневой элемент вместе с подписью — полупрозрачный и без наведения', ({ ui }) => {
     render(ui)
 
     const checkbox = screen.getByRole('checkbox')
     expect(checkbox.matches(':disabled')).toBe(true)
-    expect(checkbox.closest('[class~="tw:has-disabled:pointer-events-none"]')?.textContent).toBe(
-      'Подключить автоплатёж',
-    )
+    const root = checkbox.closest('[class~="tw:has-disabled:opacity-50"]')
+    expect(root?.textContent).toBe('Подключить автоплатёж')
+    expect(root?.classList.contains('tw:has-disabled:pointer-events-none')).toBe(true)
   })
 
   it('внутри ошибочной группы становится ошибочным без своего сообщения и ссылается на сообщение группы', () => {

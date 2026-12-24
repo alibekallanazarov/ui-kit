@@ -42,9 +42,11 @@ export const DefaultTest: Story = {
     await expect(checkbox).toBeRequired()
     await expect(checkbox).not.toBeChecked()
 
-    // Флажок получает фокус по Tab и переключается клавишей Space.
+    // Флажок получает фокус по Tab и переключается клавишей Space. Само поле прозрачное, кольцо фокуса (2px за зазором
+    // 2px) рисует квадрат рядом с ним.
     await userEvent.tab()
     await expect(checkbox).toHaveFocus()
+    await expect(getComputedStyle(checkbox.nextElementSibling!).boxShadow).toContain('0px 0px 0px 4px')
 
     await userEvent.keyboard(' ')
     await expect(checkbox).toBeChecked()

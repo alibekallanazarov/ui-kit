@@ -1,9 +1,10 @@
-import type { ReactElement } from 'react'
+import { type ReactElement, useState } from 'react'
 
 import { CreditCard, Globe, House, Receipt, Smartphone, Wallet } from '@gravity-ui/icons'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, fn, waitFor } from 'storybook/test'
+import { expect, fn, waitFor, within } from 'storybook/test'
 
+import { Button } from '~/atoms/Button/index.ts'
 import { Text } from '~/atoms/Text/index.ts'
 
 import { Tab, TabList, TabPanel, Tabs, TabSeparator } from './Tabs.tsx'
@@ -26,6 +27,56 @@ const months: string[] = [
   'Ноябрь',
   'Декабрь',
 ]
+
+// Список, вкладки которого меняются после появления: кнопка заменяет вкладки before (id → подпись) на after.
+function ChangingTabs({
+  after,
+  before,
+}: {
+  after: Record<string, string>
+  before: Record<string, string>
+}): ReactElement {
+  const [labels, setLabels] = useState(before)
+
+  return (
+    <>
+      <Button
+        onClick={() => {
+          setLabels(after)
+        }}
+        variant="secondary"
+      >
+        Обновить разделы
+      </Button>
+      <Tabs fullWidth>
+        <TabList aria-label="Разделы">
+          {Object.entries(labels).map(([id, label]) => (
+            <Tab id={id} key={id}>
+              {label}
+            </Tab>
+          ))}
+        </TabList>
+        {Object.entries(labels).map(([id, label]) => (
+          <TabPanel id={id} key={id}>
+            <Text size="sm">{label}</Text>
+          </TabPanel>
+        ))}
+      </Tabs>
+    </>
+  )
+}
+
+// Шевроны скрыты от скринридеров, поэтому ищутся по разметке.
+const getChevrons = (root: HTMLElement): HTMLButtonElement[] => [
+  ...root.querySelectorAll<HTMLButtonElement>('button[aria-hidden="true"]'),
+]
+
+// Края списка, у которых сейчас видны шевроны: край определяется по положению относительно середины списка.
+const getChevronSides = (root: HTMLElement): string[] => {
+  const { left, width } = within(root).getByRole('tablist').getBoundingClientRect()
+
+  return getChevrons(root).map((chevron) => (chevron.getBoundingClientRect().left < left + width / 2 ? 'start' : 'end'))
+}
 
 const meta = {
   component: Tabs,
@@ -447,12 +498,11 @@ export const OverflowTest: Story = {
   ...Overflow,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const list = canvas.getByRole('tablist')
-    // Шевроны скрыты от скринридеров, поэтому ищутся по разметке; у начала списка шеврона «назад» нет.
-    const scrollButtons = (): HTMLButtonElement[] => [...canvasElement.querySelectorAll('button')]
-    await waitFor(() => expect(scrollButtons()).toHaveLength(1))
+    // У начала списка шеврона «назад» нет.
+    await waitFor(() => expect(getChevrons(canvasElement)).toHaveLength(1))
 
     // Шеврон лежит поверх крайней вкладки, поэтому его область нажатия — не меньше 24px (WCAG 2.5.8).
-    const [next] = scrollButtons()
+    const [next] = getChevrons(canvasElement)
     const { height, width } = next?.getBoundingClientRect() ?? { height: 0, width: 0 }
     await expect(Math.min(height, width)).toBeGreaterThanOrEqual(24)
 
@@ -461,13 +511,71 @@ export const OverflowTest: Story = {
       await userEvent.click(next)
     }
     await waitFor(() => expect(list.scrollLeft).toBeGreaterThan(0))
-    await waitFor(() => expect(scrollButtons()).toHaveLength(2))
+    await waitFor(() => expect(getChevrons(canvasElement)).toHaveLength(2))
     await expect(next).not.toHaveFocus()
 
     await userEvent.click(canvas.getByRole('tab', { name: 'Январь' }))
     await userEvent.keyboard('{End}')
     await expect(canvas.getByRole('tab', { name: 'Декабрь' })).toHaveAttribute('aria-selected', 'true')
-    await waitFor(() => expect(scrollButtons()).toHaveLength(1))
+    await waitFor(() => expect(getChevrons(canvasElement)).toHaveLength(1))
+  },
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
+// Вкладка, добавленная за докрученный край: размер списка не изменился, и шеврон «вперёд» возвращает только подписка на
+// состав вкладок.
+export const OverflowAddedTabTest: Story = {
+  ...Overflow,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const list = canvas.getByRole('tablist')
+    await waitFor(() => expect(getChevronSides(canvasElement)).toEqual(['end']))
+    list.scrollTo({ left: list.scrollWidth })
+    await waitFor(() => expect(getChevronSides(canvasElement)).toEqual(['start']))
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Обновить разделы' }))
+    await waitFor(() => expect(getChevronSides(canvasElement)).toEqual(['start', 'end']))
+  },
+  render: (): ReactElement => {
+    const before = { documents: 'Документы', limits: 'Лимиты', notifications: 'Уведомления', operations: 'Операции' }
+
+    return <ChangingTabs after={{ ...before, security: 'Безопасность' }} before={before} />
+  },
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
+// Подпись, ставшая длиннее: размер списка и состав вкладок прежние, и шеврон появляется только благодаря подписке на
+// размер самих вкладок.
+export const OverflowLongerLabelTest: Story = {
+  ...Overflow,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await expect(getChevronSides(canvasElement)).toEqual([])
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Обновить разделы' }))
+    await waitFor(() => expect(getChevronSides(canvasElement)).toEqual(['end']))
+  },
+  render: (): ReactElement => (
+    <ChangingTabs
+      after={{ limits: 'Лимиты', operations: 'Операции по всем счетам и картам' }}
+      before={{ limits: 'Лимиты', operations: 'Операции' }}
+    />
+  ),
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
+// Список, ставший шире: размер и состав вкладок прежние, и шеврон исчезает только благодаря подписке на размер самого
+// списка.
+export const OverflowWiderListTest: Story = {
+  ...Overflow,
+  play: async ({ canvas, canvasElement }) => {
+    const list = canvas.getByRole('tablist')
+    await waitFor(() => expect(getChevronSides(canvasElement)).toEqual(['end']))
+    // Первый вызов ResizeObserver после подписки проходит до расширения списка: иначе шеврон убрал бы он.
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    })
+
+    list.style.minWidth = `${String(list.scrollWidth)}px`
+    await waitFor(() => expect(getChevronSides(canvasElement)).toEqual([]))
   },
   tags: ['!autodocs', '!dev', '!manifest'],
 }

@@ -113,11 +113,12 @@ export const KeyboardSelectionTest: Story = {
     await expect(trigger).toHaveFocus()
     await expect(trigger).toHaveTextContent('Основная карта Uzcard')
 
-    // Enter открывает список, фокус — на выбранном варианте.
+    // Enter открывает список, фокус — на выбранном варианте, с кольцом (2px за зазором 2px).
     await userEvent.keyboard('{Enter}')
     const selected = await screen.findByRole('option', { name: 'Основная карта Uzcard' })
     await expect(selected).toHaveAttribute('aria-selected', 'true')
     await waitFor(() => expect(selected).toHaveFocus())
+    await expect(getComputedStyle(selected).boxShadow).toContain('0px 0px 0px 4px')
 
     // Стрелка вниз и Enter выбирают следующий вариант, список закрывается, фокус — в поле.
     await userEvent.keyboard('{ArrowDown}{Enter}')

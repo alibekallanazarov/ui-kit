@@ -29,9 +29,11 @@ export const DefaultTest: Story = {
     const control = canvas.getByRole('switch', { name: 'Уведомления о списаниях' })
     await expect(control).not.toBeChecked()
 
-    // Получает фокус по Tab и переключается клавишей Space.
+    // Получает фокус по Tab и переключается клавишей Space. Само поле прозрачное, кольцо фокуса (2px за зазором 2px)
+    // рисует дорожка рядом с ним.
     await userEvent.tab()
     await expect(control).toHaveFocus()
+    await expect(getComputedStyle(control.nextElementSibling!).boxShadow).toContain('0px 0px 0px 4px')
 
     await userEvent.keyboard(' ')
     await expect(control).toBeChecked()

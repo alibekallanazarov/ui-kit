@@ -176,18 +176,23 @@ describe('Select', () => {
     expect(form && new FormData(form).get('currency')).toBe('usd')
   })
 
-  it('в заблокированном fieldset кнопка поля заблокирована и полупрозрачна, как с disabled', () => {
+  it('в заблокированном fieldset кнопка поля заблокирована, а все части полупрозрачны, как с disabled', () => {
     render(
       <fieldset disabled>
-        <Select label="Валюта счёта">
+        <Select description="Валюту открытого счёта изменить нельзя" label="Валюта счёта">
           <SelectItem id="usd">Доллар США</SelectItem>
         </Select>
       </fieldset>,
     )
 
-    // Полупрозрачность и подписи, и кнопки — от :disabled кнопки, а не от пропа disabled.
+    // Полупрозрачность подписи, кнопки и подсказки — от :disabled кнопки, а не от пропа disabled.
     expect(getTrigger().matches(':disabled')).toBe(true)
     expect(getTrigger().classList.contains('tw:disabled:opacity-50')).toBe(true)
+    for (const text of ['Валюта счёта', 'Валюту открытого счёта изменить нельзя']) {
+      expect(
+        screen.getByText(text).closest('[class~="tw:group-has-[button:disabled]/select:opacity-50"]'),
+      ).not.toBeNull()
+    }
   })
 
   it('заблокированное поле не открывает список', async () => {

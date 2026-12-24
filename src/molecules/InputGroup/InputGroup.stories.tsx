@@ -84,8 +84,13 @@ export const Default: Story = {
 export const DefaultTest: Story = {
   ...Default,
   play: async ({ canvas, userEvent }) => {
-    // Суффикс не входит в значение: в поле только введённое число.
+    // Кольцо фокуса 2px обводит группу целиком, а не поле внутри неё.
     const input = canvas.getByRole('textbox', { name: 'Сумма перевода, сум' })
+    await userEvent.tab()
+    await expect(input).toHaveFocus()
+    await expect(getComputedStyle(input.parentElement!).boxShadow).toContain('0px 0px 0px 2px')
+
+    // Суффикс не входит в значение: в поле только введённое число.
     await userEvent.type(input, '150000')
     await expect(input).toHaveValue('150000')
   },

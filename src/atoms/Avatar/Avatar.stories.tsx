@@ -18,6 +18,10 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
+// Ожидание картинки: в начале полного прогона сервер Vite занят, и она загружается дольше секунды, которую waitFor ждёт
+// по умолчанию.
+const imageTimeout = { timeout: 5000 }
+
 /**
  * Инициалы, когда фото нет, например у получателя перевода из контактов. Вид по умолчанию; имя для скринридеров задаёт
  * `aria-label`.
@@ -83,7 +87,7 @@ export const PhotoTest: Story = {
   ...Photo,
   play: async ({ canvas }) => {
     // Загруженное фото заменяет инициалы.
-    await waitFor(() => expect(canvas.queryByText('МЮ')).not.toBeInTheDocument())
+    await waitFor(() => expect(canvas.queryByText('МЮ')).not.toBeInTheDocument(), imageTimeout)
     await expect(canvas.getByRole('img', { name: 'Мадина Юсупова' })).toBeVisible()
   },
   tags: ['!autodocs', '!dev', '!manifest'],
@@ -103,7 +107,7 @@ export const BrokenPhotoTest: Story = {
   play: async ({ canvas, canvasElement }) => {
     // Картинка по битому адресу загружается с ошибкой: она завершена, но без ширины.
     const image = canvasElement.querySelector('img')
-    await waitFor(() => expect(image?.complete === true && image.naturalWidth === 0).toBe(true))
+    await waitFor(() => expect(image?.complete === true && image.naturalWidth === 0).toBe(true), imageTimeout)
 
     // Инициалы остаются на месте битой картинки, а сама она невидима.
     await expect(canvas.getByText('МЮ')).toBeVisible()
