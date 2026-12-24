@@ -141,12 +141,15 @@ function TooltipTriggerElement({ children }: TooltipTriggerElementProps): ReactE
   return (
     <Focusable isDisabled={disabled}>
       {/* createElement с типом и пропсами элемента, а не cloneElement: его тип результата теряет строковый тип */}
-      {/* элемента, которого требует Focusable; ref в React 19 — среди пропсов, поэтому он сохраняется. Пустая */}
-      {/* строка тоже заменила бы ссылку при слиянии, поэтому дописывается и к ней. */}
+      {/* элемента, которого требует Focusable. */}
       {typeof ownDescribedBy === 'string' && tooltipId
         ? createElement(children.type, {
             ...children.props,
+            // Пустая строка тоже заменила бы ссылку при слиянии, поэтому ссылка дописывается и к ней.
             'aria-describedby': `${tooltipId} ${ownDescribedBy}`.trim(),
+            // key, в отличие от ref, не входит в пропсы: без него React создал бы элемент заново, и он потерял бы
+            // фокус. null стал бы строкой "null".
+            key: children.key ?? undefined,
           })
         : children}
     </Focusable>

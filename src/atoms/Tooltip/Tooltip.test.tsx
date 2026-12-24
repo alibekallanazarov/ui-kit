@@ -1,9 +1,9 @@
 import { createRef } from 'react'
 
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { I18nProvider } from 'react-aria-components/I18nProvider'
-import { describe, expect, it, vi } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
 import { Tooltip, TooltipTrigger } from './Tooltip.tsx'
 import type { TooltipProps } from './Tooltip.types.ts'
@@ -18,7 +18,50 @@ const renderOpenTooltip = (props: TooltipProps = {}): ReturnType<typeof render> 
     </TooltipTrigger>,
   )
 
+// Подменённые часы идут на ms вперёд.
+const wait = (ms: number): void => {
+  act(() => {
+    vi.advanceTimersByTime(ms)
+  })
+}
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
 describe('Tooltip', () => {
+  // Первым в файле: пока недавно была открыта другая подсказка, React Aria показывает следующую без задержки.
+  it('delay и closeDelay задают задержки появления и исчезновения при наведении', () => {
+    vi.useFakeTimers()
+    render(
+      <TooltipTrigger closeDelay={200} delay={300}>
+        <button type="button">Скопировать</button>
+        <Tooltip>Скопировать номер счёта</Tooltip>
+      </TooltipTrigger>,
+    )
+    const button = screen.getByRole('button')
+
+    // Подсказку показывает только указатель: React Aria отличает его от фокуса по последнему событию страницы.
+    fireEvent.pointerMove(document.body, { pointerType: 'mouse' })
+    fireEvent.pointerEnter(button, { pointerType: 'mouse' })
+    wait(299)
+
+    expect(screen.queryByRole('tooltip')).toBeNull()
+
+    wait(1)
+
+    expect(screen.queryByRole('tooltip')).not.toBeNull()
+
+    fireEvent.pointerLeave(button, { pointerType: 'mouse' })
+    wait(199)
+
+    expect(screen.queryByRole('tooltip')).not.toBeNull()
+
+    wait(1)
+
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
   it('TooltipTrigger открывает подсказку фокусом с клавиатуры и закрывает её по Escape', async () => {
     const user = userEvent.setup()
     const onOpenChange = vi.fn()
@@ -75,6 +118,26 @@ describe('Tooltip', () => {
     const button = screen.getByRole('button')
     expect(button.getAttribute('aria-describedby')).toBe(`${screen.getByRole('tooltip').id} fee`)
     expect(ref.current).toBe(button)
+  })
+
+  // Новый key при открытии подсказки создал бы элемент заново, и фокус ушёл бы на body.
+  it('открытая подсказка сохраняет key элемента со своим aria-describedby: он остаётся тем же и в фокусе', async () => {
+    const user = userEvent.setup()
+    render(
+      <TooltipTrigger>
+        <button aria-describedby="fee" key="transfer" type="button">
+          Перевести
+        </button>
+        <Tooltip>Перевод по номеру телефона</Tooltip>
+      </TooltipTrigger>,
+    )
+    const button = screen.getByRole('button')
+
+    await user.tab()
+
+    expect(screen.getByRole('tooltip')).toBeDefined()
+    expect(screen.getByRole('button')).toBe(button)
+    expect(document.activeElement).toBe(button)
   })
 
   it('пустой aria-describedby элемента не стирает ссылку на открытую подсказку', () => {
