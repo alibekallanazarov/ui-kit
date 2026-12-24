@@ -112,6 +112,8 @@ export interface ToastRegionProps
     Omit<GlobalDOMAttributes<HTMLDivElement>, 'dir'>,
     Pick<AriaLabelingProps, 'aria-label'>,
     Pick<HTMLAttributes<HTMLDivElement>, 'className' | 'style'> {
+  /** Не принимается: React Aria его отбрасывает. Имя области задаёт `aria-label`. */
+  'aria-labelledby'?: never
   /**
    * Своё уведомление: функция получает `toast` из очереди и возвращает `Toast` из частей. Без неё уведомление
    * собирается из содержимого: иконка, заголовок, описание, кнопка действия и кнопка закрытия. Уведомлению с кнопкой

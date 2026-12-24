@@ -28,7 +28,8 @@ export interface CardHeaderProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>
 }
 
-export interface CardImageProps extends ImgHTMLAttributes<HTMLImageElement> {
+// children исключён: у img их не бывает, и React не отрисовал бы картинку.
+export interface CardImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'children'> {
   /**
    * Текстовая замена картинки. Пустая строка — для декоративной картинки, которая повторяет текст карточки или служит
    * фоном.

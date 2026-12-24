@@ -384,4 +384,19 @@ describe('Toast', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(onClose).not.toHaveBeenCalled()
   })
+
+  it('aria-labelledby области TypeScript отклоняет: React Aria его отбрасывает, имя задаёт aria-label', () => {
+    render(
+      <>
+        <h2 id="notifications">Уведомления банка</h2>
+        {/* @ts-expect-error имя области — aria-label. */}
+        <ToastRegion aria-labelledby="notifications" />
+      </>,
+    )
+    act(() => {
+      toast('Перевод отправлен')
+    })
+
+    expect(screen.getByRole('region').hasAttribute('aria-labelledby')).toBe(false)
+  })
 })

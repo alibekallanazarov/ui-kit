@@ -143,4 +143,11 @@ describe('Card', () => {
     expect(headerRef.current?.contains(titleRef.current)).toBe(true)
     expect(titleRef.current).toBe(screen.getByRole('heading'))
   })
+
+  it('children картинки TypeScript отклоняет: у img их не бывает, и React не отрисовал бы карточку', () => {
+    // @ts-expect-error текст карточки — в CardContent.
+    const image = <CardImage alt="">Кешбэк 5% на заправках</CardImage>
+
+    expect(() => render(<Card>{image}</Card>)).toThrow('img is a void element tag')
+  })
 })
