@@ -1,5 +1,8 @@
-﻿import './styles.css'
+import './styles.css'
 
+// Язык и направление текста компонентов на React Aria: провайдер из react-aria-components другой версии на них не
+// действует.
+export { I18nProvider, type I18nProviderProps } from 'react-aria-components/I18nProvider'
 export { Avatar, type AvatarProps } from '~/atoms/Avatar/index.ts'
 export { Button, type ButtonProps } from '~/atoms/Button/index.ts'
 export { Chip, type ChipProps } from '~/atoms/Chip/index.ts'
