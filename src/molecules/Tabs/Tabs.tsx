@@ -185,7 +185,8 @@ export function TabList({
 
   // Диапазон прокрутки, в котором видна выбранная вкладка; null, пока её нет.
   const selectedRange = useRef<null | ScrollRange>(null)
-  // Идёт ли плавная прокрутка к выбранной вкладке: от выбора до момента, когда вкладка стала видна.
+  // Идёт ли плавная прокрутка к выбранной вкладке: от выбора до момента, когда вкладка стала видна или прокрутка
+  // остановилась раньше, потому что её прервал пользователь.
   const scrollingToSelected = useRef(false)
 
   // Можно ли прокрутить список к началу и к концу: пересчитывается при прокрутке и при изменении размеров списка или
@@ -206,6 +207,10 @@ export function TabList({
           scrollingToSelected.current = false
         }
         update()
+      }
+      // Safari до 26.2 не присылает scrollend: там прерванная прокрутка закончится при следующей смене размеров.
+      const handleScrollEnd = (): void => {
+        scrollingToSelected.current = false
       }
       // Выбранная вкладка остаётся на виду и при смене размеров (загрузился шрифт, сменилась подпись, список стал уже),
       // если до неё она была видна или список к ней прокручивался. Если пользователь прокрутил список и увёл её за
@@ -230,6 +235,7 @@ export function TabList({
       setList(element)
       mutationObserver.observe(element, { childList: true })
       element.addEventListener('scroll', handleScroll, { passive: true })
+      element.addEventListener('scrollend', handleScrollEnd)
       observeSizes()
 
       return (): void => {
@@ -237,6 +243,7 @@ export function TabList({
         resizeObserver.disconnect()
         mutationObserver.disconnect()
         element.removeEventListener('scroll', handleScroll)
+        element.removeEventListener('scrollend', handleScrollEnd)
       }
     },
     [orientation],

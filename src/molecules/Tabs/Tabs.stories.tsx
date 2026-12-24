@@ -785,6 +785,30 @@ export const OverflowScrolledAwayTest: Story = {
   tags: ['!autodocs', '!dev', '!manifest'],
 }
 
+// Плавную прокрутку к выбранной вкладке прервал пользователь: список остаётся там, где он его оставил.
+export const OverflowInterruptedScrollTest: Story = {
+  ...Overflow,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const list = canvas.getByRole('tablist')
+    enableSmoothScroll(list)
+    await userEvent.click(canvas.getByRole('tab', { name: 'Операции' }))
+    await waitFor(() => expect(list.scrollLeft).toBeGreaterThan(0))
+    list.scrollTo({ behavior: 'instant', left: 0 })
+    await waitForScrollStop(list)
+    const offset = list.scrollLeft
+    await expect(getTabGaps(canvasElement, 'Операции').right).toBeLessThan(0)
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Обновить разделы' }))
+    await canvas.findByRole('tab', { name: 'Документы по всем счетам' })
+    await waitForScrollStop(list)
+    await expect(list.scrollLeft).toBe(offset)
+  },
+  render: (): ReactElement => (
+    <ChangingTabs after={{ ...sections, documents: 'Документы по всем счетам' }} before={sections} />
+  ),
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
 // Вкладка шире места между зонами растворения: видно начало подписи, а не конец.
 export const OverflowSelectedWideTabTest: Story = {
   ...Overflow,
