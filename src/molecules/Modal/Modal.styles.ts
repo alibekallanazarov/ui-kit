@@ -34,10 +34,10 @@ export const dialogPlacements: Record<ModalPlacement, string> = {
 
 // Размеры макета: xs, sm, md и lg — ширина 320, 480, 640 и 800px с брейкпоинта sm, а на узком экране — вся его ширина
 // за вычетом отступов контейнера, как размер mobile макета. cover — на всю высоту контейнера с отступами (размеры cover
-// и mobile cover); full — весь экран без скруглений и тени.
+// и mobile cover); full — весь экран без скруглений (и без тени, см. Modal.tsx).
 export const dialogSizes: Record<ModalSize, string> = {
   cover: 'tw:h-full',
-  full: 'tw:h-full tw:rounded-none tw:shadow-none',
+  full: 'tw:h-full tw:rounded-none',
   lg: 'tw:sm:max-w-200',
   md: 'tw:sm:max-w-160',
   sm: 'tw:sm:max-w-120',

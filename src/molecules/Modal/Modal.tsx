@@ -85,8 +85,8 @@ export function Modal({
       isOpen={open}
       onOpenChange={onOpenChange}
     >
-      {/* Контейнер не принимает указатель (окно принимает): React Aria считает щелчок по нему щелчком внутри окна,
-          и щелчок рядом с окном не закрывал бы его. */}
+      {/* Контейнер не принимает указатель (окно принимает): React Aria считает щелчок по нему щелчком внутри окна, */}
+      {/* и щелчок рядом с окном не закрывал бы его. */}
       <ModalContainer
         className={cn(
           'tw:pointer-events-none tw:flex tw:w-full tw:min-w-0 tw:flex-1 tw:flex-col tw:items-center tw:transition-[opacity,scale,translate] tw:duration-250 tw:ease-out-quad tw:data-entering:opacity-0 tw:data-exiting:opacity-0 tw:data-exiting:duration-100 tw:motion-reduce:transition-none',
@@ -98,13 +98,15 @@ export function Modal({
         )}
       >
         <ModalScrollContext value={scroll}>
-          {/* Стиль Modal макета: фон overlay, радиус 24px, отступ 24px, тень shadow-overlay с размытием фона из того
-              же стиля эффекта, цвет текста foreground-overlay. Контур в режиме принудительных цветов — как у Card:
-              фон и тень там пропадают. outline-solid нужен, потому что outline-none (окно получает фокус, но кольца
-              у него нет) обнуляет стиль контура, который берёт утилита outline. */}
+          {/* Стиль Modal макета: фон overlay, радиус 24px, отступ 24px, тень shadow-overlay с размытием фона из */}
+          {/* того же стиля эффекта, цвет текста foreground-overlay. Контур в режиме принудительных цветов — как у */}
+          {/* Card: фон и тень там пропадают. outline-solid нужен, потому что outline-none (окно получает фокус, но */}
+          {/* кольца у него нет) обнуляет стиль контура, который берёт утилита outline. */}
           <Dialog
             className={cn(
-              'tw:pointer-events-auto tw:relative tw:flex tw:w-full tw:flex-col tw:rounded-3xl tw:bg-overlay tw:p-6 tw:wrap-anywhere tw:text-foreground-overlay tw:shadow-overlay tw:backdrop-blur-blur tw:outline-none tw:forced-colors:outline tw:forced-colors:outline-solid',
+              'tw:pointer-events-auto tw:relative tw:flex tw:w-full tw:flex-col tw:rounded-3xl tw:bg-overlay tw:p-6 tw:wrap-anywhere tw:text-foreground-overlay tw:backdrop-blur-blur tw:outline-none tw:forced-colors:outline tw:forced-colors:outline-solid',
+              // Тень не перекрыть классом shadow-none: cn не знает токенов темы и оставил бы оба класса.
+              size !== 'full' && 'tw:shadow-overlay',
               dialogSizes[size],
               dialogPlacements[placement],
               // Прокрутка внутри: окно не выше контейнера, прокручивается ModalBody; снаружи — окно не сжимается.

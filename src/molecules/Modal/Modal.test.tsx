@@ -129,7 +129,7 @@ describe('Modal', () => {
     const { container, dialog, overlay } = getLayers()
     expect(dialog.tagName).toBe('SECTION')
     expect([...dialog.classList]).toEqual(
-      expect.arrayContaining(['tw:max-h-full', 'tw:mt-auto', 'tw:sm:max-w-160', 'tw:sm:my-auto']),
+      expect.arrayContaining(['tw:max-h-full', 'tw:mt-auto', 'tw:shadow-overlay', 'tw:sm:max-w-160', 'tw:sm:my-auto']),
     )
     expect([...container.classList]).toEqual(
       expect.arrayContaining(['tw:data-entering:scale-105', 'tw:h-(--visual-viewport-height)', 'tw:p-4']),
@@ -147,6 +147,8 @@ describe('Modal', () => {
     // Окно сверху — в начале столбца, без автоматического отступа.
     expect(dialog.classList.contains('tw:mt-auto')).toBe(false)
     expect(dialog.classList.contains('tw:shrink-0')).toBe(true)
+    // Окно на весь экран — без тени: в тёмной теме её внутренний слой был бы виден у края экрана.
+    expect(dialog.classList.contains('tw:shadow-overlay')).toBe(false)
     expect([...container.classList]).toEqual(
       expect.arrayContaining(['tw:data-entering:-translate-y-1', 'tw:min-h-(--visual-viewport-height)', 'tw:p-0']),
     )
