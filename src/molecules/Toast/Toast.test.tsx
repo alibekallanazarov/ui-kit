@@ -259,6 +259,8 @@ describe('Toast', () => {
       act(() => {
         toast('Алишер просит перевод', { actionProps: { children: 'Перевести', onClick: toast.clear } })
       })
+      // Щелчок по тексту переводит фокус в область.
+      await user.click(screen.getByText('Алишер просит перевод'))
       await user.click(screen.getByRole('button', { name }))
       vi.useFakeTimers()
       act(() => {
@@ -274,24 +276,34 @@ describe('Toast', () => {
     },
   )
 
-  it('щелчок по кнопке закрытия не останавливает тайм-аут соседнего уведомления', async () => {
-    const user = userEvent.setup()
-    render(<ToastRegion />)
-    act(() => {
-      toast('Перевод отправлен')
-      toast('Чек готов', { timeout: 0 })
-    })
-    const notification = screen.getByRole('alertdialog', { name: 'Чек готов' })
-    await user.click(within(notification).getByRole('button', { name: 'Закрыть уведомление' }))
-    vi.useFakeTimers()
+  it.each(['Закрыть уведомление', 'Открыть'])(
+    'щелчок по кнопке «%s», которая закрывает уведомление, не останавливает тайм-аут соседнего',
+    async (name) => {
+      const user = userEvent.setup()
+      render(<ToastRegion />)
+      act(() => {
+        toast('Перевод отправлен')
+        const key = toast('Чек готов', {
+          actionProps: {
+            children: 'Открыть',
+            onClick: () => {
+              toast.close(key)
+            },
+          },
+        })
+      })
+      const notification = screen.getByRole('alertdialog', { name: 'Чек готов' })
+      await user.click(within(notification).getByRole('button', { name }))
+      vi.useFakeTimers()
 
-    hoverAndLeave(screen.getByRole('alertdialog'))
-    act(() => {
-      vi.advanceTimersByTime(5000)
-    })
+      hoverAndLeave(screen.getByRole('alertdialog'))
+      act(() => {
+        vi.advanceTimersByTime(5000)
+      })
 
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-  })
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+    },
+  )
 
   it('ToastCloseButton вне области ничего не закрывает', async () => {
     const user = userEvent.setup()

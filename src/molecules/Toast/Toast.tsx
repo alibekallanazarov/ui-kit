@@ -1,5 +1,6 @@
 import {
   type ComponentType,
+  type MouseEvent,
   type ReactElement,
   type SVGProps,
   use,
@@ -45,6 +46,12 @@ const icons: Record<ToastVariant, ComponentType<SVGProps<SVGSVGElement>>> = {
   default: CircleInfo,
   success: ShieldCheck,
   warning: ShieldExclamation,
+}
+
+// Щелчок не переводит фокус на кнопку уведомления: если она закроет его, React Aria перевела бы фокус на соседнее
+// уведомление, и тайм-ауты стояли бы, пока фокус в области.
+const keepFocus = (event: MouseEvent): void => {
+  event.preventDefault()
 }
 
 /**
@@ -113,6 +120,7 @@ export function ToastActionButton({ className, variant, ...props }: ToastActionB
         variant === undefined && actionClassNames[toast.variant],
         className,
       )}
+      onMouseDown={keepFocus}
       variant={variant ?? actionVariants[toast.variant]}
       {...props}
     />
@@ -147,11 +155,7 @@ export function ToastCloseButton({
         onClick?.(event)
         state?.close(toastKey)
       }}
-      // Щелчок не переводит на крестик фокус: иначе React Aria перевела бы его на соседнее уведомление, и тайм-ауты
-      // стояли бы, пока фокус в области.
-      onMouseDown={(event) => {
-        event.preventDefault()
-      }}
+      onMouseDown={keepFocus}
       {...props}
     />
   )
