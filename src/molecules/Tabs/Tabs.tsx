@@ -1,10 +1,11 @@
-import { type ReactElement, use, useCallback, useMemo, useState } from 'react'
+import { type ReactElement, use, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { ChevronRight } from '@gravity-ui/icons'
 import { cn } from 'cn'
 import { SelectionIndicator } from 'react-aria-components/SelectionIndicator'
 import {
   TabList as TabListPrimitive,
+  TabListStateContext,
   TabPanel as TabPanelPrimitive,
   Tab as TabPrimitive,
   Tabs as TabsPrimitive,
@@ -27,13 +28,85 @@ import {
   tabVariants,
 } from './Tabs.styles.ts'
 import type {
+  ScrollRange,
   TabListProps,
   TabListScrollButtonProps,
   TabPanelProps,
   TabProps,
   TabSeparatorProps,
+  TabsOrientation,
   TabsProps,
 } from './Tabs.types.ts'
+
+// Прокрутка списка вдоль его направления: offset — прокручено от начала, maxOffset — предел, size — видимая часть. В
+// направлении справа налево scrollLeft отрицательный, поэтому берётся его модуль.
+const getScroll = (list: HTMLElement, orientation: TabsOrientation): Record<'maxOffset' | 'offset' | 'size', number> =>
+  orientation === 'vertical'
+    ? { maxOffset: list.scrollHeight - list.clientHeight, offset: list.scrollTop, size: list.clientHeight }
+    : { maxOffset: list.scrollWidth - list.clientWidth, offset: Math.abs(list.scrollLeft), size: list.clientWidth }
+
+const isRtl = (list: HTMLElement): boolean => getComputedStyle(list).direction === 'rtl'
+
+const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max)
+
+// Прокручивает список к offset; плавность задаёт класс scroll-smooth списка, и при просьбе системы уменьшить движение
+// прокрутка мгновенная.
+const scrollList = (list: HTMLElement, orientation: TabsOrientation, offset: number, options?: ScrollOptions): void => {
+  if (orientation === 'vertical') {
+    list.scrollTo({ ...options, top: offset })
+  } else {
+    list.scrollTo({ ...options, left: isRtl(list) ? -offset : offset })
+  }
+}
+
+// Диапазон прокрутки, в котором выбранная вкладка видна вне зоны растворения (отступ прокрутки списка, scroll-padding).
+// Если вкладка между отступами не помещается, в нём одно значение: у отступа стоит её начало.
+const getSelectedRange = (list: HTMLElement, orientation: TabsOrientation): null | ScrollRange => {
+  const tab = list.querySelector('[aria-selected="true"]')
+
+  if (!tab) {
+    return null
+  }
+
+  const { maxOffset, offset, size } = getScroll(list, orientation)
+  const { scrollPaddingLeft, scrollPaddingTop } = getComputedStyle(list)
+  const vertical = orientation === 'vertical'
+  const padding = Number.parseFloat(vertical ? scrollPaddingTop : scrollPaddingLeft) || 0
+  const listRect = list.getBoundingClientRect()
+  const tabRect = tab.getBoundingClientRect()
+  const horizontalStart = isRtl(list) ? listRect.right - tabRect.right : tabRect.left - listRect.left
+  const start = offset + (vertical ? tabRect.top - listRect.top : horizontalStart)
+  const end = start + (vertical ? tabRect.height : tabRect.width)
+  const max = clamp(start - padding, 0, maxOffset)
+
+  return { max, min: clamp(end + padding - size, 0, max) }
+}
+
+// Прокручивает список к выбранной вкладке и возвращает диапазон, в котором она видна. Если вкладка уже видна, цель —
+// нынешнее положение: scrollTo останавливает прокрутку, которая увела бы её за край (начатую шевроном). Не
+// scrollIntoView: он прокрутил бы и страницу (container: 'nearest' Firefox и Safari не поддерживают).
+const scrollToSelected = (
+  list: HTMLElement,
+  orientation: TabsOrientation,
+  options?: ScrollOptions,
+): null | ScrollRange => {
+  const range = getSelectedRange(list, orientation)
+  const { maxOffset, offset } = getScroll(list, orientation)
+
+  if (range && maxOffset > 0) {
+    scrollList(list, orientation, clamp(offset, range.min, range.max), options)
+  }
+
+  return range
+}
+
+// Видна ли выбранная вкладка: прокрутка в её диапазоне, 1px — запас на дробные размеры. Если вкладки стали уже, браузер
+// сам уменьшает прокрутку до нового предела.
+const isSelectedVisible = (list: HTMLElement, orientation: TabsOrientation, range: null | ScrollRange): boolean => {
+  const { maxOffset, offset } = getScroll(list, orientation)
+
+  return range !== null && offset >= Math.min(range.min, maxOffset) - 1 && offset <= range.max + 1
+}
 
 /**
  * Вкладка: подпись раздела и, при необходимости, иконка — элемент `svg` перед подписью или после неё (16px); у `Tabs`
@@ -91,9 +164,10 @@ export function Tab({ children, className, disabled = false, ref, ...props }: Ta
 /**
  * Список вкладок: плашка с вкладками `Tab`. Если вкладки не помещаются, список прокручивается: у края, за которым
  * остались вкладки, они растворяются, а шеврон у края прокручивает список на 80% видимой части (шевроны — для мыши; с
- * клавиатуры список прокручивается к вкладке в фокусе сам). Задайте `aria-label` или `aria-labelledby`: по ним
- * скринридер называет список. Принимает `className` (объединяется со стилем плашки через `cn`) и остальные атрибуты
- * элемента `div` плашки; имя получает элемент с ролью `tablist` внутри неё.
+ * клавиатуры список прокручивается к вкладке в фокусе сам). К выбранной вкладке список прокручивается при первом показе
+ * и при каждом выборе. Задайте `aria-label` или `aria-labelledby`: по ним скринридер называет список. Принимает
+ * `className` (объединяется со стилем плашки через `cn`) и остальные атрибуты элемента `div` плашки; имя получает
+ * элемент с ролью `tablist` внутри неё.
  *
  * @summary Плашка со списком вкладок, которая прокручивается, если вкладки не помещаются
  */
@@ -109,24 +183,40 @@ export function TabList({
   const [canScrollStart, setCanScrollStart] = useState(false)
   const [canScrollEnd, setCanScrollEnd] = useState(false)
 
+  // Диапазон прокрутки, в котором видна выбранная вкладка; null, пока её нет.
+  const selectedRange = useRef<null | ScrollRange>(null)
+  // Идёт ли плавная прокрутка к выбранной вкладке: от выбора до момента, когда вкладка стала видна.
+  const scrollingToSelected = useRef(false)
+
   // Можно ли прокрутить список к началу и к концу: пересчитывается при прокрутке и при изменении размеров списка или
-  // вкладок. В направлении справа налево scrollLeft отрицательный, поэтому берётся его модуль; 1px — запас на дробные
-  // размеры. Функция-ref с очисткой (React 19) получает элемент списка, как только он появился. Вкладки React Aria
-  // добавляет в список позже (после сборки коллекции), поэтому при изменении состава вкладок MutationObserver заново
-  // подписывает список и текущие вкладки: размер вкладки меняется без изменения размера списка, например когда
-  // загрузился шрифт или сменилась подпись, а удалённые вкладки после disconnect не остаются под наблюдением.
+  // вкладок; 1px — запас на дробные размеры. Функция-ref с очисткой (React 19) получает элемент списка, как только он
+  // появился. Вкладки React Aria добавляет в список позже (после сборки коллекции), поэтому при изменении состава
+  // вкладок MutationObserver заново подписывает список и текущие вкладки: размер вкладки меняется без изменения размера
+  // списка, например когда загрузился шрифт или сменилась подпись, а удалённые вкладки после disconnect не остаются под
+  // наблюдением.
   const observeList = useCallback(
     (element: HTMLDivElement): (() => void) => {
-      const vertical = orientation === 'vertical'
       const update = (): void => {
-        const offset = Math.abs(vertical ? element.scrollTop : element.scrollLeft)
-        const maxOffset = vertical
-          ? element.scrollHeight - element.clientHeight
-          : element.scrollWidth - element.clientWidth
+        const { maxOffset, offset } = getScroll(element, orientation)
         setCanScrollStart(offset > 1)
         setCanScrollEnd(maxOffset - offset > 1)
       }
-      const resizeObserver = new ResizeObserver(update)
+      const handleScroll = (): void => {
+        if (isSelectedVisible(element, orientation, selectedRange.current)) {
+          scrollingToSelected.current = false
+        }
+        update()
+      }
+      // Выбранная вкладка остаётся на виду и при смене размеров (загрузился шрифт, сменилась подпись, список стал уже),
+      // если до неё она была видна или список к ней прокручивался. Если пользователь прокрутил список и увёл её за
+      // край, список к ней не возвращается.
+      const resizeObserver = new ResizeObserver(() => {
+        selectedRange.current =
+          scrollingToSelected.current || isSelectedVisible(element, orientation, selectedRange.current)
+            ? scrollToSelected(element, orientation, { behavior: 'instant' })
+            : getSelectedRange(element, orientation)
+        update()
+      })
       const observeSizes = (): void => {
         resizeObserver.disconnect()
         resizeObserver.observe(element)
@@ -139,34 +229,50 @@ export function TabList({
 
       setList(element)
       mutationObserver.observe(element, { childList: true })
-      element.addEventListener('scroll', update, { passive: true })
+      element.addEventListener('scroll', handleScroll, { passive: true })
       observeSizes()
 
       return (): void => {
         setList(null)
         resizeObserver.disconnect()
         mutationObserver.disconnect()
-        element.removeEventListener('scroll', update)
+        element.removeEventListener('scroll', handleScroll)
       }
     },
     [orientation],
   )
 
-  // Прокрутка на 80% видимой части к концу (1) или к началу (-1); плавность задаёт класс scroll-smooth списка, и при
-  // просьбе системы уменьшить движение прокрутка мгновенная. Цель ограничена краями списка вручную, а не браузером
-  // (scrollBy): плавная прокрутка в iOS Safari уводит список за край, и видна пустая плашка (WebKit bug 281568). В
-  // направлении справа налево конец списка слева, и scrollLeft отрицательный.
-  const scrollList = (scroller: HTMLDivElement, direction: -1 | 1): void => {
-    if (orientation === 'vertical') {
-      const maxOffset = scroller.scrollHeight - scroller.clientHeight
-      const offset = scroller.scrollTop + direction * scroller.clientHeight * 0.8
-      scroller.scrollTo({ top: Math.min(Math.max(offset, 0), maxOffset) })
-    } else {
-      const sign = getComputedStyle(scroller).direction === 'rtl' ? -1 : 1
-      const maxOffset = scroller.scrollWidth - scroller.clientWidth
-      const offset = Math.abs(scroller.scrollLeft) + direction * scroller.clientWidth * 0.8
-      scroller.scrollTo({ left: sign * Math.min(Math.max(offset, 0), maxOffset) })
+  // Прокрутка к выбранной вкладке: сама React Aria прокручивает список только к вкладке в фокусе с клавиатуры. Вкладка
+  // есть в selectedItem, когда React Aria собрала коллекцию и показала вкладки. При первом показе прокрутка мгновенная
+  // и до отрисовки (useLayoutEffect): список сразу появляется на нужном месте. После выбора — в следующем кадре: когда
+  // щелчок переводит фокус в список, React Aria возвращает ему прежнее положение прокрутки.
+  const selectedKey = use(TabListStateContext)?.selectedItem?.key
+  useLayoutEffect(() => {
+    if (!list || selectedKey === undefined) {
+      return undefined
     }
+
+    if (!selectedRange.current) {
+      selectedRange.current = scrollToSelected(list, orientation, { behavior: 'instant' })
+
+      return undefined
+    }
+
+    const frame = requestAnimationFrame(() => {
+      selectedRange.current = scrollToSelected(list, orientation)
+      scrollingToSelected.current = !isSelectedVisible(list, orientation, selectedRange.current)
+    })
+
+    return (): void => {
+      cancelAnimationFrame(frame)
+    }
+  }, [list, orientation, selectedKey])
+
+  // Прокрутка на 80% видимой части к концу (1) или к началу (-1). Цель ограничена краями списка вручную, а не браузером
+  // (scrollBy): плавная прокрутка в iOS Safari уводит список за край, и видна пустая плашка (WebKit bug 281568).
+  const scrollPage = (element: HTMLElement, direction: -1 | 1): void => {
+    const { maxOffset, offset, size } = getScroll(element, orientation)
+    scrollList(element, orientation, clamp(offset + direction * size * 0.8, 0, maxOffset))
   }
 
   return (
@@ -195,10 +301,10 @@ export function TabList({
         {children}
       </TabListPrimitive>
       {list && canScrollStart && (
-        <TabListScrollButton className={scrollPrevButtons[orientation]} onPress={() => scrollList(list, -1)} />
+        <TabListScrollButton className={scrollPrevButtons[orientation]} onPress={() => scrollPage(list, -1)} />
       )}
       {list && canScrollEnd && (
-        <TabListScrollButton className={scrollNextButtons[orientation]} onPress={() => scrollList(list, 1)} />
+        <TabListScrollButton className={scrollNextButtons[orientation]} onPress={() => scrollPage(list, 1)} />
       )}
     </div>
   )

@@ -2,6 +2,14 @@ import type { HTMLAttributes, ReactNode, Ref } from 'react'
 
 import type { Key } from 'react-aria-components'
 
+/** Диапазон прокрутки списка, в котором выбранная вкладка видна вне зоны растворения, в пикселях от начала. */
+export interface ScrollRange {
+  /** Наибольшая прокрутка: у края стоит начало вкладки. */
+  max: number
+  /** Наименьшая прокрутка: у края стоит конец вкладки. */
+  min: number
+}
+
 export interface TabListProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Имя списка вкладок для скринридера: о чём переключаются вкладки («Период выписки»). Обязательно, если над списком

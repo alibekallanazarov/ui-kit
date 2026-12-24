@@ -39,7 +39,7 @@ export const listEndMasks: Record<TabsOrientation, string> = {
 // Список вкладок. primary: отступ 4px от края плашки до «таблетки», как в макете (отступ плашки 8px по горизонтали
 // минус выступ «таблетки» 4px за вкладку); вертикальный — вкладки через 4px. secondary: без отступов, список заходит на
 // 1px на линию плашки, и линия индикатора лежит поверх неё, как в макете. Отступ прокрутки 64px (scroll-padding, его
-// учитывает и React Aria): вкладку в фокусе список прокручивает за пределы растворения у края.
+// учитывает и React Aria): вкладку в фокусе и выбранную вкладку список прокручивает за пределы растворения у края.
 export const lists: Record<TabsVariant, Record<TabsOrientation, string>> = {
   primary: {
     horizontal: 'tw:scroll-px-16 tw:overflow-x-auto tw:p-1',

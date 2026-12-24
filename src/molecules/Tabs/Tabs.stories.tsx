@@ -2,7 +2,7 @@ import { type ReactElement, useState } from 'react'
 
 import { CreditCard, Globe, House, Receipt, Smartphone, Wallet } from '@gravity-ui/icons'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, fn, waitFor, within } from 'storybook/test'
+import { expect, fireEvent, fn, waitFor, within } from 'storybook/test'
 
 import { Button } from '~/atoms/Button/index.ts'
 import { Text } from '~/atoms/Text/index.ts'
@@ -27,6 +27,14 @@ const months: string[] = [
   'Ноябрь',
   'Декабрь',
 ]
+
+// Разделы, вкладки которых не помещаются в 320px.
+const sections = {
+  documents: 'Документы',
+  limits: 'Лимиты',
+  notifications: 'Уведомления',
+  operations: 'Операции',
+}
 
 // Список, вкладки которого меняются после появления: кнопка заменяет вкладки before (id → подпись) на after.
 function ChangingTabs({
@@ -76,6 +84,35 @@ const getChevronSides = (root: HTMLElement): string[] => {
   const { left, width } = within(root).getByRole('tablist').getBoundingClientRect()
 
   return getChevrons(root).map((chevron) => (chevron.getBoundingClientRect().left < left + width / 2 ? 'start' : 'end'))
+}
+
+// Промежутки в пикселях между вкладкой и краями видимой части списка: отрицательный — вкладка уходит за край.
+const getTabGaps = (root: HTMLElement, name: string): Record<'bottom' | 'left' | 'right' | 'top', number> => {
+  const list = within(root).getByRole('tablist').getBoundingClientRect()
+  const tab = within(root).getByRole('tab', { name }).getBoundingClientRect()
+
+  return {
+    bottom: list.bottom - tab.bottom,
+    left: tab.left - list.left,
+    right: list.right - tab.right,
+    top: tab.top - list.top,
+  }
+}
+
+// Включает плавную прокрутку: тесты идут с prefers-reduced-motion, и без этого она мгновенная.
+const enableSmoothScroll = (list: HTMLElement): void => {
+  list.style.scrollBehavior = 'smooth'
+}
+
+// Ждёт, пока список остановится: положение прокрутки не меняется 200 мс.
+const waitForScrollStop = async (list: HTMLElement): Promise<void> => {
+  let offset: number
+  do {
+    offset = list.scrollLeft
+    await new Promise((resolve) => {
+      setTimeout(resolve, 200)
+    })
+  } while (list.scrollLeft !== offset)
 }
 
 const meta = {
@@ -462,7 +499,7 @@ export const SecondaryVertical: Story = {
 
 /**
  * Выписка по месяцам в узкой колонке: вкладки не помещаются, список прокручивается. У края со скрытыми вкладками они
- * растворяются, а шеврон прокручивает список; с клавиатуры список прокручивается к вкладке в фокусе.
+ * растворяются, а шеврон прокручивает список; к выбранной вкладке и к вкладке в фокусе список прокручивается сам.
  *
  * @summary Выписка по месяцам в узкой колонке (прокрутка TabList)
  */
@@ -535,11 +572,7 @@ export const OverflowAddedTabTest: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Обновить разделы' }))
     await waitFor(() => expect(getChevronSides(canvasElement)).toEqual(['start', 'end']))
   },
-  render: (): ReactElement => {
-    const before = { documents: 'Документы', limits: 'Лимиты', notifications: 'Уведомления', operations: 'Операции' }
-
-    return <ChangingTabs after={{ ...before, security: 'Безопасность' }} before={before} />
-  },
+  render: (): ReactElement => <ChangingTabs after={{ ...sections, security: 'Безопасность' }} before={sections} />,
   tags: ['!autodocs', '!dev', '!manifest'],
 }
 
@@ -577,5 +610,190 @@ export const OverflowWiderListTest: Story = {
     list.style.minWidth = `${String(list.scrollWidth)}px`
     await waitFor(() => expect(getChevronSides(canvasElement)).toEqual([]))
   },
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
+// Выбранная вкладка за краем: при первом показе список уже прокручен к ней.
+export const OverflowSelectedTest: Story = {
+  ...Overflow,
+  args: { ...Overflow.args, defaultSelectedKey: 'Декабрь' },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(getTabGaps(canvasElement, 'Декабрь').right).toBeGreaterThanOrEqual(0))
+    await expect(getTabGaps(canvasElement, 'Декабрь').left).toBeGreaterThanOrEqual(0)
+  },
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
+// Щелчок по вкладке у края: список прокручивается, и она выходит из зоны растворения (64px) — и вперёд, и назад.
+export const OverflowEdgeTabTest: Story = {
+  ...Overflow,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('tab', { name: 'Апрель' }))
+    await waitFor(() => expect(getTabGaps(canvasElement, 'Апрель').right).toBeGreaterThanOrEqual(63))
+
+    await userEvent.click(canvas.getByRole('tab', { name: 'Февраль' }))
+    await waitFor(() => expect(getTabGaps(canvasElement, 'Февраль').left).toBeGreaterThanOrEqual(63))
+  },
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
+// То же при первом показе справа налево: scrollLeft отрицательный.
+export const OverflowSelectedRtlTest: Story = {
+  ...Overflow,
+  args: { ...Overflow.args, defaultSelectedKey: 'Июнь', dir: 'rtl' },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(getTabGaps(canvasElement, 'Июнь').left).toBeGreaterThanOrEqual(63))
+    await expect(getTabGaps(canvasElement, 'Июнь').right).toBeGreaterThanOrEqual(0)
+  },
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
+// То же в столбце, который не помещается по высоте.
+export const OverflowSelectedVerticalTest: Story = {
+  ...Overflow,
+  args: { ...Overflow.args, defaultSelectedKey: 'Июнь', orientation: 'vertical', style: { height: 240 } },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(getTabGaps(canvasElement, 'Июнь').bottom).toBeGreaterThanOrEqual(63))
+    await expect(getTabGaps(canvasElement, 'Июнь').top).toBeGreaterThanOrEqual(0)
+  },
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
+// Вкладки, которых не стало (список отфильтровали): шевроны исчезают, пустой список не ломается.
+export const OverflowEmptiedTabsTest: Story = {
+  ...Overflow,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await waitFor(() => expect(getChevronSides(canvasElement)).toEqual(['end']))
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Обновить разделы' }))
+    await waitFor(() => expect(getChevronSides(canvasElement)).toEqual([]))
+    await expect(canvas.queryAllByRole('tab')).toHaveLength(0)
+  },
+  render: (): ReactElement => <ChangingTabs after={{}} before={sections} />,
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
+// Вкладки, которые появились позже списка (пришли с сервера): пустой список не ломается, а потом прокручивается.
+export const OverflowLoadedTabsTest: Story = {
+  ...Overflow,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await expect(canvas.queryAllByRole('tab')).toHaveLength(0)
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Обновить разделы' }))
+    await waitFor(() => expect(getChevronSides(canvasElement)).toEqual(['end']))
+    await expect(canvas.getByRole('tab', { name: 'Документы' })).toHaveAttribute('aria-selected', 'true')
+  },
+  render: (): ReactElement => <ChangingTabs after={sections} before={{}} />,
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
+// Вкладки, ставшие шире (загрузился шрифт, сменилась подпись): видимая выбранная вкладка не уходит за край.
+export const OverflowSelectedLongerLabelTest: Story = {
+  ...Overflow,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('tab', { name: 'Операции' }))
+    await waitFor(() => expect(getChevronSides(canvasElement)).toEqual(['start']))
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Обновить разделы' }))
+    await canvas.findByRole('tab', { name: 'Документы по всем счетам' })
+    await waitFor(() => expect(getTabGaps(canvasElement, 'Операции').right).toBeGreaterThanOrEqual(0))
+  },
+  render: (): ReactElement => (
+    <ChangingTabs after={{ ...sections, documents: 'Документы по всем счетам' }} before={sections} />
+  ),
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
+// То же, когда вкладки стали уже: браузер сам уменьшает прокрутку до нового предела.
+export const OverflowSelectedShorterLabelTest: Story = {
+  ...Overflow,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('tab', { name: 'Уведомления' }))
+    await waitFor(() => expect(Math.round(getTabGaps(canvasElement, 'Уведомления').right)).toBe(64))
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Обновить разделы' }))
+    await canvas.findByRole('tab', { name: 'Документы' })
+    await waitFor(() => expect(getTabGaps(canvasElement, 'Уведомления').left).toBeGreaterThanOrEqual(63))
+  },
+  render: (): ReactElement => {
+    const after = { ...sections, security: 'Безопасность' }
+
+    return <ChangingTabs after={after} before={{ ...after, documents: 'Документы по всем счетам, картам и вкладам' }} />
+  },
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
+// Щелчок по видимой вкладке, пока список прокручивает шеврон: прокрутка останавливается, и вкладка не уходит за край.
+export const OverflowSelectedWhileScrollingTest: Story = {
+  ...Overflow,
+  play: async ({ canvas, canvasElement }) => {
+    const list = canvas.getByRole('tablist')
+    enableSmoothScroll(list)
+    await waitFor(() => expect(getChevrons(canvasElement)).toHaveLength(1))
+
+    // Оба щелчка в одной задаче: в следующем кадре вкладка ещё видна, а прокрутка от шеврона уже идёт.
+    void fireEvent.click(getChevrons(canvasElement)[0]!)
+    void fireEvent.click(canvas.getByRole('tab', { name: 'Март' }))
+    await waitForScrollStop(list)
+    await expect(getTabGaps(canvasElement, 'Март').left).toBeGreaterThanOrEqual(63)
+  },
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
+// Подпись, ставшая длиннее, пока список плавно прокручивается к выбранной вкладке: он прокручивается к её новому месту.
+export const OverflowLongerLabelWhileScrollingTest: Story = {
+  ...Overflow,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const list = canvas.getByRole('tablist')
+    enableSmoothScroll(list)
+    await userEvent.click(canvas.getByRole('tab', { name: 'Операции' }))
+    await waitFor(() => expect(list.scrollLeft).toBeGreaterThan(0))
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Обновить разделы' }))
+    await waitForScrollStop(list)
+    await expect(getTabGaps(canvasElement, 'Операции').right).toBeGreaterThanOrEqual(0)
+  },
+  render: (): ReactElement => (
+    <ChangingTabs
+      after={{ ...sections, documents: 'Документы по всем счетам, картам и вкладам' }}
+      before={{ ...sections, limits: 'Лимиты по всем картам и счетам' }}
+    />
+  ),
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
+// После прокрутки к выбранной вкладке пользователь вернулся к началу: при смене размеров список остаётся на месте.
+export const OverflowScrolledAwayTest: Story = {
+  ...Overflow,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const list = canvas.getByRole('tablist')
+    enableSmoothScroll(list)
+    await userEvent.click(canvas.getByRole('tab', { name: 'Операции' }))
+    await waitFor(() => expect(getChevronSides(canvasElement)).toEqual(['start']))
+    await waitForScrollStop(list)
+    list.scrollTo({ behavior: 'instant', left: 0 })
+    await waitFor(() => expect(getChevronSides(canvasElement)).toEqual(['end']))
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Обновить разделы' }))
+    await canvas.findByRole('tab', { name: 'Документы по всем счетам' })
+    await waitForScrollStop(list)
+    await expect(list.scrollLeft).toBe(0)
+  },
+  render: (): ReactElement => (
+    <ChangingTabs after={{ ...sections, documents: 'Документы по всем счетам' }} before={sections} />
+  ),
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
+// Вкладка шире места между зонами растворения: видно начало подписи, а не конец.
+export const OverflowSelectedWideTabTest: Story = {
+  ...Overflow,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('tab', { name: 'Лимиты по всем картам и счетам' }))
+    await waitFor(() => expect(Math.round(getTabGaps(canvasElement, 'Лимиты по всем картам и счетам').left)).toBe(64))
+  },
+  render: (): ReactElement => (
+    <ChangingTabs after={sections} before={{ ...sections, limits: 'Лимиты по всем картам и счетам' }} />
+  ),
   tags: ['!autodocs', '!dev', '!manifest'],
 }
