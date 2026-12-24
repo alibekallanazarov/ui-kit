@@ -58,7 +58,7 @@ const restrictImports = (patterns: ImportPattern[]): RestrictedImports => ['erro
 const componentImportsMessage = 'Код вне слоёв не импортирует компоненты.'
 const componentImports: ImportPattern[] = [
   { group: layers.map((name) => `~/${name}/**`), message: componentImportsMessage },
-  { message: componentImportsMessage, regex: String.raw`^(\./)?(\.\./)+(${layers.join('|')})(/|$)` },
+  { message: componentImportsMessage, regex: String.raw`^(\.{1,2}/)+(${layers.join('|')})(/|$)` },
 ]
 
 // Переопределения lint.overrides, которые обеспечивают правило слоёв atomic design. Применяются по порядку: для файла

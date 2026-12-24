@@ -102,12 +102,16 @@ const checkDocLinks = (): void => {
   }
 }
 
-// Каждый шаблон paths правила .claude/rules/ совпадает хотя бы с одним файлом: иначе правило не загрузится никогда
-// (CLAUDE.md, «Структура»).
+// У каждого правила .claude/rules/ есть paths, и каждый его шаблон совпадает хотя бы с одним файлом: иначе правило не
+// загрузится никогда или, без paths, загружалось бы всегда (CLAUDE.md, «Структура»).
 const checkRulePaths = (): void => {
   for (const file of files.filter((name) => /^\.claude\/rules\/[^/]+\.md$/.test(name))) {
     const [, frontmatter = ''] = /^---\n([\s\S]*?)\n---/.exec(read(file)) ?? []
-    for (const [, pattern = ''] of frontmatter.matchAll(/^ {2}- '([^']+)'$/gm)) {
+    const patterns = [...frontmatter.matchAll(/^\s*- (['"]?)(.+)\1$/gm)].map((match) => match[2] ?? '')
+    if (patterns.length === 0) {
+      report('rules', file, 'нет шаблонов paths')
+    }
+    for (const pattern of patterns) {
       if (!files.some((name) => posix.matchesGlob(name, pattern))) {
         report('rules', file, `шаблону ${pattern} не соответствует ни один файл`)
       }
@@ -130,11 +134,13 @@ const checkPinnedActions = (): void => {
 }
 
 // Версии, которые обновляются вместе (.claude/rules/tooling.md, «Версии инструментов»): мажорная версия Node.js в
-// .node-version, @types/node и devEngines.runtime; catalog pnpm-workspace.yaml — версии из установленного vite-plus.
+// .node-version, README.md, @types/node и devEngines.runtime; catalog pnpm-workspace.yaml — версии из установленного
+// vite-plus.
 const catalogVersion = (workspace: string, name: string): string | undefined =>
   new RegExp(`^ {2}'?${name}'?: (\\S+)$`, 'm').exec(workspace)?.[1]
 const checkVersions = (): void => {
   const node = major(read('.node-version'))
+  compare('README.md', 'мажорная версия Node.js', /Node\.js (\d+)/.exec(read('README.md'))?.[1], node)
   compare('package.json', 'мажорная версия @types/node', major(pkg.devDependencies['@types/node']), node)
   compare('package.json', 'мажорная версия devEngines.runtime', major(pkg.devEngines.runtime.version), node)
 
@@ -388,6 +394,10 @@ const wrapFile = (file: string): void => {
     ) {
       if (comment !== undefined && length(line) > MAX) {
         report('comments', at, `строка длиннее ${String(MAX)} символов`)
+      }
+      // Текст такого комментария parseComment не разбирает, и его перенос остался бы непроверенным.
+      if (!hashFile.test(file) && /^\s*\{?\/\*(?!\*)/.test(line) && !line.includes('*/')) {
+        report('comments', at, 'комментарий /* */ на несколько строк: знаки комментария ставятся в каждой строке')
       }
       result.push(line)
       index++

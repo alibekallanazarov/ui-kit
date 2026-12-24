@@ -106,9 +106,6 @@ export const lint = {
     'prefer-const': 'error',
     // Строки с подстановками — шаблонные литералы, а не конкатенация.
     'prefer-template': 'error',
-    // Правила хуков React в Oxlint по умолчанию выключены; уровни — как в рекомендованном наборе
-    // eslint-plugin-react-hooks.
-    'react/exhaustive-deps': 'warn',
     // Правила из категории suspicious дублируют react/exhaustive-deps и react/rules-of-hooks: каждое нарушение
     // выводилось бы дважды. Оставлены правила, совместимые с eslint-plugin-react-hooks.
     'react/exhaustive-effect-dependencies': 'off',
@@ -131,7 +128,8 @@ export const lint = {
     // Правило из категории suspicious требует React в области видимости JSX, но при jsx: 'react-jsx'
     // (tsconfig.app.json) JSX компилируется без React, и правило срабатывало бы на каждом компоненте.
     'react/react-in-jsx-scope': 'off',
-    // Хуки вызываются только на верхнем уровне компонента или хука (уровень — как у react/exhaustive-deps выше).
+    // Хуки вызываются только на верхнем уровне компонента или хука. В Oxlint правило по умолчанию выключено (категория
+    // pedantic), в отличие от react/exhaustive-deps (correctness).
     'react/rules-of-hooks': 'error',
     // Элемент без дочерних элементов закрывается сам: <Text />, а не <Text></Text>.
     'react/self-closing-comp': 'error',

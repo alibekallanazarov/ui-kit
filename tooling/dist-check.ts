@@ -14,6 +14,14 @@ const files = readdirSync('dist', { recursive: true, withFileTypes: true })
   .map((entry) => `${entry.parentPath.replaceAll('\\', '/')}/${entry.name}`)
 const read = (file: string): string => readFileSync(file, 'utf8')
 
+// Структура src/ сохранена: у компонента свои модуль и декларация (pack.unbundle), а не один index.js на всю
+// библиотеку.
+for (const file of ['dist/atoms/Button/Button.js', 'dist/atoms/Button/Button.d.ts']) {
+  if (!files.includes(file)) {
+    report('dist', `нет ${file}`)
+  }
+}
+
 // Каждый JS-модуль начинается с 'use client' (pack.banner.js), декларации — без неё; JSDoc из JS удалён
 // (pack.outputOptions.comments.jsdoc), а пометки @__PURE__ для tree-shaking сохранены.
 const js = files.filter((file) => file.endsWith('.js'))
