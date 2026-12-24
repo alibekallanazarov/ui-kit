@@ -209,4 +209,11 @@ describe('Radio', () => {
 
     expect(ref.current).toBe(screen.getByRole('radio'))
   })
+
+  it('children TypeScript отклоняет: у input их не бывает, и React не отрисовал бы радиокнопку', () => {
+    // @ts-expect-error подпись задаёт label.
+    const radio = <Radio>Картой</Radio>
+
+    expect(() => render(radio)).toThrow('input is a void element tag')
+  })
 })

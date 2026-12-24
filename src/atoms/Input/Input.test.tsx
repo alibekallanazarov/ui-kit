@@ -80,4 +80,11 @@ describe('Input', () => {
 
     expect(ref.current).toBe(screen.getByRole('textbox'))
   })
+
+  it('children TypeScript отклоняет: у input их не бывает, и React не отрисовал бы поле', () => {
+    // @ts-expect-error подпись поля — Label или label у TextField.
+    const input = <Input>Сумма перевода</Input>
+
+    expect(() => render(input)).toThrow('input is a void element tag')
+  })
 })

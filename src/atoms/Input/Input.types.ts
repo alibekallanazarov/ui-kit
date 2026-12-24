@@ -1,7 +1,8 @@
 import type { InputHTMLAttributes, Ref } from 'react'
 
+// children исключён: у input их не бывает, и React не отрисовал бы поле.
 /** Пропсы поля без варианта оформления: общие для `Input` и `InputGroupInput`, фон которого рисует группа. */
-export interface InputBaseProps extends InputHTMLAttributes<HTMLInputElement> {
+export interface InputBaseProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'children'> {
   /** Ссылка на DOM-элемент поля. */
   ref?: Ref<HTMLInputElement>
   /**

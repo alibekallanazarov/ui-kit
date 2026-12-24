@@ -169,4 +169,15 @@ describe('CheckboxGroup', () => {
     expect(group.getAttribute('form')).toBe('payment')
     expect(ref.current).toBe(group)
   })
+
+  it('aria-invalid TypeScript отклоняет: флажки не стали бы ошибочными, ошибку группы задаёт errorMessage', () => {
+    render(
+      // @ts-expect-error у роли group нет aria-invalid.
+      <CheckboxGroup aria-invalid="true" label="Уведомления">
+        <Checkbox label="Пуш-уведомления" />
+      </CheckboxGroup>,
+    )
+
+    expect(screen.getByRole('checkbox').hasAttribute('aria-invalid')).toBe(false)
+  })
 })

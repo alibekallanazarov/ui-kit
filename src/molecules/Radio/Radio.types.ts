@@ -13,8 +13,9 @@ export interface RadioGroupContextValue {
   required: boolean
 }
 
-// readOnly исключён: по HTML на радиокнопку он не действует, и её всё равно можно выбрать.
-export interface RadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'readOnly' | 'type'> {
+// children исключён: у input их не бывает, и React не отрисовал бы радиокнопку; подпись задаёт label. readOnly
+// исключён: по HTML на радиокнопку он не действует, и её всё равно можно выбрать.
+export interface RadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'children' | 'readOnly' | 'type'> {
   /**
    * Классы корневого элемента — для размещения радиокнопки: ширины, отступов. Стиль самой радиокнопки задают пропсы.
    */

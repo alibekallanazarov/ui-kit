@@ -1,7 +1,8 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from 'react'
 
-// readOnly исключён: по HTML на флажок он не действует, и флажок всё равно переключается.
-export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'readOnly' | 'type'> {
+// children исключён: у input их не бывает, и React не отрисовал бы флажок; подпись задаёт label. readOnly исключён: по
+// HTML на флажок он не действует, и флажок всё равно переключается.
+export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'children' | 'readOnly' | 'type'> {
   /** Классы корневого элемента — для размещения флажка: ширины, отступов. Стиль самого флажка задают пропсы. */
   className?: string
   /**

@@ -307,4 +307,17 @@ describe('Modal', () => {
     expect(dialog.contains(bodyRef.current)).toBe(true)
     expect(dialog.contains(footerRef.current)).toBe(true)
   })
+
+  it('имя иконки TypeScript отклоняет: с ним она стала бы картинкой, хотя окно называет заголовок', () => {
+    render(
+      <>
+        {/* @ts-expect-error имя окна — его заголовок. */}
+        <ModalIcon aria-label="Предупреждение" />
+        {/* @ts-expect-error имя окна — его заголовок. */}
+        <ModalIcon aria-labelledby="warning" />
+      </>,
+    )
+
+    expect(screen.getAllByRole('img')).toHaveLength(2)
+  })
 })

@@ -2,8 +2,9 @@ import type { FieldsetHTMLAttributes, ReactNode, Ref } from 'react'
 
 export type CheckboxGroupOrientation = 'horizontal' | 'vertical'
 
-// aria-invalid не принимается: у роли group его нет, ошибку группы задаёт errorMessage.
-export interface CheckboxGroupProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, 'aria-invalid'> {
+export interface CheckboxGroupProps extends FieldsetHTMLAttributes<HTMLFieldSetElement> {
+  /** Не принимается: у роли `group` его нет, и флажки не стали бы ошибочными. Ошибку группы задаёт `errorMessage`. */
+  'aria-invalid'?: never
   /** Флажки группы — элементы `Checkbox`, у каждого свои `checked` или `defaultChecked`, `name` и `value`. */
   children: ReactNode
   /** Классы корневого элемента `fieldset` — для размещения группы: ширины, отступов. Стиль частей задают пропсы. */

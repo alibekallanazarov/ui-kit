@@ -177,4 +177,11 @@ describe('InputGroup', () => {
     expect(prefixRef.current).toBe(screen.getByTestId('prefix'))
     expect(suffixRef.current).toBe(screen.getByTestId('suffix'))
   })
+
+  it('children поля TypeScript отклоняет: у input их не бывает, и React не отрисовал бы группу', () => {
+    // @ts-expect-error текст рядом с полем — InputGroupPrefix или InputGroupSuffix.
+    const input = <InputGroupInput>сум</InputGroupInput>
+
+    expect(() => render(<InputGroup>{input}</InputGroup>)).toThrow('input is a void element tag')
+  })
 })

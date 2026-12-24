@@ -276,4 +276,26 @@ describe('Tooltip', () => {
     expect([...tooltip.classList]).toEqual(expect.arrayContaining(['tw:max-w-60', 'tw:rounded-xl']))
     expect(tooltip.classList.contains('tw:max-w-xs')).toBe(false)
   })
+
+  it('имя подсказки TypeScript отклоняет: оно подменило бы её текст', () => {
+    render(
+      <>
+        <TooltipTrigger open>
+          <button type="button">Скопировать</button>
+          {/* @ts-expect-error скринридер читает текст подсказки. */}
+          <Tooltip aria-label="Номер счёта">Скопировать номер счёта</Tooltip>
+        </TooltipTrigger>
+        <TooltipTrigger open>
+          <button id="share" type="button">
+            Поделиться
+          </button>
+          {/* @ts-expect-error скринридер читает текст подсказки. */}
+          <Tooltip aria-labelledby="share">Отправить номер счёта</Tooltip>
+        </TooltipTrigger>
+      </>,
+    )
+
+    expect(screen.queryByRole('tooltip', { name: 'Номер счёта' })).not.toBeNull()
+    expect(screen.queryByRole('tooltip', { name: 'Поделиться' })).not.toBeNull()
+  })
 })

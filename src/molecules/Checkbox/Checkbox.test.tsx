@@ -260,4 +260,11 @@ describe('Checkbox', () => {
 
     expect(ref.current).toBe(screen.getByRole('checkbox'))
   })
+
+  it('children TypeScript отклоняет: у input их не бывает, и React не отрисовал бы флажок', () => {
+    // @ts-expect-error подпись задаёт label.
+    const checkbox = <Checkbox>Сохранить карту</Checkbox>
+
+    expect(() => render(checkbox)).toThrow('input is a void element tag')
+  })
 })

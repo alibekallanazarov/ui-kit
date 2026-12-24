@@ -40,11 +40,11 @@ export interface ModalHeadingProps extends HTMLAttributes<HTMLHeadingElement> {
   ref?: Ref<HTMLHeadingElement>
 }
 
-// Имя (aria-label, aria-labelledby) не принимается: с ним Avatar перестал бы быть скрытым, а окно называет заголовок.
-export interface ModalIconProps extends Omit<
-  HTMLAttributes<HTMLSpanElement>,
-  'aria-label' | 'aria-labelledby' | 'color'
-> {
+export interface ModalIconProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'color'> {
+  /** Не принимается: иконка скрыта от скринридера, окно называет заголовок `ModalHeading`. */
+  'aria-label'?: never
+  /** Не принимается по той же причине, что `aria-label`. */
+  'aria-labelledby'?: never
   /** Иконка — элемент `svg`; окно задаёт ей размер 16px. */
   children?: ReactNode
   /**

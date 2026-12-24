@@ -16,10 +16,13 @@ export type TooltipPlacement =
   | 'top end'
   | 'top start'
 // Атрибуты — те, что Tooltip React Aria объявляет в типах и передаёт элементу div, а не все: остальные он отбрасывает.
-// id он тоже передаёт, но в его типах id нет, поэтому не принимается. Атрибуты имени он объявляет и передаёт, но они не
-// принимаются: текст подсказки — описание элемента (aria-describedby), а aria-label подменил бы его.
+// id он тоже передаёт, но в его типах id нет, поэтому не принимается.
 export interface TooltipProps
   extends GlobalDOMAttributes<HTMLDivElement>, Pick<HTMLAttributes<HTMLDivElement>, 'className' | 'style'> {
+  /** Не принимается: скринридер читает текст подсказки как описание элемента, а имя подменило бы этот текст. */
+  'aria-label'?: never
+  /** Не принимается по той же причине, что `aria-label`. */
+  'aria-labelledby'?: never
   /** Текст подсказки — одна-две короткие строки; строка шире 320px переносится. */
   children?: ReactNode
   /**
