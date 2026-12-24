@@ -4,6 +4,8 @@ import { Person } from '@gravity-ui/icons'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, screen, waitFor, within } from 'storybook/test'
 
+import { Modal, ModalHeading, ModalTrigger } from '~/molecules/Modal/index.ts'
+
 import { Button } from '~/atoms/Button/index.ts'
 
 import { toast, ToastQueue } from './Toast.queue.ts'
@@ -107,6 +109,35 @@ export const DefaultTest: Story = {
     // Кнопка закрытия закрывает уведомление.
     await userEvent.click(closeButton)
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+  },
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
+// Окно, открытое после уведомления, не закрывает его собой: иначе щелчок по кнопке уведомления попал бы в подложку и
+// закрыл окно.
+export const DefaultAboveModalTest: Story = {
+  ...Default,
+  decorators: [
+    (Story): ReactElement => (
+      <>
+        <Story />
+        <ModalTrigger>
+          <Button variant="secondary">Реквизиты карты</Button>
+          <Modal>
+            <ModalHeading>Реквизиты карты •• 4521</ModalHeading>
+          </Modal>
+        </ModalTrigger>
+      </>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Показать запрос' }))
+    const action = await screen.findByRole('button', { name: 'Перевести' })
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Реквизиты карты' }))
+    await expect(await screen.findByRole('dialog')).toBeVisible()
+    const { height, left, top, width } = action.getBoundingClientRect()
+    await expect(document.elementFromPoint(left + width / 2, top + height / 2)).toBe(action)
   },
   tags: ['!autodocs', '!dev', '!manifest'],
 }

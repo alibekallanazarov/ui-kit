@@ -1,4 +1,12 @@
-import { type ComponentType, type ReactElement, type SVGProps, use, useMemo } from 'react'
+import {
+  type ComponentType,
+  type ReactElement,
+  type SVGProps,
+  use,
+  useCallback,
+  useMemo,
+  useSyncExternalStore,
+} from 'react'
 
 import { CircleInfo, ShieldCheck, ShieldExclamation, SquareExclamation } from '@gravity-ui/icons'
 import { cn } from 'cn'
@@ -63,13 +71,13 @@ export function Toast({ children, className, style, toast, variant: variantProp,
 
   return (
     <ToastContext value={context}>
-      {/* Стиль Toast макета: фон overlay, радиус 24px, отступы 16px и 12px, тень shadow-overlay с размытием фона из
-          того же стиля эффекта. Сетка: иконка, текст и кнопка действия в строку, а на экране уже 640px кнопка — под
-          текстом: иначе она сжимала бы текст. С описанием части прижаты к верху, как в макете (иконка
-          у первой строки заголовка); без описания — по центру строки, чтобы однострочный заголовок стоял по центру
-          кнопки, которая выше него (такого случая в макете нет). Уведомление получает фокус (React Aria), кольцо —
-          Focus Ring. Контур в режиме принудительных цветов — как у Modal. view-transition-name — ключ уведомления: по
-          нему браузер анимирует его появление, исчезновение и сдвиг (src/styles.css). */}
+      {/* Стиль Toast макета: фон overlay, радиус 24px, отступы 16px и 12px, тень shadow-overlay с размытием фона из */}
+      {/* того же стиля эффекта. Сетка: иконка, текст и кнопка действия в строку, а на экране уже 640px кнопка — под */}
+      {/* текстом: иначе она сжимала бы текст. С описанием части прижаты к верху, как в макете (иконка у первой */}
+      {/* строки заголовка); без описания — по центру строки, чтобы однострочный заголовок стоял по центру кнопки, */}
+      {/* которая выше него (такого случая в макете нет). Уведомление получает фокус (React Aria), кольцо — Focus */}
+      {/* Ring. Контур в режиме принудительных цветов — как у Modal. view-transition-name — ключ уведомления: по */}
+      {/* нему браузер анимирует его появление, исчезновение и сдвиг (src/styles.css). */}
       <ToastPrimitive
         className={cn(
           'tw:group/toast tw:pointer-events-auto tw:relative tw:grid tw:grid-cols-[auto_minmax(0,1fr)] tw:items-start tw:rounded-3xl tw:bg-overlay tw:px-4 tw:py-3 tw:shadow-overlay tw:backdrop-blur-blur tw:not-has-[[slot=description]]:items-center tw:focus-visible:ring-2 tw:focus-visible:ring-focus-ring tw:focus-visible:ring-offset-2 tw:focus-visible:ring-offset-background tw:focus-visible:outline-hidden tw:sm:grid-cols-[auto_minmax(0,1fr)_auto] tw:forced-colors:outline tw:forced-colors:outline-solid',
@@ -138,6 +146,11 @@ export function ToastCloseButton({
       onClick={(event) => {
         onClick?.(event)
         state?.close(toastKey)
+      }}
+      // Щелчок не переводит на крестик фокус: иначе React Aria перевела бы его на соседнее уведомление, и тайм-ауты
+      // стояли бы, пока фокус в области.
+      onMouseDown={(event) => {
+        event.preventDefault()
       }}
       {...props}
     />
@@ -243,42 +256,52 @@ export function ToastRegion({
   queue = toastQueue,
   ...props
 }: ToastRegionProps): ReactElement {
+  // Без уведомлений область размонтируется, а не только ничего не выводит, как у React Aria: та помнит, что фокус в
+  // области, а кнопка, исчезнувшая вместе с последним уведомлением, не присылает blur, — и после наведения на следующее
+  // его тайм-аут не возобновился бы.
+  const subscribe = useCallback((onChange: () => void) => queue.subscribe(onChange), [queue])
+  const getIsEmpty = (): boolean => queue.visibleToasts.length === 0
+  const isEmpty = useSyncExternalStore(subscribe, getIsEmpty, getIsEmpty)
+
   return (
     <ToastPlacementContext value={placement}>
-      {/* Столбец уведомлений через 12px шириной 460px, как в макете, а на экране уже — на всю ширину с
-          отступами 16px. Область не принимает указатель (уведомления принимают): промежутки между ними не перекрывают
-          страницу. z-index — как у оверлеев (100000). Кольцо фокуса — когда фокус в области по F6. */}
-      <ToastRegionPrimitive
-        className={cn(
-          'tw:pointer-events-none tw:fixed tw:z-100000 tw:flex tw:w-115 tw:max-w-[calc(100%-2rem)] tw:gap-3 tw:rounded-3xl tw:focus-visible:ring-2 tw:focus-visible:ring-focus-ring tw:focus-visible:ring-offset-2 tw:focus-visible:ring-offset-background tw:focus-visible:outline-hidden',
-          regionPlacements[placement],
-          className,
-        )}
-        queue={queue}
-        {...props}
-      >
-        {children ??
-          (({ toast }): ReactElement => {
-            const { actionProps, description, indicator, title } = toast.content
+      {/* Столбец уведомлений через 12px шириной 460px, как в макете, а на экране уже — на всю ширину с отступами */}
+      {/* 16px. Область не принимает указатель (уведомления принимают): промежутки между ними не перекрывают */}
+      {/* страницу. z-index 100050 — выше оверлеев React Aria (100000), как в React Spectrum: окно, открытое после */}
+      {/* уведомления, не закрывает его подложкой. Кольцо фокуса — когда фокус в области по F6. */}
+      {!isEmpty && (
+        <ToastRegionPrimitive
+          className={cn(
+            'tw:pointer-events-none tw:fixed tw:z-100050 tw:flex tw:w-115 tw:max-w-[calc(100%-2rem)] tw:gap-3 tw:rounded-3xl tw:focus-visible:ring-2 tw:focus-visible:ring-focus-ring tw:focus-visible:ring-offset-2 tw:focus-visible:ring-offset-background tw:focus-visible:outline-hidden',
+            regionPlacements[placement],
+            className,
+          )}
+          queue={queue}
+          {...props}
+        >
+          {children ??
+            (({ toast }): ReactElement => {
+              const { actionProps, description, indicator, title } = toast.content
 
-            return (
-              <Toast toast={toast}>
-                {indicator !== null && indicator !== false && indicator !== '' && (
-                  <ToastIndicator>{indicator}</ToastIndicator>
-                )}
-                <ToastContent>
-                  <ToastTitle>{title}</ToastTitle>
-                  {/* Пустое описание ('', null) не выводится, как пустые сообщения полей: иначе уведомление */}
-                  {/* ссылалось бы на пустой элемент и стояло бы, как с описанием. */}
-                  {Boolean(description) && <ToastDescription>{description}</ToastDescription>}
-                </ToastContent>
-                {/* Кнопка без подписи осталась бы без доступного имени, поэтому её нет. */}
-                {actionProps?.children ? <ToastActionButton {...actionProps} /> : null}
-                <ToastCloseButton />
-              </Toast>
-            )
-          })}
-      </ToastRegionPrimitive>
+              return (
+                <Toast toast={toast}>
+                  {indicator !== null && indicator !== false && indicator !== '' && (
+                    <ToastIndicator>{indicator}</ToastIndicator>
+                  )}
+                  <ToastContent>
+                    <ToastTitle>{title}</ToastTitle>
+                    {/* Пустое описание ('', null) не выводится, как пустые сообщения полей: иначе уведомление */}
+                    {/* ссылалось бы на пустой элемент и стояло бы, как с описанием. */}
+                    {Boolean(description) && <ToastDescription>{description}</ToastDescription>}
+                  </ToastContent>
+                  {/* Кнопка без подписи осталась бы без доступного имени, поэтому её нет. */}
+                  {actionProps?.children ? <ToastActionButton {...actionProps} /> : null}
+                  <ToastCloseButton />
+                </Toast>
+              )
+            })}
+        </ToastRegionPrimitive>
+      )}
     </ToastPlacementContext>
   )
 }

@@ -1,6 +1,6 @@
 import { createRef } from 'react'
 
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
@@ -26,6 +26,13 @@ afterEach(() => {
   vi.useRealTimers()
   Reflect.deleteProperty(document, 'startViewTransition')
 })
+
+// Наведение и уход указателя мыши: с подменёнными часами userEvent ждал бы настоящих.
+const hoverAndLeave = (element: HTMLElement): void => {
+  fireEvent.pointerMove(document.body, { pointerType: 'mouse' })
+  fireEvent.pointerEnter(element, { pointerType: 'mouse' })
+  fireEvent.pointerLeave(element, { pointerType: 'mouse' })
+}
 
 describe('Toast', () => {
   it('toast показывает уведомление из содержимого в области-ориентире, кнопка закрытия закрывает его', async () => {
@@ -239,6 +246,50 @@ describe('Toast', () => {
     await user.click(screen.getByRole('button', { name: 'Скрыть предупреждение' }))
 
     expect(onClick).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
+  // Нажатая кнопка исчезает вместе с уведомлением без события blur: если React Aria считала бы, что фокус остался в
+  // области, уход указателя больше не запускал бы тайм-ауты.
+  it.each(['Закрыть уведомление', 'Перевести'])(
+    'после закрытия кнопкой «%s» следующее уведомление закрывается само и после наведения',
+    async (name) => {
+      const user = userEvent.setup()
+      render(<ToastRegion />)
+      act(() => {
+        toast('Алишер просит перевод', { actionProps: { children: 'Перевести', onClick: toast.clear } })
+      })
+      await user.click(screen.getByRole('button', { name }))
+      vi.useFakeTimers()
+      act(() => {
+        toast('Перевод отправлен')
+      })
+
+      hoverAndLeave(screen.getByRole('alertdialog'))
+      act(() => {
+        vi.advanceTimersByTime(5000)
+      })
+
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+    },
+  )
+
+  it('щелчок по кнопке закрытия не останавливает тайм-аут соседнего уведомления', async () => {
+    const user = userEvent.setup()
+    render(<ToastRegion />)
+    act(() => {
+      toast('Перевод отправлен')
+      toast('Чек готов', { timeout: 0 })
+    })
+    const notification = screen.getByRole('alertdialog', { name: 'Чек готов' })
+    await user.click(within(notification).getByRole('button', { name: 'Закрыть уведомление' }))
+    vi.useFakeTimers()
+
+    hoverAndLeave(screen.getByRole('alertdialog'))
+    act(() => {
+      vi.advanceTimersByTime(5000)
+    })
+
     expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 
