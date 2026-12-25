@@ -28,11 +28,13 @@ const major = (value: string | undefined): string | undefined => value?.match(/\
 // Длина в кодовых точках, а не в единицах UTF-16: так ширину строки считают редактор и Oxfmt.
 const length = (text: string): number => Array.from(text).length
 
-// Отслеживаемые и новые файлы без игнорируемых; удалённый, но ещё не убранный из индекса файл пропускается. -z: пути
-// без кавычек и экранирования не-ASCII (core.quotePath).
-const files = execSync('git ls-files -z --cached --others --exclude-standard', { encoding: 'utf8' })
-  .split('\0')
-  .filter((file) => file !== '' && existsSync(file))
+// Пути из вывода команды git. -z: без кавычек и экранирования не-ASCII (core.quotePath).
+const git = (args: string): string[] =>
+  execSync(`git ${args} -z`, { encoding: 'utf8' })
+    .split('\0')
+    .filter((file) => file !== '')
+// Отслеживаемые и новые файлы без игнорируемых; удалённый, но ещё не убранный из индекса файл пропускается.
+const files = git('ls-files --cached --others --exclude-standard').filter((file) => existsSync(file))
 const pkg: PackageJson = JSON.parse(read('package.json'))
 const docs = files.filter((file) => file.endsWith('.md'))
 
@@ -68,18 +70,31 @@ const checkInstructionSize = (): void => {
 // tooling/…) или с каталога в src/ (atoms/, utils/…), существует, а pnpm run называет скрипт из package.json. Шаблоны и
 // заполнители (<имя>, *, …, {}) не проверяются, как и разделы о файлах другого проекта, которых здесь нет намеренно.
 const FOREIGN_SECTIONS = new Set(['## Различия с template'])
+// Пути вместе с каталогами, в которых они лежат.
+const withParents = (paths: string[]): Set<string> =>
+  new Set(paths.flatMap((file) => file.split('/').map((_, index, parts) => parts.slice(0, index + 1).join('/'))))
 // Файлы и каталоги из списка выше: файл, который git игнорирует (локальный или созданный установкой), ссылкой не
 // считается, иначе проверка зависела бы от машины. Новый файл, ещё не добавленный в git, считается: без коммита его не
 // будет в CI, и там проверка упадёт.
-const tracked = new Set(
-  files.flatMap((file) => file.split('/').map((_, index, parts) => parts.slice(0, index + 1).join('/'))),
-)
-const isTracked = (target: string): boolean => tracked.has(target) || tracked.has(`src/${target}`)
+const tracked = withParents(files)
+// Удалённые файлы и каталоги: по ним находится ссылка на удалённый элемент корня, ведь начинается она уже не с
+// отслеживаемого. Имя, которого в проекте не было (файл другого инструмента), ссылкой не считается. В CI история бывает
+// неполной, тогда такую ссылку находит только локальный запуск.
+const removed = withParents([
+  ...git('ls-files --deleted'),
+  ...git('diff --cached --diff-filter=D --name-only --no-renames'),
+  // --all: без него git log в репозитории без коммитов завершается ошибкой.
+  ...git('log --all --diff-filter=D --format= --name-only --no-renames'),
+])
+const isIn = (paths: Set<string>, target: string): boolean => paths.has(target) || paths.has(`src/${target}`)
 const checkLine = (at: string, line: string): void => {
-  for (const [, token = ''] of line.matchAll(/`([^`\s]+)`/g)) {
-    const target = token.replace(/\/$/, '')
+  // Команда из нескольких слов проверяется по словам: путь бывает и её аргументом.
+  const words = [...line.matchAll(/`([^`]+)`/g)].flatMap(([, code = '']) => code.split(/\s+/))
+  for (const word of words) {
+    const target = word.replace(/\/$/, '')
     const [root = ''] = target.split('/')
-    if (!/[<>*…{}$]/.test(target) && isTracked(root) && !isTracked(target)) {
+    const isLink = isIn(tracked, root) || isIn(removed, target)
+    if (!/[<>*…{}$]/.test(target) && isLink && !isIn(tracked, target)) {
       report('links', at, `нет файла или каталога ${target}`)
     }
   }
