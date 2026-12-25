@@ -55,8 +55,9 @@ export const lint = {
   },
   // Правило слоёв atomic design (import-boundaries.ts).
   overrides: importBoundaries,
-  // Список заменяет набор плагинов по умолчанию целиком, поэтому в нём перечислены все нужные плагины.
-  plugins: ['import', 'jsx-a11y', 'oxc', 'react', 'typescript', 'unicorn'],
+  // Список заменяет набор плагинов по умолчанию целиком, поэтому в нём перечислены все нужные плагины. vitest — правила
+  // тестов: тест без проверок, it.only, it.skip, expect без сравнения.
+  plugins: ['import', 'jsx-a11y', 'oxc', 'react', 'typescript', 'unicorn', 'vitest'],
   // Стилистические правила дают один стиль кода во всём проекте. Сверх правил порядка и хуков включены: набор
   // stylistic-type-checked typescript-eslint (правила no-empty-function и typescript/*), стиль компонентов и JSX из
   // документации React (react/function-component-definition, react/jsx-*, react/self-closing-comp), явный тип
@@ -87,12 +88,19 @@ export const lint = {
     'no-restricted-properties': [
       'error',
       { message: 'Историю вызовов моков очищает clearMocks Vitest.', object: 'vi', property: 'clearAllMocks' },
+      { message: 'Реализация мока задаётся в самом тесте.', object: 'vi', property: 'resetAllMocks' },
       { message: 'Шпионы восстанавливает restoreMocks в tooling/test.ts.', object: 'vi', property: 'restoreAllMocks' },
       {
         message: 'Подмены vi.stubGlobal снимает unstubGlobals в tooling/test.ts.',
         object: 'vi',
         property: 'unstubAllGlobals',
       },
+      {
+        message: 'Историю вызовов мока очищает clearMocks Vitest; число прежних вызовов — mock.calls.length.',
+        property: 'mockClear',
+      },
+      { message: 'Реализация мока задаётся в самом тесте.', property: 'mockReset' },
+      { message: 'Шпионы восстанавливает restoreMocks в tooling/test.ts.', property: 'mockRestore' },
     ],
     // Вычисляемый ключ из литерала ({ ['a']: 1 }) пишется обычным ключом.
     'no-useless-computed-key': 'error',
@@ -163,5 +171,8 @@ export const lint = {
     'typescript/prefer-string-starts-ends-with': 'error',
     // Встроенные модули Node.js импортируются с префиксом node: (node:path), как рекомендует документация Node.js.
     'unicorn/prefer-node-protocol': 'error',
+    // Правило из категории correctness требует vi.fn<() => void>(), но тип мока TypeScript и так выводит из места, куда
+    // мок передан. В набор recommended @vitest/eslint-plugin, который использует template, правило не входит.
+    'vitest/require-mock-type-parameters': 'off',
   },
 } satisfies StrictConfig<OxlintConfig>

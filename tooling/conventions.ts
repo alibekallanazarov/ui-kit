@@ -178,6 +178,9 @@ const storiesOf = (file: string): Story[] => {
       const before = source[index - 1] ?? ''
       const comment = before === ' */' ? 'jsdoc' : before.startsWith('//') ? 'line' : undefined
       stories.push({ body: [], comment, line: index + 1, name })
+    } else if (/^export (?!default )/.test(line)) {
+      // Историю в другой форме (satisfies, без типа) остальные проверки не увидели бы.
+      report('stories', `${file}:${String(index + 1)}`, 'история объявляется в форме export const <Имя>: Story = {')
     } else if (last !== undefined && !line.startsWith('export ')) {
       last.body.push(line)
     }
@@ -382,7 +385,11 @@ const wrapFile = (file: string): void => {
     // Позиция находки — в файле, который увидит читатель: с --fix — уже перенесённом.
     const at = `${file}:${String((fix ? result.length : index) + 1)}`
     const opensDoc = /^\s*\/\*\*\s*$/.test(line)
-    inDoc = opensDoc || (inDoc && !/^\s*\*\/\s*$/.test(line))
+    const closesDoc: boolean = inDoc && line.trimEnd().endsWith('*/')
+    if (closesDoc && line.trim() !== '*/') {
+      report('comments', at, 'JSDoc закрывается на строке с текстом: */ ставится на своей строке')
+    }
+    inDoc = opensDoc || (inDoc && !closesDoc)
     const comment = opensDoc ? undefined : parseComment(file, line, inDoc)
     fence = comment?.text.startsWith('```') === true ? !fence : fence
     if (
@@ -392,12 +399,15 @@ const wrapFile = (file: string): void => {
       comment.kind === 'jsdoc' ||
       isFixed(comment.text)
     ) {
-      if (comment !== undefined && length(line) > MAX) {
+      // Комментарий после кода не переносится, у него проверяется только длина строки.
+      const trailing = hashFile.test(file) ? /\S\s+# / : /\S\s+\/[*/] /
+      if (length(line) > MAX && (comment !== undefined || trailing.test(line))) {
         report('comments', at, `строка длиннее ${String(MAX)} символов`)
       }
       // Текст такого комментария parseComment не разбирает, и его перенос остался бы непроверенным.
-      if (!hashFile.test(file) && /^\s*\{?\/\*(?!\*)/.test(line) && !line.includes('*/')) {
-        report('comments', at, 'комментарий /* */ на несколько строк: знаки комментария ставятся в каждой строке')
+      if (!hashFile.test(file) && !opensDoc && /^\s*\{?\/\*/.test(line) && !line.includes('*/')) {
+        const rule = line.includes('/**') ? 'текст JSDoc начинается со своей строки' : 'знаки ставятся в каждой строке'
+        report('comments', at, `комментарий /* */ на несколько строк: ${rule}`)
       }
       result.push(line)
       index++

@@ -227,13 +227,14 @@ describe('Tabs', () => {
     const removeEventListener = vi.spyOn(list, 'removeEventListener')
     const disconnectMutations = vi.spyOn(MutationObserver.prototype, 'disconnect')
     // disconnect вызывается и при каждой переподписке на вкладки; здесь важен вызов при размонтировании.
-    disconnect.mockClear()
+    const disconnectCalls = disconnect.mock.calls.length
 
     unmount()
 
-    expect(disconnect).toHaveBeenCalledOnce()
+    expect(disconnect).toHaveBeenCalledTimes(disconnectCalls + 1)
     expect(disconnectMutations).toHaveBeenCalled()
     expect(removeEventListener).toHaveBeenCalledWith('scroll', expect.any(Function))
+    expect(removeEventListener).toHaveBeenCalledWith('scrollend', expect.any(Function))
   })
 
   it('передаёт ref, className и атрибуты частям', () => {
