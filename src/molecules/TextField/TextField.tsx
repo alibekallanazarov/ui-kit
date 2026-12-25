@@ -65,8 +65,8 @@ export function TextField({
     // поля, ошибку подписи (has-[input[aria-invalid=true]]) — от aria-invalid и errorMessage TextField и от своего
     // aria-invalid поля InputGroupInput, которого TextField не видит; только input — чтобы заблокированная кнопка в
     // суффиксе InputGroup не делала поле заблокированным на вид; имя не даёт спутать группу с группой Tailwind у
-    // предка.
-    <div className={cn('tw:group/text-field tw:flex tw:flex-col tw:gap-1', className)}>
+    // предка. Длинное слово подписи и сообщения переносится.
+    <div className={cn('tw:group/text-field tw:flex tw:flex-col tw:gap-1 tw:wrap-anywhere', className)}>
       {/* Заблокированное поле макет делает полупрозрачным целиком; Input и InputGroup — уже сами, поэтому */}
       {/* непрозрачность задана подписи и сообщению отдельно, а не корневому элементу: иначе поле было бы прозрачнее */}
       {/* остального (25%). Наведение на подпись даёт полю :hover, поэтому подпись заблокированного поля, как и само */}

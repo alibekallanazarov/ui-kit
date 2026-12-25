@@ -1,3 +1,5 @@
+import type { ReactElement } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
 
@@ -59,6 +61,27 @@ export const DefaultTest: Story = {
   tags: ['!autodocs', '!dev', '!manifest'],
 }
 
+// Длинное слово без пробелов переносится: в узком контейнере оно выходило бы за поле и растягивало страницу.
+export const DefaultLongWordTest: Story = {
+  ...Default,
+  args: {
+    description: 'Например, 20208000900123456001',
+    label: 'Внешнеэкономический контракт',
+  },
+  decorators: [
+    (Story): ReactElement => (
+      <div style={{ maxWidth: 120 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('textbox').parentElement!
+    await expect(field.scrollWidth).toBe(field.clientWidth)
+  },
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
 /**
  * Необязательное заполненное поле без подсказки: подписи достаточно, чтобы понять, что вводить.
  *
@@ -97,12 +120,12 @@ export const Invalid: Story = {
 export const InvalidTest: Story = {
   ...Invalid,
   play: async ({ canvas }) => {
-    // Поле ошибочное, описание — сообщение об ошибке, подсказка скрыта, подпись — цвета ошибки (как сообщение).
+    // Поле ошибочное, описание — сообщение об ошибке, подсказка скрыта, подпись и рамка — цвета ошибки (как сообщение).
     const input = canvas.getByRole('textbox', { name: 'Номер карты' })
+    const { color } = getComputedStyle(canvas.getByText(/^Номер карты состоит/))
     await expect(input).toBeInvalid()
-    await expect(getComputedStyle(canvas.getByText('Номер карты')).color).toBe(
-      getComputedStyle(canvas.getByText(/^Номер карты состоит/)).color,
-    )
+    await expect(getComputedStyle(canvas.getByText('Номер карты')).color).toBe(color)
+    await expect(getComputedStyle(input).borderTopColor).toBe(color)
     await expect(input).toHaveAccessibleDescription('Номер карты состоит из 16 цифр')
     await expect(canvas.queryByText('16 цифр с лицевой стороны карты')).not.toBeInTheDocument()
   },

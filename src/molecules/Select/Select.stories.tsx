@@ -82,6 +82,41 @@ export const DefaultTest: Story = {
   tags: ['!autodocs', '!dev', '!manifest'],
 }
 
+// Длинное слово без пробелов переносится и в поле, и в заголовке группы: в узком контейнере оно выходило бы за поле и
+// растягивало страницу, а в списке обрезалось бы.
+export const DefaultLongWordTest: Story = {
+  ...Default,
+  args: {
+    children: (
+      <SelectSection title="Внешнеэкономические">
+        <SelectItem id="usd">Доллар США</SelectItem>
+      </SelectSection>
+    ),
+    description: 'Например, 20208000900123456001',
+    label: 'Внешнеэкономический контракт',
+  },
+  decorators: [
+    (Story): ReactElement => (
+      <div style={{ maxWidth: 120 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button')
+    const field = trigger.parentElement!
+    await expect(field.scrollWidth).toBe(field.clientWidth)
+
+    await userEvent.click(trigger)
+    const listbox = await screen.findByRole('listbox')
+    await expect(listbox.scrollWidth).toBe(listbox.clientWidth)
+
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(listbox).not.toBeInTheDocument())
+  },
+  tags: ['!autodocs', '!dev', '!manifest'],
+}
+
 /**
  * Выбор с клавиатуры, когда вариант уже выбран: список открывается с фокусом на выбранном варианте, отмеченном
  * галочкой; стрелки переводят фокус, Enter выбирает, и фокус возвращается в поле.

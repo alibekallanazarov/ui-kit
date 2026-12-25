@@ -25,14 +25,15 @@ import type {
 
 /**
  * Поле выбора: подпись, кнопка с выбранным вариантом и список вариантов под ней — валюта, страна, тип перевода. Список
- * открывают щелчок, Enter, пробел и стрелки вверх и вниз (стрелки влево и вправо меняют выбор, не открывая его);
- * стрелки и первые буквы подписи переводят фокус по вариантам, Enter выбирает, Escape закрывает список без выбора.
- * Связывает части сам: подпись и выбранный вариант называют поле, подсказка и ошибка — в `aria-describedby`; `required`
- * ставит звёздочку у подписи, а форма без выбора не отправляется. Варианты — `SelectItem` в `children`, группы с
- * заголовком — `SelectSection`. Без `value` поле управляет состоянием само. Принимает `className` (объединяется со
- * стилем корневого элемента `div` через `cn`), `style` и глобальные атрибуты React Aria этого элемента (`data-*`,
- * `dir`, `hidden`, `inert`, `lang`, `translate`, обработчики мыши, указателя, касания, прокрутки и анимаций); `id` и
- * атрибуты имени и описания (`aria-describedby`, `aria-details`, `aria-label`, `aria-labelledby`) получает кнопка поля.
+ * открывают щелчок, Enter, пробел и стрелки вверх и вниз (стрелки влево и вправо и первые буквы подписи меняют выбор,
+ * не открывая его); стрелки и первые буквы подписи переводят фокус по вариантам, Enter выбирает, Escape закрывает
+ * список без выбора. Связывает части сам: подпись и выбранный вариант называют поле, подсказка и ошибка — в
+ * `aria-describedby`; `required` ставит звёздочку у подписи, а форма без выбора не отправляется. Варианты —
+ * `SelectItem` в `children`, группы с заголовком — `SelectSection`. Без `value` поле управляет состоянием само.
+ * Принимает `className` (объединяется со стилем корневого элемента `div` через `cn`), `style` и глобальные атрибуты
+ * React Aria этого элемента (`data-*`, `dir`, `hidden`, `inert`, `lang`, `translate`, обработчики мыши, указателя,
+ * касания, прокрутки и анимаций); `id` и атрибуты имени и описания (`aria-describedby`, `aria-details`, `aria-label`,
+ * `aria-labelledby`) получает кнопка поля.
  *
  * - Подсказку и сообщение об ошибке одновременно не показывайте: ошибка заменяет подсказку.
  * - Сообщение об ошибке объясняет, как её исправить: «Выберите счёт списания», а не «Неверное значение».
@@ -58,13 +59,14 @@ export function Select({
   ...props
 }: SelectProps): ReactElement {
   return (
-    // Промежуток 4px между подписью, полем и сообщением — как у TextField. Именованная группа select даёт частям
-    // состояние поля (заблокированная кнопка, data-open React Aria); имя не даёт спутать её с группой у предка.
-    // isInvalid не передаётся: React Aria при встроенной проверке формы (validationBehavior native) сделал бы скрытый
-    // select недействительным, и форма с выбранным вариантом не отправилась бы, пока задано сообщение. Ошибку
-    // показывает SelectField по errorMessage, как TextField, а встроенная проверка (required) работает сама.
+    // Промежуток 4px между подписью, полем и сообщением и перенос длинного слова — как у TextField. Именованная группа
+    // select даёт частям состояние поля (заблокированная кнопка, data-open React Aria); имя не даёт спутать её с
+    // группой у предка. isInvalid не передаётся: React Aria при встроенной проверке формы (validationBehavior native)
+    // сделал бы скрытый select недействительным, и форма с выбранным вариантом не отправилась бы, пока задано
+    // сообщение. Ошибку показывает SelectField по errorMessage, как TextField, а встроенная проверка (required)
+    // работает сама.
     <SelectPrimitive
-      className={cn('tw:group/select tw:flex tw:flex-col tw:gap-1', className)}
+      className={cn('tw:group/select tw:flex tw:flex-col tw:gap-1 tw:wrap-anywhere', className)}
       isDisabled={disabled}
       isOpen={open}
       isRequired={required}
@@ -86,8 +88,9 @@ export function Select({
       {/* перехватывает указатель. Контур в режиме принудительных цветов — как у Modal: фон и тень там пропадают. */}
       <Popover className="tw:flex tw:w-(--trigger-width) tw:origin-(--trigger-anchor-point) tw:flex-col tw:overflow-clip tw:rounded-3xl tw:bg-overlay tw:text-foreground-overlay tw:shadow-overlay tw:backdrop-blur-blur tw:transition-[opacity,scale,translate] tw:duration-150 tw:ease-smooth tw:outline-none tw:data-entering:scale-95 tw:data-entering:opacity-0 tw:data-exiting:pointer-events-none tw:data-exiting:scale-95 tw:data-exiting:opacity-0 tw:data-exiting:duration-100 tw:data-[placement=bottom]:data-entering:-translate-y-1 tw:data-[placement=top]:data-entering:translate-y-1 tw:motion-reduce:transition-none tw:forced-colors:outline tw:forced-colors:outline-solid">
         {/* Отступ 4px, как в макете; прокручивается сам список (React Aria прокручивает его к варианту в фокусе), а */}
-        {/* scroll-py-1 оставляет вокруг варианта место под кольцо фокуса. */}
-        <ListBox className="tw:min-h-0 tw:flex-1 tw:scroll-py-1 tw:overflow-y-auto tw:overscroll-contain tw:p-1 tw:outline-none">
+        {/* scroll-py-1 оставляет вокруг варианта место под кольцо фокуса. Перенос длинного слова наследуют варианты */}
+        {/* и заголовки групп: от корня поля он не доходит, список — в портале. */}
+        <ListBox className="tw:min-h-0 tw:flex-1 tw:scroll-py-1 tw:overflow-y-auto tw:overscroll-contain tw:p-1 tw:wrap-anywhere tw:outline-none">
           {children}
         </ListBox>
       </Popover>
@@ -116,7 +119,7 @@ export function SelectItem({
     // Нажатие слегка уменьшает вариант. Заблокированный — 50% и не реагирует на указатель.
     <ListBoxItem
       className={cn(
-        'tw:flex tw:min-h-9 tw:cursor-pointer tw:items-center tw:gap-3 tw:rounded-2.5xl tw:px-3 tw:py-1.5 tw:text-sm/6 tw:font-medium tw:wrap-anywhere tw:text-default-foreground tw:transition tw:outline-none tw:data-disabled:pointer-events-none tw:data-disabled:opacity-50 tw:data-focus-visible:bg-default tw:data-focus-visible:ring-2 tw:data-focus-visible:ring-focus-ring tw:data-focus-visible:ring-offset-2 tw:data-focus-visible:ring-offset-background tw:data-focus-visible:outline-hidden tw:data-hovered:bg-default tw:data-pressed:scale-98 tw:motion-reduce:transition-none',
+        'tw:flex tw:min-h-9 tw:cursor-pointer tw:items-center tw:gap-3 tw:rounded-2.5xl tw:px-3 tw:py-1.5 tw:text-sm/6 tw:font-medium tw:text-default-foreground tw:transition tw:outline-none tw:data-disabled:pointer-events-none tw:data-disabled:opacity-50 tw:data-focus-visible:bg-default tw:data-focus-visible:ring-2 tw:data-focus-visible:ring-focus-ring tw:data-focus-visible:ring-offset-2 tw:data-focus-visible:ring-offset-background tw:data-focus-visible:outline-hidden tw:data-hovered:bg-default tw:data-pressed:scale-98 tw:motion-reduce:transition-none',
         className,
       )}
       isDisabled={disabled}
