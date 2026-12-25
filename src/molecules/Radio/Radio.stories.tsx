@@ -38,15 +38,21 @@ export const DefaultTest: Story = {
     const radio = canvas.getByRole('radio', { name: 'Картой Humo или Uzcard' })
     await expect(radio).not.toBeChecked()
 
-    // Радиокнопка получает фокус по Tab и выбирается клавишей Space. Само поле прозрачное, кольцо фокуса (2px за
-    // зазором 2px) рисует круг рядом с ним.
+    // Радиокнопка получает фокус по Tab. Само поле прозрачное, кольцо фокуса (2px за зазором 2px) рисует круг рядом с
+    // ним.
+    const circle = radio.nextElementSibling!
     await userEvent.tab()
     await expect(radio).toHaveFocus()
-    await expect(getComputedStyle(radio.nextElementSibling!).boxShadow).toContain('0px 0px 0px 4px')
+    await expect(getComputedStyle(circle).boxShadow).toContain('0px 0px 0px 4px')
 
+    // Space выбирает радиокнопку: у круга меняется заливка, в нём появляется точка.
+    const uncheckedColor = getComputedStyle(circle).backgroundColor
+    await expect(circle.nextElementSibling!).toHaveStyle({ opacity: '0' })
     await userEvent.keyboard(' ')
     await expect(radio).toBeChecked()
     await expect(args.onChange).toHaveBeenCalledOnce()
+    await expect(getComputedStyle(circle).backgroundColor).not.toBe(uncheckedColor)
+    await expect(circle.nextElementSibling!).toHaveStyle({ opacity: '1' })
   },
   tags: ['!autodocs', '!dev', '!manifest'],
 }

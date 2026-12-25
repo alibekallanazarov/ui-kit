@@ -29,15 +29,20 @@ export const DefaultTest: Story = {
     const control = canvas.getByRole('switch', { name: 'Уведомления о списаниях' })
     await expect(control).not.toBeChecked()
 
-    // Получает фокус по Tab и переключается клавишей Space. Само поле прозрачное, кольцо фокуса (2px за зазором 2px)
-    // рисует дорожка рядом с ним.
+    // Получает фокус по Tab. Само поле прозрачное, кольцо фокуса (2px за зазором 2px) рисует дорожка рядом с ним.
+    const track = control.nextElementSibling!
     await userEvent.tab()
     await expect(control).toHaveFocus()
-    await expect(getComputedStyle(control.nextElementSibling!).boxShadow).toContain('0px 0px 0px 4px')
+    await expect(getComputedStyle(track).boxShadow).toContain('0px 0px 0px 4px')
 
+    // Space включает переключатель: у дорожки меняется заливка, бегунок сдвигается к её концу.
+    const offColor = getComputedStyle(track).backgroundColor
+    await expect(track.nextElementSibling!).toHaveStyle({ insetInlineStart: '0px' })
     await userEvent.keyboard(' ')
     await expect(control).toBeChecked()
     await expect(args.onChange).toHaveBeenCalledOnce()
+    await expect(getComputedStyle(track).backgroundColor).not.toBe(offColor)
+    await expect(track.nextElementSibling!).toHaveStyle({ insetInlineStart: '16px' })
   },
   tags: ['!autodocs', '!dev', '!manifest'],
 }

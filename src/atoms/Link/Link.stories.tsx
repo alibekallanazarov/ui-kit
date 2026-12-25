@@ -25,9 +25,11 @@ export const Default: Story = {
 export const DefaultTest: Story = {
   ...Default,
   play: async ({ canvas, userEvent }) => {
-    // Ссылка доступна с клавиатуры: фокус по Tab.
+    // Ссылка доступна с клавиатуры: фокус по Tab с кольцом (2px за зазором 2px).
+    const link = canvas.getByRole('link', { name: 'Тарифы на переводы' })
     await userEvent.tab()
-    await expect(canvas.getByRole('link', { name: 'Тарифы на переводы' })).toHaveFocus()
+    await expect(link).toHaveFocus()
+    await expect(getComputedStyle(link).boxShadow).toContain('0px 0px 0px 4px')
   },
   tags: ['!autodocs', '!dev', '!manifest'],
 }

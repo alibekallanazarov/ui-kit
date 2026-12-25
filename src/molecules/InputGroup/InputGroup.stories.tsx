@@ -259,9 +259,12 @@ export const Disabled: Story = {
 export const DisabledTest: Story = {
   ...Disabled,
   play: async ({ canvas, userEvent }) => {
-    // Заблокированное поле пропускается при переходе по Tab.
+    // Группа с заблокированным полем полупрозрачна целиком, поле пропускается при переходе по Tab.
+    const input = canvas.getByRole('textbox', { name: 'Сумма счёта, сум' })
+    await expect(input.parentElement!).toHaveStyle({ opacity: '0.5' })
+
     await userEvent.tab()
-    await expect(canvas.getByRole('textbox', { name: 'Сумма счёта, сум' })).not.toHaveFocus()
+    await expect(input).not.toHaveFocus()
   },
   tags: ['!autodocs', '!dev', '!manifest'],
 }

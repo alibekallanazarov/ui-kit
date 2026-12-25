@@ -37,9 +37,11 @@ export const Primary: Story = {
 export const PrimaryTest: Story = {
   ...Primary,
   play: async ({ args, canvas, userEvent }) => {
-    // Кнопка доступна с клавиатуры: фокус по Tab, нажатие по Enter.
+    // Кнопка доступна с клавиатуры: фокус по Tab с кольцом (2px за зазором 2px), нажатие по Enter.
+    const button = canvas.getByRole('button', { name: 'Перевести' })
     await userEvent.tab()
-    await expect(canvas.getByRole('button', { name: 'Перевести' })).toHaveFocus()
+    await expect(button).toHaveFocus()
+    await expect(getComputedStyle(button).boxShadow).toContain('0px 0px 0px 4px')
 
     await userEvent.keyboard('{Enter}')
     await expect(args.onClick).toHaveBeenCalledOnce()
@@ -210,9 +212,12 @@ export const Disabled: Story = {
 export const DisabledTest: Story = {
   ...Disabled,
   play: async ({ canvas, userEvent }) => {
-    // Заблокированная кнопка пропускается при переходе по Tab.
+    // Заблокированная кнопка полупрозрачна и пропускается при переходе по Tab.
+    const button = canvas.getByRole('button', { name: 'Перевести' })
+    await expect(button).toHaveStyle({ opacity: '0.5' })
+
     await userEvent.tab()
-    await expect(canvas.getByRole('button', { name: 'Перевести' })).not.toHaveFocus()
+    await expect(button).not.toHaveFocus()
   },
   tags: ['!autodocs', '!dev', '!manifest'],
 }

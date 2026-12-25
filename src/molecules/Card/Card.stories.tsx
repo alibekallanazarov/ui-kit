@@ -94,6 +94,9 @@ export const DefaultTest: Story = {
       'Переводы по номеру телефона без комиссии',
     )
 
+    // Описание отделено от заголовка, а не стоит вплотную к нему.
+    await expect(canvas.getByText(/^Отправляйте деньги/)).toHaveStyle({ marginTop: '16px' })
+
     // Кнопка закрытия доступна с клавиатуры после действия карточки и называет, что скрывает.
     await userEvent.tab()
     await expect(canvas.getByRole('button', { name: 'Перевести' })).toHaveFocus()

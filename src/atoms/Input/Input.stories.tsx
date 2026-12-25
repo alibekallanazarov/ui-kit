@@ -26,10 +26,11 @@ export const Primary: Story = {
 export const PrimaryTest: Story = {
   ...Primary,
   play: async ({ canvas, userEvent }) => {
-    // Поле получает фокус по Tab и принимает ввод.
+    // Поле получает фокус по Tab с кольцом 2px и принимает ввод.
     const input = canvas.getByRole('textbox', { name: 'Поиск по операциям' })
     await userEvent.tab()
     await expect(input).toHaveFocus()
+    await expect(getComputedStyle(input).boxShadow).toContain('0px 0px 0px 2px')
 
     await userEvent.keyboard('Аренда')
     await expect(input).toHaveValue('Аренда')
@@ -122,9 +123,12 @@ export const Disabled: Story = {
 export const DisabledTest: Story = {
   ...Disabled,
   play: async ({ canvas, userEvent }) => {
-    // Заблокированное поле пропускается при переходе по Tab.
+    // Заблокированное поле полупрозрачно и пропускается при переходе по Tab.
+    const input = canvas.getByRole('textbox', { name: 'Счёт списания' })
+    await expect(input).toHaveStyle({ opacity: '0.5' })
+
     await userEvent.tab()
-    await expect(canvas.getByRole('textbox', { name: 'Счёт списания' })).not.toHaveFocus()
+    await expect(input).not.toHaveFocus()
   },
   tags: ['!autodocs', '!dev', '!manifest'],
 }

@@ -42,15 +42,21 @@ export const DefaultTest: Story = {
     await expect(checkbox).toBeRequired()
     await expect(checkbox).not.toBeChecked()
 
-    // Флажок получает фокус по Tab и переключается клавишей Space. Само поле прозрачное, кольцо фокуса (2px за зазором
-    // 2px) рисует квадрат рядом с ним.
+    // Флажок получает фокус по Tab. Само поле прозрачное, кольцо фокуса (2px за зазором 2px) рисует квадрат рядом с
+    // ним.
+    const square = checkbox.nextElementSibling!
     await userEvent.tab()
     await expect(checkbox).toHaveFocus()
-    await expect(getComputedStyle(checkbox.nextElementSibling!).boxShadow).toContain('0px 0px 0px 4px')
+    await expect(getComputedStyle(square).boxShadow).toContain('0px 0px 0px 4px')
 
+    // Space отмечает флажок: у квадрата меняется заливка, в нём появляется галочка.
+    const uncheckedColor = getComputedStyle(square).backgroundColor
+    await expect(square.nextElementSibling!).toHaveStyle({ opacity: '0' })
     await userEvent.keyboard(' ')
     await expect(checkbox).toBeChecked()
     await expect(args.onChange).toHaveBeenCalledOnce()
+    await expect(getComputedStyle(square).backgroundColor).not.toBe(uncheckedColor)
+    await expect(square.nextElementSibling!).toHaveStyle({ opacity: '1' })
   },
   tags: ['!autodocs', '!dev', '!manifest'],
 }
@@ -118,14 +124,24 @@ export const Indeterminate: Story = {
 export const IndeterminateTest: Story = {
   ...Indeterminate,
   play: async ({ canvas, userEvent }) => {
-    // Скринридер объявляет флажок частично выбранным.
+    // Скринридер объявляет флажок частично выбранным, в квадрате — черта без галочки.
     const checkbox = canvas.getByRole('checkbox', { name: 'Оплатить все счета за ноябрь' })
+    const square = checkbox.nextElementSibling!
+    const [check, minus] = checkbox.parentElement!.querySelectorAll('svg')
     await expect(checkbox).toBePartiallyChecked()
+    await expect(check!).toHaveStyle({ opacity: '0' })
+    await expect(minus!).toHaveStyle({ opacity: '1' })
 
-    // Щелчок выбирает все счета: приложение снимает черту и отмечает флажок.
-    await userEvent.click(checkbox)
+    // Space выбирает все счета: приложение снимает черту и отмечает флажок, заливка квадрата остаётся прежней. С
+    // клавиатуры, а не щелчком: наведение меняет заливку.
+    const partialColor = getComputedStyle(square).backgroundColor
+    await userEvent.tab()
+    await userEvent.keyboard(' ')
     await expect(checkbox).toBeChecked()
     await expect(checkbox).not.toBePartiallyChecked()
+    await expect(check!).toHaveStyle({ opacity: '1' })
+    await expect(minus!).toHaveStyle({ opacity: '0' })
+    await expect(getComputedStyle(square).backgroundColor).toBe(partialColor)
     // \s — неразрывные пробелы описания: имя и описание сравниваются без нормализации пробелов.
     await expect(checkbox).toHaveAccessibleDescription(/^Выбрано 5\sиз\s5$/)
   },
@@ -151,9 +167,12 @@ export const Invalid: Story = {
 export const InvalidTest: Story = {
   ...Invalid,
   play: async ({ canvas, userEvent }) => {
-    // Флажок ошибочный, его описание — и описание, и сообщение об ошибке.
+    // Флажок ошибочный, его описание — и описание, и сообщение об ошибке, рамка квадрата — цвета сообщения.
     const checkbox = canvas.getByRole('checkbox', { name: 'Принимаю условия перевода' })
     await expect(checkbox).toBeInvalid()
+    await expect(getComputedStyle(checkbox.nextElementSibling!).borderTopColor).toBe(
+      getComputedStyle(canvas.getByText('Чтобы отправить перевод, примите условия')).color,
+    )
     await expect(checkbox).toHaveAccessibleDescription(
       'Комиссия — 1% от суммы перевода Чтобы отправить перевод, примите условия',
     )
