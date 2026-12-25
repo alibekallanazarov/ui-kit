@@ -49,9 +49,12 @@ const icons: Record<ToastVariant, ComponentType<SVGProps<SVGSVGElement>>> = {
 }
 
 // Щелчок не переводит фокус на кнопку уведомления: если она закроет его, React Aria перевела бы фокус на соседнее
-// уведомление, и тайм-ауты стояли бы, пока фокус в области.
-const keepFocus = (event: MouseEvent): void => {
-  event.preventDefault()
+// уведомление, и тайм-ауты стояли бы, пока фокус в области. События React проходят и сквозь портал: кнопка окна,
+// открытого из уведомления, в самом уведомлении не лежит, и фокус она получает как обычно.
+const keepFocus = (event: MouseEvent<HTMLDivElement>): void => {
+  if (event.target instanceof Element && event.currentTarget.contains(event.target.closest('button'))) {
+    event.preventDefault()
+  }
 }
 
 /**
@@ -60,9 +63,10 @@ const keepFocus = (event: MouseEvent): void => {
  * уведомления в функции `children` у `ToastRegion`. Собирается из частей: `ToastIndicator`, `ToastContent` с
  * `ToastTitle` и `ToastDescription`, `ToastActionButton`, `ToastCloseButton`. Скринридер объявляет его текст при
  * появлении; уведомление получает фокус по Tab, а после закрытия с клавиатуры фокус переходит к соседнему (после щелчка
- * — туда, где был до перехода в область). Принимает `className` (объединяется со стилем через `cn`), `style`, атрибуты
- * имени и описания и глобальные атрибуты React Aria элемента `div` (`data-*`, `dir`, `hidden`, `inert`, `lang`,
- * `translate`, обработчики мыши, указателя, касания, прокрутки и анимаций).
+ * — туда, где был до перехода в область, а если до него ничего не было в фокусе — тоже к соседнему). Принимает
+ * `className` (объединяется со стилем через `cn`), `style`, атрибуты имени и описания и глобальные атрибуты React Aria
+ * элемента `div` (`data-*`, `dir`, `hidden`, `inert`, `lang`, `translate`, обработчики мыши, указателя, касания,
+ * прокрутки и анимаций).
  *
  * - Тип (`variant`) подкрепляет смысл сообщения: успех, предупреждение, ошибка.
  * - Текст — одна-две строки; кнопка действия — для простого быстрого действия («Открыть», «Отменить»).
@@ -71,7 +75,15 @@ const keepFocus = (event: MouseEvent): void => {
  *
  * @summary Уведомление в 5 типах с иконкой, текстом, кнопкой действия и кнопкой закрытия
  */
-export function Toast({ children, className, style, toast, variant: variantProp, ...props }: ToastProps): ReactElement {
+export function Toast({
+  children,
+  className,
+  onMouseDown,
+  style,
+  toast,
+  variant: variantProp,
+  ...props
+}: ToastProps): ReactElement {
   const placement = use(ToastPlacementContext)
   const variant = variantProp ?? toast.content.variant ?? 'default'
   const context = useMemo(() => ({ toastKey: toast.key, variant }), [toast.key, variant])
@@ -92,6 +104,10 @@ export function Toast({ children, className, style, toast, variant: variantProp,
           variants[variant],
           className,
         )}
+        onMouseDown={(event) => {
+          onMouseDown?.(event)
+          keepFocus(event)
+        }}
         style={{ viewTransitionName: toast.key, ...style }}
         toast={toast}
         {...props}
@@ -120,7 +136,6 @@ export function ToastActionButton({ className, variant, ...props }: ToastActionB
         variant === undefined && actionClassNames[toast.variant],
         className,
       )}
-      onMouseDown={keepFocus}
       variant={variant ?? actionVariants[toast.variant]}
       {...props}
     />
@@ -155,7 +170,6 @@ export function ToastCloseButton({
         onClick?.(event)
         state?.close(toastKey)
       }}
-      onMouseDown={keepFocus}
       {...props}
     />
   )

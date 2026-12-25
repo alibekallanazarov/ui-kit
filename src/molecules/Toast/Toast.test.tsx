@@ -1,4 +1,5 @@
 import { createRef } from 'react'
+import { createPortal } from 'react-dom'
 
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
@@ -304,6 +305,51 @@ describe('Toast', () => {
       expect(screen.queryByRole('alertdialog')).toBeNull()
     },
   )
+
+  // Свои обработчики дополняют защиту от перехода фокуса, а не заменяют её. Кнопка окна, открытого из уведомления, в
+  // нём не лежит, хотя события React от неё доходят до уведомления.
+  it.each([
+    ['Закрыть уведомление', false],
+    ['Открыть', false],
+    ['Подробнее', false],
+    ['Кнопка окна', true],
+  ])('нажатие кнопки «%s» переводит на неё фокус: %s', async (name, isFocused) => {
+    const user = userEvent.setup()
+    const onButtonMouseDown = vi.fn()
+    const onToastMouseDown = vi.fn()
+    render(
+      <ToastRegion>
+        {({ toast: item }) => (
+          <Toast onMouseDown={onToastMouseDown} toast={item}>
+            <ToastContent>
+              <ToastTitle>{item.content.title}</ToastTitle>
+            </ToastContent>
+            <button onMouseDown={onButtonMouseDown} type="button">
+              Подробнее
+            </button>
+            <ToastActionButton onMouseDown={onButtonMouseDown}>Открыть</ToastActionButton>
+            <ToastCloseButton onMouseDown={onButtonMouseDown} />
+            {createPortal(
+              <button onMouseDown={onButtonMouseDown} type="button">
+                Кнопка окна
+              </button>,
+              document.body,
+            )}
+          </Toast>
+        )}
+      </ToastRegion>,
+    )
+    act(() => {
+      toast('Чек готов')
+    })
+    const button = screen.getByRole('button', { name })
+
+    await user.pointer({ keys: '[MouseLeft>]', target: button })
+
+    expect(onButtonMouseDown).toHaveBeenCalledOnce()
+    expect(onToastMouseDown).toHaveBeenCalledOnce()
+    expect(document.activeElement).toBe(isFocused ? button : document.body)
+  })
 
   it('ToastCloseButton вне области ничего не закрывает', async () => {
     const user = userEvent.setup()
