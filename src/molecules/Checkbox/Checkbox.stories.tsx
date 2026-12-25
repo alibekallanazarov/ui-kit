@@ -123,6 +123,15 @@ export const Indeterminate: Story = {
 
 export const IndeterminateTest: Story = {
   ...Indeterminate,
+  // Отступ уводит флажок из угла страницы, где у тестового браузера стоит указатель: Chromium в Linux изредка включает
+  // наведение под неподвижным указателем, а оно меняет заливку, которую сравнивает тест.
+  decorators: [
+    (Story): ReactElement => (
+      <div style={{ padding: 16 }}>
+        <Story />
+      </div>
+    ),
+  ],
   play: async ({ canvas, userEvent }) => {
     // Скринридер объявляет флажок частично выбранным, в квадрате — черта без галочки.
     const checkbox = canvas.getByRole('checkbox', { name: 'Оплатить все счета за ноябрь' })
