@@ -60,11 +60,11 @@ export function Switch({ children, className, id, label, ref, size = 'md', ...pr
           aria-hidden="true"
           className={cn(
             // Выключенная дорожка — цвета default, включённая — accent. При наведении (в макете у состояния hover
-            // меняется только курсор), выключенная светлеет до default с непрозрачностью 80%, включённая становится
-            // accent-hover; наведение на подпись даёт полю :hover, поэтому действует и оно. Кольцо фокуса Focus Ring —
-            // на дорожке. Кольцо — тень, а в режиме принудительных цветов (контрастные темы Windows) теней нет:
-            // outline-hidden в этом режиме рисует прозрачный контур, которому браузер даёт системный цвет. Фон там
-            // браузер заменяет фоном страницы, поэтому дорожка получает рамку только в этом режиме.
+            // меняется только курсор) выключенная становится default с непрозрачностью 80%, включённая — accent-hover;
+            // наведение на подпись даёт полю :hover, поэтому действует и оно. Кольцо фокуса Focus Ring — на дорожке.
+            // Кольцо — тень, а в режиме принудительных цветов (контрастные темы Windows) теней нет: outline-hidden в
+            // этом режиме рисует прозрачный контур, которому браузер даёт системный цвет. Фон там браузер заменяет
+            // фоном страницы, поэтому дорожка получает рамку только в этом режиме.
             'tw:bg-default tw:transition-colors tw:peer-checked:bg-accent tw:peer-hover:bg-default/80 tw:peer-checked:peer-hover:bg-accent-hover tw:peer-focus-visible:ring-2 tw:peer-focus-visible:ring-focus-ring tw:peer-focus-visible:ring-offset-2 tw:peer-focus-visible:ring-offset-background tw:peer-focus-visible:outline-hidden tw:motion-reduce:transition-none tw:forced-colors:border',
             tracks[size],
           )}
