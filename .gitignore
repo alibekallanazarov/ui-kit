@@ -2,10 +2,16 @@
 *.log
 # Кеш инкрементальной проверки типов, который пишет tsc -b (редакторы и ручной запуск; vp check его не создаёт).
 *.tsbuildinfo
+# Личные настройки Claude Code: он сам добавляет их только в глобальный gitignore, а Oxfmt и Oxlint читают этот файл.
+.claude/settings.local.json
+# Рабочие копии (worktree) Claude Code: иначе Oxfmt и Oxlint проверяли бы и их.
+.claude/worktrees/
 # Служебные файлы Finder в macOS.
 .DS_Store
 # Отчёты и вложения Vitest 5.
 .vitest/
+# Личные инструкции Claude Code для этого проекта.
+CLAUDE.local.md
 # Отчёты о покрытии тестами.
 coverage
 # Результат сборки (vp pack).
