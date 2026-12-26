@@ -48,8 +48,10 @@ const compare = (at: string, what: string, actual: string | undefined, expected:
   }
 }
 
-// Размер инструкций агента: CLAUDE.md — до 200 строк, SKILL.md — до 500 (документация Claude Code: memory, skills).
-// Длинные инструкции занимают контекст, и агент хуже их соблюдает.
+// Размер инструкций агента: CLAUDE.md — до 200 строк и 40 000 символов, SKILL.md — до 500 строк (документация Claude
+// Code: memory, skills). Длинные инструкции занимают контекст, и агент хуже их соблюдает; предел в символах нужен,
+// потому что в одной строке бывает целый абзац.
+const MAX_CHARS = 40_000
 const limitOf = (file: string): number | undefined => {
   if (file.endsWith('SKILL.md')) {
     return 500
@@ -62,6 +64,10 @@ const checkInstructionSize = (): void => {
     const count = lines(file).length
     if (limit !== undefined && count > limit) {
       report('size', file, `${String(count)} строк, предел ${String(limit)}`)
+    }
+    const chars = read(file).length
+    if (file === 'CLAUDE.md' && chars > MAX_CHARS) {
+      report('size', file, `${String(chars)} символов, предел ${String(MAX_CHARS)}`)
     }
   }
 }
