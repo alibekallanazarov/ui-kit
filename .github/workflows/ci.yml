@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       # Node.js из .node-version, pnpm из packageManager, Vite+ и установка зависимостей (vp install; в CI pnpm не
       # меняет pnpm-lock.yaml).
-      - uses: voidzero-dev/setup-vp@v1.22.0
+      - uses: voidzero-dev/setup-vp@v1.23.3
         with:
           # Кеш хранилища пакетов с ключом по pnpm-lock.yaml.
           cache: true
