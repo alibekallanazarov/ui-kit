@@ -1,5 +1,6 @@
 # Проверка каждого pull request и коммита в main; из main статический Storybook публикуется на Vercel. Действия
-# закреплены по SHA коммита (рекомендация GitHub по безопасности), тег версии — в комментарии; их обновляет Dependabot
+# закреплены в actions.lock: тег можно передвинуть на другой коммит, а lock-файл хранит SHA коммита и самого действия, и
+# тех, которые оно вызывает. Файл создаёт gh actions-lock; действие и его запись обновляет Dependabot
 # (.github/dependabot.yml).
 #
 # Новый запуск для той же ветки отменяет незавершённый, но только в pull request: публикация из main не прерывается.
@@ -14,7 +15,7 @@ jobs:
     # Шаги — последовательность действий.
     steps:
       # Исходный код коммита.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           # Вся история: commitlint читает коммиты pull request через git.
           fetch-depth: 0
@@ -22,7 +23,7 @@ jobs:
           persist-credentials: false
       # Node.js из .node-version, pnpm из packageManager, Vite+ и установка зависимостей (vp install; в CI pnpm не
       # меняет pnpm-lock.yaml).
-      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+      - uses: voidzero-dev/setup-vp@v1.22.0
         with:
           # Кеш хранилища пакетов с ключом по pnpm-lock.yaml.
           cache: true
